@@ -110,6 +110,7 @@ def annotate(data, prev_pairs, positions=None, now=None):
     positions = positions or {}
     stations = {s["code"]: s for s in data["stations"]}
     adj = adjacency(data["pairs"])
+    solo = adjacency([p for p in data["pairs"] if p.get("two_station")])
     comps = components(adj)
     island = {s: c[0] for c in comps for s in c}
     cut = cut_offs(adj, comps)
@@ -140,6 +141,7 @@ def annotate(data, prev_pairs, positions=None, now=None):
         s["change"] = ("possibly_moved" if code in gone and s["site"] in new_sites else "stopped" if code in gone
                        else "new" if code in new else None)
         s["lost"] = lost[code]
+        s["solo_partners"] = len(solo.get(code, ()))
         s["upload"] = upload_state(s["last_upload"], now) if now else None
     data["stations"] = [stations[c] for c in sorted(stations)]
     pos = {c: (s["lat"], s["lon"]) for c, s in stations.items() if s["lat"] is not None and s["lon"] is not None}

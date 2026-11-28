@@ -86,10 +86,10 @@ def turn(lonely, other, polys):
     return round(delta), overlap_km2(rotate(own, delta), theirs)
 
 
-def candidates(lonely, stations):
+def candidates(lonely, stations, skip=()):
     p = (lonely["lat"], lonely["lon"])
     for s in stations:
-        if s["code"] == lonely["code"] or s["lat"] is None or s["lon"] is None:
+        if s["code"] == lonely["code"] or s["code"] in skip or s["lat"] is None or s["lon"] is None:
             continue
         km = haversine_km(p, (s["lat"], s["lon"]))
         if MIN_KM <= km <= MAX_KM:
@@ -97,29 +97,30 @@ def candidates(lonely, stations):
 
 
 def lonely_cameras(stations):
-    return [s for s in stations if s["status"] == "running_no_partner" and s["lat"] is not None and s["az"] is not None]
+    return [s for s in stations if (s["status"] == "running_no_partner" or s["status"] == "paired" and s.get("solo_partners") == 1)
+            and s["lat"] is not None and s["az"] is not None]
 
 
 def installed(stations):
     return [s for s in stations if s["nights"] > 0 or s["orbits"] > 0]
 
 
-def fov_needed(stations):
+def fov_needed(stations, partners=None):
     codes = set()
     for s in lonely_cameras(stations):
         codes.add(s["code"])
-        codes.update(o["code"] for o, _ in candidates(s, installed(stations)))
+        codes.update(o["code"] for o, _ in candidates(s, installed(stations), (partners or {}).get(s["code"], ())))
     return sorted(codes)
 
 
-def could_pair(stations, polys, dates):
+def could_pair(stations, polys, dates, partners=None):
     out = []
     others = [s for s in installed(stations) if s["code"] in polys]
     for s in lonely_cameras(stations):
         if s["code"] not in polys:
             continue
         rows = []
-        for o, km in candidates(s, others):
+        for o, km in candidates(s, others, (partners or {}).get(s["code"], ())):
             deg, km2 = turn(s, o, polys)
             if km2 > 0:
                 rows.append({"a": s["code"], "b": o["code"], "turn_deg": deg, "to_az": round(((s["az"] or 0) + deg) % 360, 1),

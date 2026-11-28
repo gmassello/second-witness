@@ -41,4 +41,4 @@ python3 load/build.py --check-live https://gmassello.github.io/second-witness/  
 gh workflow run uptime.yml
 ```
 
-U1 to U12 are built; the other lines follow `docs/PLAN.md` and become real as each unit lands.
+U1 to U12, U14 and U15 are built; the other lines follow `docs/PLAN.md` and become real as each unit lands.

@@ -13,7 +13,7 @@ Second Witness answers, from GMN's own data:
 - **Take a station down**: the orbits that lose their second witness, the three-station orbits that drop to two and get less precise, the stations cut off from their island, and each partner with the shared meteors, trajectory IDs and a link that opens the meteor map on that pair.
 - **Running with no partner**: cameras that uploaded detections all month and confirmed none. They still count for meteor flux; a missing partner can come from aim, calibration, mask or weather, and the data does not say which.
 - **What changed**: stations that stopped since last month and what their partners lost.
-- **Who could turn**: for a lonely camera, nearby installed cameras that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate.
+- **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate.
 - **Who to talk to**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
 - **Country report, witness chain and 12-month history**.
 
@@ -35,7 +35,7 @@ Every number below comes from the shared queries on the committed October 2026 s
 
 ## How it uses Relate
 
-**Mode: single-file `.rl` store.** One month of GMN pairs fits in a file that git can carry (the October 2026 fixture, `store/gmn-202610.rl`, 14.4 MB) and that the `relate` CLI opens or loads from a URL with no server and no account. Twelve months (36.5 MB) are published as a GitHub Release asset, so git history does not grow every month ([ADR-0007](docs/adr/0007-closed-months-as-release-assets.md)). A directory store would not travel as one download, and an in-memory store would not be a store a judge can inspect.
+**Mode: single-file `.rl` store.** One month of GMN pairs fits in a file that git can carry (the October 2026 fixture, `store/gmn-202610.rl`, 15.1 MB) and that the `relate` CLI opens or loads from a URL with no server and no account. Twelve months (37.6 MB) are published as a GitHub Release asset, so git history does not grow every month ([ADR-0007](docs/adr/0007-closed-months-as-release-assets.md)). A directory store would not travel as one download, and an in-memory store would not be a store a judge can inspect.
 
 **What the graph models.** `(:Station)-[:SHARED {month, meteors, two_station, sample_ids}]->(:Station)`: two stations share a meteor when both appear in the same trajectory of GMN's monthly file. `(:Station)-[:STATS]->(:Month)` holds each station's month: nights uploaded, detections, orbits, partners, its island, the stations it cuts off, its status and what it lost. `COULD_PAIR`, `NEAREST_ISLAND`, `(:Country)-[:STATS]->(:Month)` and `LINK` (the newest month's pairs, for the chain) complete it. The full model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

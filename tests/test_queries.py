@@ -213,6 +213,22 @@ class TestQueries(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 1)
         self.assertTrue(all(r["estimate"] and r["az"] is not None and r["other_az"] is not None for r in rows))
 
+    def test_ae28_es001g_talks_to_its_only_partner_that_confirms_alone(self):
+        rows = q("talk_to", station="ES001G", month=MONTH)
+        self.assertIn(("ES0013", "only_partner", 137), {(r["other"], r["reason"], r["n"]) for r in rows})
+        turn = {r["other"] for r in q("could_turn", station="ES001G", month=MONTH)}
+        self.assertFalse(turn & {"ES0013", "ES001H"}, turn)
+
+    def test_ae29_es001g_has_two_partners_and_one_confirms_alone(self):
+        rows = q("take_down", station="ES001G", month=MONTH)
+        self.assertEqual(rows[0]["solo_partners"], 1)
+        self.assertEqual(len([r for r in rows if r["partner"]]), 2)
+
+    def test_d28_counts(self):
+        r = run_file_query(FIXTURE, "MATCH ()-[t:STATS {month:'202610'}]->() WHERE t.status = 'paired' "
+                                    "RETURN sum(CASE WHEN t.partners = 1 THEN 1 ELSE 0 END) AS one, sum(CASE WHEN t.solo_partners = 1 THEN 1 ELSE 0 END) AS solo")[0]
+        self.assertEqual((r["one"], r["solo"]), (28, 51))
+
     def test_talk_to_carries_reasons(self):
         self.assertIn("could_pair", {r["reason"] for r in q("talk_to", station="ES000C", month=MONTH)})
         lone, hub = self.single_partner()

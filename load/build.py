@@ -44,7 +44,7 @@ FOV = ("UNWIND $fov[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}) "
 STATS = ("UNWIND $stations[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}), (m:Month {{id: $meta.month}}) "
          "CREATE (s)-[:STATS {{month: $meta.month, nights: r.nights, detections: r.detections, orbits: r.orbits, "
          "two_station_orbits: r.two_station_orbits, three_station_orbits: r.three_station_orbits, partners: r.partners, az: r.az, alt: r.alt, last_upload: r.last_upload, "
-         "island: r.island, cut_off: r.cut_off, status: r.status, change: r.change, lost: r.lost, upload: r.upload}}]->(m)")
+         "island: r.island, cut_off: r.cut_off, status: r.status, change: r.change, lost: r.lost, upload: r.upload, solo_partners: r.solo_partners}}]->(m)")
 SHARED = ("UNWIND $pairs[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
           "CREATE (a)-[:SHARED {{month: $meta.month, meteors: r.meteors, two_station: r.two_station, sample_ids: r.sample_ids}}]->(b)")
 COULD = ("UNWIND $could[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
@@ -112,12 +112,13 @@ def prev_pairs(month, data, store, cache):
 def enrich(month, data, store, cache, offline, now, fresh_fov):
     d = data[month]
     graph.annotate(d, prev_pairs(month, data, store, cache), d.pop("positions"), now)
-    need = geometry.fov_needed(d["stations"])
+    partners = graph.adjacency(d["pairs"])
+    need = geometry.fov_needed(d["stations"], partners)
     if not offline:
         gmn.fetch_fov(need, cache, fresh=fresh_fov)
     polys, dates = gmn.read_fov(need, cache)
     d["fov"] = [{"code": c, "poly": [v for pt in polys[c] for v in pt], "date": dates[c]} for c in sorted(polys)]
-    d["could"] = geometry.could_pair(d["stations"], polys, dates)
+    d["could"] = geometry.could_pair(d["stations"], polys, dates, partners)
 
 
 def load(store, months, cache, offline, fresh_store=False, partial_as_of=None, base=None, refresh=()):

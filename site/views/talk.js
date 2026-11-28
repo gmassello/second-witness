@@ -11,7 +11,7 @@ export function message(station, rows, month, base) {
       const way = r.turn_deg < 0 ? 'counterclockwise' : 'clockwise';
       return `- ${r.other}, ${fmt(r.km)} km away: GMN's 100 km fields of view suggest that if ${c} turned ${fmt(Math.abs(r.turn_deg))} degrees ${way}, the two would share about ${fmt(r.n)} square km of sky. This is an estimate, not a measured orbit.`;
     }
-    if (r.reason === 'only_partner') return `- ${r.other} is the only station ${c} shared meteors with in ${ym(r.month)}: ${fmt(r.n)} meteors. ${r.link}`;
+    if (r.reason === 'only_partner') return `- ${r.other} is the only station that confirms ${c}'s meteors on its own in ${ym(r.month)}: ${fmt(r.n)} two-station orbits. ${r.link}`;
     return `- ${r.other} stopped appearing; in ${ym(r.month)} it shared ${fmt(r.n)} meteors with ${c}${r.was_only ? ' and was its only partner' : ''}. ${r.link}`;
   });
   return [

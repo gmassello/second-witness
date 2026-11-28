@@ -107,10 +107,10 @@ function station(v) {
     h('section', { class: 'card head' },
       h('h1', {}, tr('station_title', { code: s.station })),
       h('p', { class: 'status' }, code(s.status), ' · ', countryLink(s.country)),
-      h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length) })),
+      h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length), solo: num(s.solo_partners) })),
       monthLine(v),
       s.status === 'running_no_partner' ? h('p', { class: 'note' }, tr('lonely_note')) : null,
-      h('p', { class: 'links' }, s.status === 'running_no_partner' ? [h('a', { href: `#/turn/${s.station}` }, tr('turn_link')), ' · '] : null,
+      h('p', { class: 'links' }, s.status === 'running_no_partner' || s.solo_partners === 1 ? [h('a', { href: `#/turn/${s.station}` }, tr('turn_link')), ' · '] : null,
         h('a', { href: `#/talk/${s.station}` }, tr('talk_link')), ' · ', h('a', { href: `#/history/station/${s.station}` }, tr('history_link')), ' · ', h('a', { href: `#/chain/${s.station}/` }, tr('chain_link')))),
     h('div', { class: 'grid' }, down, partners));
 }

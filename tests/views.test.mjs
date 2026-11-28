@@ -33,6 +33,14 @@ test('ES000C: who could turn lists cameras with both aims, marked as an estimate
   assert.match(t('en', 'turn_estimate'), /estimate/i);
 });
 
+test('ES001G: 2 partners, 1 confirms alone, from the store (AE29)', async () => {
+  const v = await model.view(app, model.route('#/station/ES001G'));
+  assert.equal(v.station.solo_partners, 1);
+  assert.equal(v.partners.length, 2);
+  assert.equal(t('en', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), '1 nights · 1 detections · 1 orbits · 2 partners, 1 confirm alone');
+  assert.match(t('es', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), /2 parejas, 1 confirma sola/);
+});
+
 test('Spain report: every number is the store query answer (AE15)', async () => {
   const v = await country.data(app, model.route('#/country/ES'));
   assert.equal(v.view, 'country');

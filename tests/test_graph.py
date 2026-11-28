@@ -15,6 +15,28 @@ import gmn
 HAS_GRAPH = FIXTURE.exists() and bool(cypher(FIXTURE, "MATCH ()-[t:STATS]->() WHERE t.island IS NOT NULL RETURN t.island AS i LIMIT 1"))
 
 
+def cam(code, lat, lon, status="paired", solo=1):
+    return {"code": code, "lat": lat, "lon": lon, "az": 90.0, "status": status, "solo_partners": solo, "nights": 5, "orbits": 1, "aim_newer": False}
+
+
+class TestDependsOnOne(unittest.TestCase):
+    def setUp(self):
+        import geometry
+        self.g = geometry
+
+    def test_only_lonely_or_one_solo_partner_get_could_pair(self):
+        st = [cam("A", 40, -3, "running_no_partner", 0), cam("B", 40, -2, solo=1), cam("C", 41, -2, solo=3)]
+        self.assertEqual([s["code"] for s in self.g.lonely_cameras(st)], ["A", "B"])
+
+    def test_a_current_partner_is_never_suggested(self):
+        st = [cam("B", 40.0, -3.0), cam("P", 40.0, -2.5), cam("Q", 40.0, -2.4)]
+        polys = {"B": square(41.0, -3.0), "P": square(40.0, -1.8), "Q": square(40.0, -1.7)}
+        dates = {c: "2026-11-01" for c in polys}
+        rows = self.g.could_pair(st, polys, dates, {"B": {"P"}, "P": {"B"}})
+        self.assertIn("Q", {r["b"] for r in rows if r["a"] == "B"})
+        self.assertNotIn("P", {r["b"] for r in rows if r["a"] == "B"})
+
+
 def square(lat, lon, half=0.4):
     return [(lon - half, lat - half), (lon + half, lat - half), (lon + half, lat + half), (lon - half, lat + half)]
 

@@ -101,6 +101,12 @@ class TestMcp(unittest.TestCase):
         self.assertTrue(1 <= len(s["suggestions"]) <= 3)
         self.assertTrue(all(c.startswith("HU") for c in s["suggestions"]))
 
+    def test_descriptions_say_what_confirms_alone_means(self):
+        tools = {t["name"]: t["description"] for t in self.rpc("tools/list")["result"]["tools"]}
+        self.assertIn("solo_partners", tools["take_down"])
+        for name in ("talk_to", "who_could_turn"):
+            self.assertIn("confirms alone", tools[name], name)
+
     def test_history_is_ordered_by_month(self):
         rows = self.call("station_history", {"station": "HU000B"})["structuredContent"]["rows"]
         self.assertEqual([r["month"] for r in rows], sorted(r["month"] for r in rows))

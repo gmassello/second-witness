@@ -16,8 +16,9 @@
         "202609",
         "202610"
       ],
-      "bytes": 36540416,
-      "url": "https://github.com/gmassello/second-witness/releases/download/store-202610/gmn.rl"
+      "bytes": 37584896,
+      "url": "https://github.com/gmassello/second-witness/releases/download/store-202610/gmn.rl",
+      "last_modified": {}
     }
   ],
   "latest": "store-202610"

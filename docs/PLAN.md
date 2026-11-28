@@ -248,7 +248,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `load/graph.py`, `load/geometry.py`, `queries/talk_to.cypher`, `queries/take_down.cypher`, `site/views/station.js`, `site/text.js`, `mcp/server.py`, `tests/test_graph.py`, `tests/test_queries.py`, `tests/views.test.mjs`, `store/gmn-202610.rl` (rebuilt), the `store-202610` release (rebuilt)
 - **Notes:** `solo_partners` is computed once in `load/graph.py` and read everywhere else (one place decides); `lonely_cameras` in `load/geometry.py` widens to lonely or `solo_partners = 1`, and its candidates drop the station's current partners; the README numbers read neither `partners` nor `COULD_PAIR`, and `tests/test_readme.py` proves they do not move; the MCP descriptions of `talk_to`, `who_could_turn` and `take_down` say what `solo_partners` counts; see D28
 - **Depends on:** U2, U6, U7, U9
-- **Status:** todo
+- **Status:** done (2026-11-28: also `site/app.js`, `site/views/talk.js`, `README.md`, `docs/ARCHITECTURE.md`, `CLAUDE.md` and `data/months.json`; the fixture and `store-202610` rebuilt, 544 `COULD_PAIR` from 126 stations against 348; a real `claude -p` run over MCP named ES0013 as the only partner that confirms ES001G alone, 137 of 144 orbits)
 - **Tests:**
   - happy: ES001G in October 2026 → "talk to" lists ES0013 as the only partner that confirms alone, 137 two-station orbits; "who could turn" has no ES0013 or ES001H. Covers AE28.
   - happy: ES001G → the station view says 2 partners, 1 confirms alone, equal to `take_down`. Covers AE29.
