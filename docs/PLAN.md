@@ -200,7 +200,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Covers:** —
 - **Files:** `.github/workflows/ci.yml`, `.github/workflows/uptime.yml`, `load/gmn.py`, `load/build.py` (`Month.generated` from the file's `# Summary generated on` line)
 - **Depends on:** — (CI); U11 (uptime)
-- **Status:** todo
+- **Status:** done (2026-11-28: also `tests/test_deploy.py`, `CLAUDE.md`, `docs/ARCHITECTURE.md` and `PENDING.md`; the live check is `python3 load/build.py --check-live`, one function `build.live_problems`, which also checks Pages' `gmn-latest.rl` and that the newest month is the partial one)
 - **Tests:**
   - happy: push to main → CI green; manual run of uptime → green
   - error: the page serves a 404 page or the store URL answers without the `.rl` bundle → uptime red
@@ -242,13 +242,29 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - error: a file with 86 columns whose `Participating stations` moved → non-zero exit naming the column, store untouched
   - edge: the four `#` lines (names, units, a dashed rule), `Summary generated on` with or without `+00:00`, and `nan`, `None` or `...` in unused fields → loads; a renamed unused column → a warning, not a stop
 
+### U15. Stations that depend on one partner
+- **Goal:** the loader stores `solo_partners` per station and month (partners with two-station orbits) and computes "could pair" also for stations with `solo_partners = 1`, never suggesting a current partner; "talk to" names the only partner that confirms on its own with its two-station orbits; the station view and the MCP say "N partners, M confirm alone"
+- **Covers:** R14, R17, R25
+- **Files:** `load/graph.py`, `load/geometry.py`, `queries/talk_to.cypher`, `queries/take_down.cypher`, `site/views/station.js`, `site/text.js`, `mcp/server.py`, `tests/test_graph.py`, `tests/test_queries.py`, `tests/views.test.mjs`, `store/gmn-202610.rl` (rebuilt), the `store-202610` release (rebuilt)
+- **Notes:** `solo_partners` is computed once in `load/graph.py` and read everywhere else (one place decides); `lonely_cameras` in `load/geometry.py` widens to lonely or `solo_partners = 1`, and its candidates drop the station's current partners; the README numbers read neither `partners` nor `COULD_PAIR`, and `tests/test_readme.py` proves they do not move; the MCP descriptions of `talk_to`, `who_could_turn` and `take_down` say what `solo_partners` counts; see D28
+- **Depends on:** U2, U6, U7, U9
+- **Status:** todo
+- **Tests:**
+  - happy: ES001G in October 2026 → "talk to" lists ES0013 as the only partner that confirms alone, 137 two-station orbits; "who could turn" has no ES0013 or ES001H. Covers AE28.
+  - happy: ES001G → the station view says 2 partners, 1 confirms alone, equal to `take_down`. Covers AE29.
+  - edge: a station whose partners all have two-station orbits → no "could pair" rows
+  - edge: a lonely camera keeps the same "could pair" rows as before. Covers AE14, AE17.
+  - edge: the counts in D28 (28 with one partner, 51 with one that confirms alone) come back from the rebuilt fixture
+  - happy: a real `claude -p` run asking about ES001G over MCP says ES0013 is the only partner that confirms alone
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
 | must | U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12 | user-directed: all twelve ship by the deadline; with 435 h left, the margin for video, submission and deck is kept by building in dependency order and stopping at U12 before polishing |
 | must | U14 | the column check by name closes a silent wrong-graph risk found by two reviews (D25, D26); about 1 h |
+| should | U15 | a real operator's question on the list (#16543, D28); reuses the U6 and U7 code, so it comes before U13 |
 | should | U13 | added after the web review of 2026-11-25 (D23, D24); built only after U12, and R24 is the first to drop if time runs short |
-| cut | — | every R1–R24 is covered |
+| cut | — | every R1–R25 is covered |
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF

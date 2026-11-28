@@ -36,6 +36,9 @@ python3 -m unittest tests.test_readme   # every number in README.md against the 
 # with the latest release's gmn.rl, the current month from `python3 load/build.py --partial` (gmn-latest.rl, never committed) and a content check
 # monthly (U11): .github/workflows/monthly.yml runs `python3 load/build.py --monthly` daily: releases the previous month from day 15,
 # or rebuilds and replaces the latest release when a closed month's Last-Modified changed (ADR-0007); `gh workflow run monthly.yml -f today=2026-12-15`
+# CI and uptime (U12): .github/workflows/ci.yml runs the full suite on every push; .github/workflows/uptime.yml checks the public site every 6 h
+python3 load/build.py --check-live https://gmassello.github.io/second-witness/   # page, gmn.rl, gmn-latest.rl, release; as_of and Month.generated under 2 days
+gh workflow run uptime.yml
 ```
 
-U1 to U11 are built; the other lines follow `docs/PLAN.md` and become real as each unit lands.
+U1 to U12 are built; the other lines follow `docs/PLAN.md` and become real as each unit lands.

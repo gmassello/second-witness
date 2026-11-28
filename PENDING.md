@@ -59,4 +59,5 @@ Not tasks: risks. Each one with its fallback.
 - **Devpost registration** — not registered yet; "Join hackathon" on https://relate.devpost.com/ before submitting. Fallback: none, it is required.
 - **Prize shipping to Argentina** — the rules only say "a country where Neo4j can lawfully ship"; import duties are on the winner. Ask the organizers through the Devpost page or the Neo4j Discord. Fallback: name a recipient address in a country they ship to.
 - **The `relate` topic stays on the repo through the winner announcement** — fallback: Neo4j may grant a grace period to add it back (`/rules` §4).
+- **The published page stays up through judging** — the `uptime` job (`.github/workflows/uptime.yml`) checks the page, Pages' `gmn.rl` and `gmn-latest.rl` and the release every 6 h, and goes red when the data is more than 2 days old; a red run emails the repo owner. Fallback: the committed October fixture and the CLI command in the README.
 - **Relate is experimental and may break** (`/rules` §3) — fallback: pin the exact Relate version that the demo was recorded with.

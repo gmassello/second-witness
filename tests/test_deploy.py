@@ -1,3 +1,4 @@
+import datetime
 import http.server
 import json
 import os
@@ -109,7 +110,93 @@ class TestMonthly(unittest.TestCase):
             self.assertEqual(json.loads(manifest.read_text())["releases"][0]["last_modified"], {"202610": "B"})
 
 
+NOW = datetime.datetime(2026, 11, 28, 15, 0)
+PAGE = "<html><head><title>Second Witness</title></head></html>"
+RL = b"MDBCLB01" + b"\0" * 8
+
+
+def stats(as_of="2026-11-28", generated="2026-11-28T13:44:12"):
+    return {"months": [{"id": "202610", "partial": False}, {"id": "202611", "partial": True, "as_of": as_of, "generated": generated}]}
+
+
+class TestGenerated(unittest.TestCase):
+    def read(self, first):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "traj.txt"
+            p.write_text(first + "#  Unique trajectory; header\n20261101000003_02hHw; 2461345.5\n")
+            return gmn.generated(p)
+
+    def test_reads_the_summary_line_with_and_without_offset(self):
+        self.assertEqual(self.read("# Summary generated on 2026-11-28 13:44:12.855526+00:00 UTC\n"), "2026-11-28T13:44:12")
+        self.assertEqual(self.read("# Summary generated on 2026-11-28 13:44:12.855526 UTC\n"), "2026-11-28T13:44:12")
+
+    def test_no_summary_line_is_none(self):
+        self.assertIsNone(self.read(""))
+
+
+class TestLiveProblems(unittest.TestCase):
+    heads = {"https://x/gmn.rl": RL, "https://r/gmn.rl": RL}
+
+    def test_everything_fresh_is_no_problem(self):
+        self.assertEqual(build.live_problems(PAGE, self.heads, stats(), NOW), [])
+
+    def test_a_404_page_or_a_store_without_the_bundle_is_named(self):
+        p = build.live_problems("<h1>404</h1>", {**self.heads, "https://r/gmn.rl": b"<html>No"}, stats(), NOW)
+        self.assertEqual(len(p), 2)
+        self.assertIn("https://r/gmn.rl", p[1])
+
+    def test_an_old_as_of_is_a_problem(self):
+        self.assertTrue(any("as_of" in x for x in build.live_problems(PAGE, self.heads, stats(as_of="2026-11-25"), NOW)))
+
+    def test_gmn_that_stopped_updating_is_a_problem(self):
+        p = build.live_problems(PAGE, self.heads, stats(generated="2026-11-25T06:00:00"), NOW)
+        self.assertTrue(any("GMN stopped updating" in x for x in p), p)
+
+    def test_no_partial_month_is_a_problem(self):
+        s = {"months": [{"id": "202610", "partial": False}]}
+        self.assertTrue(build.live_problems(PAGE, self.heads, s, NOW))
+
+
+class TestCheckLive(unittest.TestCase):
+    def serve(self, d):
+        handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(*a, directory=d, **k)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        server.RequestHandlerClass.log_message = lambda *a: None
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}/"
+
+    def run_check(self, s):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "data").mkdir()
+            (Path(d) / "index.html").write_text(PAGE)
+            (Path(d) / "gmn.rl").write_bytes(RL)
+            (Path(d) / "gmn-latest.rl").write_bytes(RL)
+            (Path(d) / "data" / "stats.json").write_text(json.dumps(s))
+            base = self.serve(d)
+            return run_build("--check-live", base, "--release-url", base + "gmn.rl", "--now", NOW.isoformat())
+
+    def test_fresh_site_exits_zero(self):
+        r = self.run_check(stats())
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_stale_site_exits_non_zero_naming_the_problem(self):
+        r = self.run_check(stats(generated="2026-11-20T00:00:00"))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("GMN stopped updating", r.stdout + r.stderr)
+
+
 class TestWorkflows(unittest.TestCase):
+    def test_ci_runs_the_gate_on_push_with_pinned_relate(self):
+        y = (WORKFLOWS / "ci.yml").read_text()
+        for s in ("push:", "python3 -m unittest discover -s tests && node --test", "v1.2.0", "sha256sum -c", "relate-db==1.2.0"):
+            self.assertIn(s, y)
+
+    def test_uptime_runs_every_6_hours_with_the_live_check(self):
+        y = (WORKFLOWS / "uptime.yml").read_text()
+        for s in ("schedule:", "*/6", "workflow_dispatch:", "load/build.py --check-live"):
+            self.assertIn(s, y)
+
     def test_pages_publishes_on_push_and_daily_with_a_content_check(self):
         y = (WORKFLOWS / "pages.yml").read_text()
         for s in ("push:", "schedule:", "load/build.py --partial", "load/export.py", "site/gmn.rl", "site/gmn-latest.rl",

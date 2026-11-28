@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install relate 1.2.0
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/relate" https://github.com/relatedb/relate/releases/download/v1.2.0/relate-linux-amd64
+          echo "03e05e7cf25eec498e328837a3b6636c7a4807410b989e4b72948f1ebc8a99a5  $HOME/.local/bin/relate" | sha256sum -c -
+          chmod +x "$HOME/.local/bin/relate"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/bin/relate" --version | grep -F v1.2.0
+      - name: Install relate-db 1.2.0 for the MCP server
+        run: python3 -m venv .venv && .venv/bin/pip install relate-db==1.2.0
+      - name: Twelve-month store from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern gmn.rl --dir store --clobber
+      - name: Test suite
+        run: python3 -m unittest discover -s tests && node --test

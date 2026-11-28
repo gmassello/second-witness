@@ -93,6 +93,12 @@ def fetch(month, cache, fresh=False):
         list(pool.map(lambda j: get(f"{BASE}/status/Rmsindexes/{j[0]}/{year}/{j[0]}_{j[1]}.json", cache / month / "index" / j[0] / f"{j[0]}_{j[1]}.json", force=fresh), jobs))
 
 
+def generated(path):
+    with open(path, encoding="utf-8") as f:
+        m = re.match(r"# Summary generated on (\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)", f.readline())
+    return f"{m.group(1)}T{m.group(2)}" if m else None
+
+
 def read_trajectories(path):
     out = []
     with open(path, encoding="utf-8") as f:
@@ -216,7 +222,8 @@ def country_rows(stations, names_file):
 
 def month_data(month, cache):
     month_dir = cache / month
-    trajs = read_trajectories(month_dir / f"traj_summary_monthly_{month}.txt")
+    traj_file = month_dir / f"traj_summary_monthly_{month}.txt"
+    trajs = read_trajectories(traj_file)
     coords_file = cache / "GMN_station_coordinates_public.json"
     coords = json.loads(coords_file.read_text()) if coords_file.exists() else {}
     per_night, last = read_index(month_dir)
@@ -230,7 +237,7 @@ def month_data(month, cache):
         "positions": positions,
         "known": [{"code": c, "country": c[:2]} for c in sorted(coords)],
         "country_stats": country_rows_stats(trajs),
-        "meta": {"sigma2_median": median_sigma(trajs, 2), "sigma3_median": median_sigma(trajs, 3)},
+        "meta": {"sigma2_median": median_sigma(trajs, 2), "sigma3_median": median_sigma(trajs, 3), "generated": generated(traj_file)},
     }
 
 

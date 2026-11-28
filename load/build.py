@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -15,10 +16,14 @@ import graph
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "gmassello/second-witness"
+RELEASE_URL = f"https://github.com/{REPO}/releases/latest/download/gmn.rl"
+RL_MAGIC = b"MDBCLB01"
+TITLE = "<title>Second Witness</title>"
+MAX_AGE = datetime.timedelta(days=2)
 BATCH = 1000
 
 MONTH = ("MERGE (m:Month {id: $meta.month}) SET m.partial = $meta.partial, m.as_of = $meta.as_of, "
-         "m.sigma2_median = $meta.sigma2_median, m.sigma3_median = $meta.sigma3_median")
+         "m.sigma2_median = $meta.sigma2_median, m.sigma3_median = $meta.sigma3_median, m.generated = $meta.generated")
 DROP_COUNTRY_STATS = "MATCH (:Country)-[t:STATS]->(:Month {id: $meta.month}) DELETE t"
 KNOWN = ("UNWIND $known[{i}..{j}] AS r MERGE (s:Station {{code: r.code}}) "
          "WITH s, r WHERE s.country IS NULL SET s.country = r.country")
@@ -193,6 +198,44 @@ def release(store, tag_month, manifest, cache=None):
     print(f"released {tag}: {len(months)} months, {entry['bytes']} bytes")
 
 
+def live_problems(page, heads, stats, now):
+    out = [] if TITLE in page else [f"page: no {TITLE}"]
+    out += [f"{url}: not a Relate store" for url, head in heads.items() if not head.startswith(RL_MAGIC)]
+    newest = max(stats.get("months") or [{}], key=lambda m: m.get("id", ""))
+    if not newest.get("partial"):
+        return out + [f"stats.json: newest month {newest.get('id')} is not the partial current month"]
+    as_of, gen = newest.get("as_of"), newest.get("generated")
+    if not as_of or now - datetime.datetime.fromisoformat(as_of) > MAX_AGE:
+        out.append(f"stats.json: as_of {as_of} is older than {MAX_AGE.days} days")
+    if not gen or now - datetime.datetime.fromisoformat(gen) > MAX_AGE:
+        out.append(f"GMN stopped updating: {newest['id']} generated {gen}")
+    return out
+
+
+def fetch(url, n=None):
+    req = urllib.request.Request(url, headers={**gmn.HEADERS, **({"Range": f"bytes=0-{n - 1}"} if n else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read(n) if n else r.read()
+    except (OSError, ValueError) as e:
+        return f"{type(e).__name__}: {e}".encode()
+
+
+def check_live(base, release_url, now):
+    base = base.rstrip("/") + "/"
+    heads = {u: fetch(u, len(RL_MAGIC)) for u in (base + "gmn.rl", base + "gmn-latest.rl", release_url)}
+    try:
+        stats = json.loads(fetch(base + "data/stats.json"))
+    except ValueError:
+        stats = {}
+    problems = live_problems(fetch(base).decode("utf-8", "replace"), heads, stats, now)
+    for p in problems:
+        print(p)
+    if problems:
+        sys.exit(1)
+    print(f"live: {base} fresh")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Load GMN months into the Second Witness store")
     ap.add_argument("months", nargs="*", help="YYYYMM to add or replace")
@@ -208,8 +251,13 @@ def main():
     ap.add_argument("--manifest", type=Path, default=ROOT / "data" / "months.json")
     ap.add_argument("--monthly", action="store_true", help="release the previous month from day 15, or rebuild the latest release if a closed month changed at GMN")
     ap.add_argument("--today", help="YYYY-MM-DD for --monthly (default today, UTC)")
+    ap.add_argument("--check-live", metavar="URL", help="check the published page, its stores and the release, and that the data is under 2 days old")
+    ap.add_argument("--release-url", default=RELEASE_URL)
+    ap.add_argument("--now", help="UTC date-time for --check-live (default now)")
     a = ap.parse_args()
-    if a.monthly:
+    if a.check_live:
+        check_live(a.check_live, a.release_url, datetime.datetime.fromisoformat(a.now) if a.now else datetime.datetime.now(datetime.UTC).replace(tzinfo=None))
+    elif a.monthly:
         monthly(a.store, a.source, a.manifest, a.today or datetime.datetime.now(datetime.UTC).date().isoformat())
     elif a.release:
         release(a.store, a.release, a.manifest, a.source)

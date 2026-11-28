@@ -1,0 +1,24 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  surfaces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Page, stores and release answer with their own content, and the data is under 2 days old
+        run: |
+          for i in $(seq 1 10); do
+            python3 load/build.py --check-live https://gmassello.github.io/second-witness/ && exit 0
+            sleep 15
+          done
+          echo "::error::a public surface failed after 10 attempts"
+          exit 1
