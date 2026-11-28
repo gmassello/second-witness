@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "load" / "build.py"
 FIXTURE = ROOT / "store" / "gmn-202610.rl"
 RAW_OCT = ROOT / "research" / "raw" / "202610" / "traj_summary_monthly_202610.txt"
+NAMES = json.loads((ROOT / "load" / "columns.json").read_text())
 
 
 def cypher(store, query):
@@ -33,10 +34,17 @@ def traj_line(tid, stations, columns=86):
     return ";".join(fields) + "\n\r"
 
 
-def write_month(src, month, trajs, index=None, columns=86):
+def header(names=NAMES, generated="2026-11-28 13:44:12.855526+00:00"):
+    top = [n.split(" ", 1)[0] if " " in n else n for n in names]
+    low = [n.split(" ", 1)[1] if " " in n else "" for n in names]
+    rule = ["-" * 8] * len(names)
+    return [f"# Summary generated on {generated} UTC\n\r"] + ["# " + ";".join(f" {x} " for x in row) + "\n\r" for row in (top, low, rule)]
+
+
+def write_month(src, month, trajs, index=None, columns=86, names=NAMES):
     d = src / month
     (d / "index").mkdir(parents=True, exist_ok=True)
-    lines = ["# header\n", "# units\n"] + [traj_line(t, s, columns) for t, s in trajs]
+    lines = header(names) + [traj_line(t, s, columns) for t, s in trajs]
     (d / f"traj_summary_monthly_{month}.txt").write_text("".join(lines))
     for cc, day, rows in index or []:
         (d / "index" / cc).mkdir(parents=True, exist_ok=True)
@@ -179,6 +187,53 @@ class TestLoad(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("85", r.stderr)
         self.assertEqual(digest(self.store), before)
+
+    def test_a_moved_used_column_stops_before_writing(self):
+        names = NAMES[:84] + [NAMES[85], NAMES[84]]
+        write_month(self.src, "202610", [("20261001000000_a", ["ES0001", "ES0002"])], names=names)
+        r = build("202610", "--source", str(self.src), "--store", str(self.store))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Participating stations", r.stderr)
+        self.assertIn("85", r.stderr)
+        self.assertFalse(self.store.exists())
+
+    def test_header_variants_and_placeholders_load(self):
+        sys.path.insert(0, str(ROOT / "load"))
+        import gmn
+        for gen in ("2026-11-28 13:44:12.855526+00:00", "2026-11-28 13:44:12.855526"):
+            p = self.tmp / f"t{len(gen)}.txt"
+            row = [" nan"] * 86
+            row[0], row[16], row[40], row[41], row[85] = "20261001000000_a", " 0.5", " None", " ...", " ES0001,ES0002"
+            p.write_text("".join(header(generated=gen)) + ";".join(row) + "\n\r")
+            self.assertEqual(gmn.read_trajectories(p), [("20261001000000_a", ("ES0001", "ES0002"), 0.5)])
+
+    def test_a_renamed_unused_column_only_warns(self):
+        names = NAMES[:40] + ["Renamed col"] + NAMES[41:]
+        write_month(self.src, "202610", [("20261001000000_a", ["ES0001", "ES0002"])], names=names)
+        r = build("202610", "--source", str(self.src), "--store", str(self.store))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("warning:", r.stderr)
+        self.assertIn("column 40", r.stderr)
+
+    def test_no_names_row_is_a_layout_error(self):
+        sys.path.insert(0, str(ROOT / "load"))
+        import gmn
+        p = self.tmp / "bare.txt"
+        p.write_text("# header\n" + traj_line("20261001000000_a", ["ES0001", "ES0002"]))
+        with self.assertRaises(gmn.LayoutError):
+            gmn.read_trajectories(p)
+
+    @unittest.skipUnless(RAW_OCT.exists(), "needs research/raw/202610")
+    def test_october_header_passes_by_name(self):
+        sys.path.insert(0, str(ROOT / "load"))
+        import gmn
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rows = gmn.read_trajectories(RAW_OCT)
+        self.assertEqual(len(rows), 126593)
+        self.assertEqual(err.getvalue(), "")
 
     def test_release_lists_month_in_manifest(self):
         self.load("202609", "202610")

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import statistics
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -22,6 +23,8 @@ COL_VGEO_SIGMA = 16
 SAMPLE_IDS = 3
 WORKERS = 4
 SUFFIX = re.compile(r"_\d+$")
+NAMES = json.loads((Path(__file__).resolve().parent / "columns.json").read_text())
+USED = {0: "Unique trajectory identifier", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
 
 
 class LayoutError(Exception):
@@ -99,12 +102,38 @@ def generated(path):
     return f"{m.group(1)}T{m.group(2)}" if m else None
 
 
+def header_names(rows):
+    rows = [r[1:].rstrip("\n").split(";") for r in rows if ";" in r and not set(r[1:].replace(";", "").strip()) <= {"-"}]
+    if len(rows) < 2:
+        return None
+    return [re.sub(r"\s+", " ", f"{a.strip()} {b.strip()}").strip() for a, b in zip(rows[0], rows[1])] if len(rows[0]) == len(rows[1]) else []
+
+
+def check_header(path, names):
+    if names is None:
+        raise LayoutError(f"{path}: no column header")
+    if len(names) != COLUMNS:
+        raise LayoutError(f"{path}: header has {len(names)} columns, expected {COLUMNS}")
+    for i, want in USED.items():
+        if names[i] != want:
+            raise LayoutError(f"{path}: column {i} is '{names[i]}', expected '{want}'")
+    for i, (got, want) in enumerate(zip(names, NAMES)):
+        if i not in USED and got != want:
+            print(f"warning: {path}: column {i} is '{got}', expected '{want}'", file=sys.stderr)
+
+
 def read_trajectories(path):
-    out = []
+    out, head, checked = [], [], False
     with open(path, encoding="utf-8") as f:
         for line in f:
-            if line.startswith("#") or not line.strip():
+            if line.startswith("#"):
+                head.append(line)
                 continue
+            if not line.strip():
+                continue
+            if not checked:
+                check_header(path, header_names(head))
+                checked = True
             c = line.split(";")
             if len(c) != COLUMNS:
                 raise LayoutError(f"{path}: {len(c)} columns, expected {COLUMNS}")

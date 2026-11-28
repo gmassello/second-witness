@@ -236,7 +236,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `load/gmn.py`, `tests/test_load.py`
 - **Notes:** names repeat (`Beginning`, `IAU`) and are split over two lines, so match the joined name of the used columns only; keep the 86-column check; see D26
 - **Depends on:** U1
-- **Status:** todo
+- **Status:** done (2026-11-28: also `load/columns.json`, the 86 joined header names of October 2026, identical in all twelve months and November, and `docs/ARCHITECTURE.md`)
 - **Tests:**
   - happy: October 2026 → the check passes and the store equals the current build
   - error: a file with 86 columns whose `Participating stations` moved → non-zero exit naming the column, store untouched
