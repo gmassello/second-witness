@@ -207,18 +207,17 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - error: the page's `as_of` is more than 2 days old → uptime red
   - error: `as_of` is today but `Month.generated` is more than 2 days old (GMN stopped updating) → uptime red
 
-### U13. Why a camera is lonely, partner lines and last night
-- **Goal:** the loader reads GMN's nightly camera summaries, the weblog status per country and yesterday's daily trajectory file, and stores a probable `cause` per station and last night's pairs; the page shows the cause on a station, draws lines to its partners on the map and lists last night's pairs with the new ones marked; the MCP's `lonely_cameras` and `take_down` return `cause`
-- **Covers:** R22, R23, R24
-- **Files:** `load/gmn.py`, `load/build.py`, `queries/last_night.cypher`, `queries/lonely_cameras.cypher`, `queries/take_down.cypher`, `site/views/station.js`, `site/views/map.js`, `site/views/last_night.js`, `tests/test_cause.py`, `tests/last_night.test.mjs`
-- **Notes:** summary path from fields 1 and 2 of the per-night upload index (`<CC>/<CAM>/<CAM>_<stamp>_detected/`), about 1,400 files of 1.8 KB a day; country list from `status/Rmsindexes/country_dataset.json`; summary values are strings (`"False"`); the cause rule is one pure function with the order decommissioned > upload failure > clock > partial night > cloudy > old calibration > unknown, mapping all ten weblog statuses (D24; "Cloudy weather" is green on GMN's page, "Check calibration" is old calibration, an upload failure across a whole country is GMN's server, D27), and "recalibrated" is not "converged"; the night folder comes from `latest/index.html`, whose links carry a double slash (`weblog//`); one stack image (`<P>_captured_stack.jpg`) is shown as evidence only on the station view, loaded on open, never in lists, since GMN's images answered 429 while JSON answered 200; `SHARED_NIGHT` lives only in `gmn-latest.rl`; the daily file is cut by 1° of solar longitude, not by UTC day (D25), so the view's label is the min and max "Beginning UTC Time" of its rows, never "yesterday"; each cause links `weblog/<CC>/<CODE>/latest/`, a 404 there is `no_data` (not dark), about 1,000 dropped frames a night are normal (D27) and never a cause, and `cloudy` is ruled out on a night a partner within 100 km triangulated; the partner panel adds distance and bearing and the map draws `fov100` of the station and its partners, one point per `site` and lines split at ±180°; a camera with detections but no trajectory in the 12-month window is `not_in_pipeline`; a weblog "cloudy" contradicted by the camera's own detections that night is not taken as the cause
+### U13. Why a camera is lonely, and last night
+- **Goal:** the loader reads GMN's nightly camera summaries, the weblog status per country and yesterday's daily trajectory file, and stores a probable `cause` per station and last night's pairs; the page shows the cause on a station and lists last night's pairs with the new ones marked; the MCP's `lonely_cameras` and `take_down` return `cause`
+- **Covers:** R22, R24 (R23 moved to U16 on 2026-12-02: the site has no map view yet)
+- **Files:** `load/gmn.py`, `load/build.py`, `queries/last_night.cypher`, `queries/lonely_cameras.cypher`, `queries/take_down.cypher`, `site/views/station.js`, `site/views/last_night.js`, `tests/test_cause.py`, `tests/last_night.test.mjs`
+- **Notes:** summary path from fields 1 and 2 of the per-night upload index (`<CC>/<CAM>/<CAM>_<stamp>_detected/`), about 1,400 files of 1.8 KB a day; country list from `status/Rmsindexes/country_dataset.json`; summary values are strings (`"False"`); the cause rule is one pure function with the order decommissioned > upload failure > clock > partial night > cloudy > old calibration > unknown, mapping all ten weblog statuses (D24; "Cloudy weather" is green on GMN's page, "Check calibration" is old calibration, an upload failure across a whole country is GMN's server, D27), and "recalibrated" is not "converged"; the night folder comes from `latest/index.html`, whose links carry a double slash (`weblog//`); one stack image (`<P>_captured_stack.jpg`) is shown as evidence only on the station view, loaded on open, never in lists, since GMN's images answered 429 while JSON answered 200; `SHARED_NIGHT` lives only in `gmn-latest.rl`; the daily file is cut by 1° of solar longitude, not by UTC day (D25), so the view's label is the min and max "Beginning UTC Time" of its rows, never "yesterday"; each cause links `weblog/<CC>/<CODE>/latest/`, a 404 there is `no_data` (not dark), about 1,000 dropped frames a night are normal (D27) and never a cause, and `cloudy` is ruled out on a night a partner within 100 km triangulated; a camera with detections but no trajectory in the 12-month window is `not_in_pipeline`; a weblog "cloudy" contradicted by the camera's own detections that night is not taken as the cause
 - **Depends on:** U2, U3, U5, U11
-- **Status:** todo
+- **Status:** done (2026-12-02: R23 moved to U16; the status and latest night come from the 49 country pages `weblog/<CC>/index.html`, not `latest/index.html`, so a camera missing from its country page is `no_data`; a failed download leaves `unknown` and keeps a cached page when there is one, since Pages starts with an empty cache; `clock_synchronized` is "True", "yes" or "False" in real summaries; before the previous month is released, new is against the newest month in the store (`Month.night_base`); also `load/graph.py` (`pending`), `load/export.py`, `site/app.js`, `site/model.js`, `site/text.js`, `site/cypher/pairs.cypher`, `mcp/server.py` and `tests/test_export.py` (GMN rewrote the position history of HU0005, HU000A and PLM002); a real November build gave 191 causes, and a `claude -p` run over MCP read BG000E's cause, night and file right)
 - **Tests:**
   - happy: a summary with `clock_synchronized: "False"` for a station running with no partner → cause `clock` with the night and URL. Covers AE24.
   - edge: no summary for the night (404) → cause `unknown`, the load goes on
   - edge: weblog says "Decommissioned" and the summary has a bad clock → `decommissioned` (order of the rule)
-  - happy: ES001G picked on October 2026 → one line to ES0013 labelled 144, partner count equal to the take-down's. Covers AE25.
   - happy: `--partial` with a sample `traj_summary_yesterday.txt` → last night's pairs equal the file's, pairs absent from October marked new. Covers AE26.
   - edge: a sample daily file whose trajectories cross UTC midnight → the label names both dates
   - error: the weblog times out → causes keep the previous day's value and the job does not fail
@@ -257,13 +256,26 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - edge: the counts in D28 (28 with one partner, 51 with one that confirms alone) come back from the rebuilt fixture
   - happy: a real `claude -p` run asking about ES001G over MCP says ES0013 is the only partner that confirms alone
 
+### U16. Partner lines on a map
+- **Goal:** the page has a map of stations as an inline SVG (no basemap library); picking a station draws a line to each partner coloured by shared meteors, with a panel of partner count, nearest and farthest partner, each partner's distance and bearing, and the `fov100` outlines of the station and its partners
+- **Covers:** R23
+- **Files:** `site/views/map.js`, `site/app.js`, `site/text.js`, `tests/map.test.mjs`
+- **Notes:** split from U13 on 2026-12-02; one point per `site`; a line crossing ±180° is split; distance and bearing from the stored positions, the same haversine as `load/graph.py`
+- **Depends on:** U5, U15
+- **Status:** todo
+- **Tests:**
+  - happy: ES001G picked on October 2026 → one line to ES0013 labelled 144, partner count equal to the take-down's. Covers AE25.
+  - edge: two cameras at one site → one point
+  - edge: a partner across ±180° → the line is split in two
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
 | must | U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12 | user-directed: all twelve ship by the deadline; with 435 h left, the margin for video, submission and deck is kept by building in dependency order and stopping at U12 before polishing |
 | must | U14 | the column check by name closes a silent wrong-graph risk found by two reviews (D25, D26); about 1 h |
 | should | U15 | a real operator's question on the list (#16543, D28); reuses the U6 and U7 code, so it comes before U13 |
-| should | U13 | added after the web review of 2026-11-25 (D23, D24); built only after U12, and R24 is the first to drop if time runs short |
+| should | U13 | added after the web review of 2026-11-25 (D23, D24); built only after U12, and R24 is the first to drop if time runs short; R23 moved to U16 |
+| should | U16 | the partner map (R23), split from U13 because the site has no map view; built last |
 | cut | — | every R1–R25 is covered |
 
 ## Risks

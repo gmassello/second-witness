@@ -19,7 +19,7 @@ STATS = {
     "station_stats": "MATCH (s:Station)-[t:STATS]->(m:Month) RETURN s.code AS code, m.id AS month, properties(t) AS p ORDER BY month, code",
     "country_stats": "MATCH (c:Country)-[t:STATS]->(m:Month) RETURN c.code AS code, m.id AS month, properties(t) AS p ORDER BY month, code",
 }
-EDGES = {"shared": "SHARED", "could": "COULD_PAIR", "nearest": "NEAREST_ISLAND"}
+EDGES = {"shared": "SHARED", "could": "COULD_PAIR", "nearest": "NEAREST_ISLAND", "night": "SHARED_NIGHT"}
 EDGE = "MATCH (a:Station)-[e:{rel} {{month: $month}}]->(b:Station) RETURN a.code AS a, b.code AS b, properties(e) AS p ORDER BY a, b"
 DROPPED = ("fov100",)
 

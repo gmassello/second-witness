@@ -13,7 +13,7 @@ from test_load import FIXTURE, RAW_OCT, cypher
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "queries"
-NAMES = ["network", "lonely_cameras", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
+NAMES = ["network", "lonely_cameras", "last_night", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
          "station_history", "country_history", "search"]
 MONTH = "202610"
 SUFFIX = re.compile(r"_\d+$")
@@ -108,7 +108,7 @@ class TestQueries(unittest.TestCase):
         known = q("take_down", station=absent[0]["code"], month=MONTH)
         self.assertEqual([r["status"] for r in known], ["no_upload"])
         for r in q("take_down", station="ES000C", month=MONTH):
-            self.assertNotIn("cause", r)
+            self.assertIsNone(r["cause"])
 
     @unittest.skipUnless(RAW_OCT.exists(), "needs research/raw/202610")
     def test_ae9_spain_two_station_share_equals_the_file(self):

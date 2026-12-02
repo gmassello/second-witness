@@ -27,6 +27,7 @@ const CASES = [
   ['station_history', { station: 'HU000B' }],
   ['country_history', { country: 'ES' }],
   ['search', { text: 'BR' }],
+  ['last_night', {}],
 ];
 
 test('every query on WASM with the page data gives the CLI rows', async () => {

@@ -7,6 +7,7 @@ import * as turnView from './views/turn.js';
 import * as chainView from './views/chain.js';
 import * as talkView from './views/talk.js';
 import * as historyView from './views/history.js';
+import * as lastNightView from './views/last_night.js';
 import { LANGS, REGISTERS, t, locale } from './text.js';
 
 const root = document.documentElement;
@@ -75,12 +76,17 @@ function home(v) {
     h('h3', {}, tr('countries_title')),
     h('ol', {}, n.countries.filter((c) => c.orbits >= 500).slice(0, 8).map((c) => h('li', {}, countryLink(c.country), ' ', pct(c.two_station_share), h('span', { class: 'muted' }, ` · ${num(c.orbits)}`)))),
   );
+  const running = v.lonely.filter((r) => !r.not_in_pipeline);
+  const outside = v.lonely.filter((r) => r.not_in_pipeline);
   const lonely = h('section', { class: 'card' },
-    h('h2', {}, `${tr('lonely_title')} (${num(v.lonely.length)})`),
+    h('h2', {}, `${tr('lonely_title')} (${num(running.length)})`),
     h('p', { class: 'note' }, tr('lonely_note')),
-    h('ol', { class: 'lonely' }, v.lonely.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })), ' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))))),
+    h('ol', { class: 'lonely' }, running.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })),
+      r.cause && r.cause !== 'unknown' ? [' ', h('strong', { class: 'badge', title: tr(`cause_${r.cause}`) }, code(`cause_${r.cause}`))] : null, ' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))))),
+    outside.length ? [h('h3', {}, `${tr('not_in_pipeline_title')} (${num(outside.length)})`), h('p', { class: 'note' }, tr('not_in_pipeline_note')),
+      h('ol', { class: 'lonely' }, outside.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })))))] : null,
   );
-  const more = h('p', { class: 'links' }, h('a', { href: '#/changes' }, tr('changes_link')), ' · ', h('a', { href: '#/chain' }, tr('chain_link')));
+  const more = h('p', { class: 'links' }, h('a', { href: '#/changes' }, tr('changes_link')), ' · ', h('a', { href: '#/last-night' }, tr('last_night_link')), ' · ', h('a', { href: '#/chain' }, tr('chain_link')));
   return h('div', {}, more, h('div', { class: 'grid' }, islands, lonely));
 }
 
@@ -109,13 +115,15 @@ function station(v) {
       h('p', { class: 'status' }, code(s.status), ' · ', countryLink(s.country)),
       h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length), solo: num(s.solo_partners) })),
       monthLine(v),
-      s.status === 'running_no_partner' ? h('p', { class: 'note' }, tr('lonely_note')) : null,
+      s.status === 'running_no_partner' && (!s.cause || s.cause === 'unknown') ? h('p', { class: 'note' }, tr('lonely_note')) : null,
+      s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
+        s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null,
       h('p', { class: 'links' }, s.status === 'running_no_partner' || s.solo_partners === 1 ? [h('a', { href: `#/turn/${s.station}` }, tr('turn_link')), ' · '] : null,
         h('a', { href: `#/talk/${s.station}` }, tr('talk_link')), ' · ', h('a', { href: `#/history/station/${s.station}` }, tr('history_link')), ' · ', h('a', { href: `#/chain/${s.station}/` }, tr('chain_link')))),
     h('div', { class: 'grid' }, down, partners));
 }
 
-const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView };
+const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView };
 const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine };
 
 function notFound(v) {

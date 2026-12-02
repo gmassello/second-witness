@@ -5,6 +5,7 @@ from itertools import combinations
 
 UPLOAD_LAG_H = 17
 LATE_H, DARK_H, SILENT_H = 36, 72, 168
+PENDING_NIGHTS = 3
 
 
 def adjacency(pairs):
@@ -143,6 +144,8 @@ def annotate(data, prev_pairs, positions=None, now=None):
         s["lost"] = lost[code]
         s["solo_partners"] = len(solo.get(code, ()))
         s["upload"] = upload_state(s["last_upload"], now) if now else None
+        if now and s["status"] == "running_no_partner" and (s.get("first_night") or "") >= (now - datetime.timedelta(days=PENDING_NIGHTS)).strftime("%Y%m%d"):
+            s["status"] = "pending"
     data["stations"] = [stations[c] for c in sorted(stations)]
     pos = {c: (s["lat"], s["lon"]) for c, s in stations.items() if s["lat"] is not None and s["lon"] is not None}
     data["nearest"] = nearest_islands(comps, pos)

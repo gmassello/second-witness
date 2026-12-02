@@ -106,6 +106,9 @@ class TestMcp(unittest.TestCase):
         self.assertIn("solo_partners", tools["take_down"])
         for name in ("talk_to", "who_could_turn"):
             self.assertIn("confirms alone", tools[name], name)
+        for name in ("lonely_cameras", "take_down"):
+            for word in ("cause", "probable", "cause_url", "clock", "no_data", "not_in_pipeline" if name == "lonely_cameras" else "cause_night"):
+                self.assertIn(word, tools[name], f"{name} {word}")
 
     def test_history_is_ordered_by_month(self):
         rows = self.call("station_history", {"station": "HU000B"})["structuredContent"]["rows"]

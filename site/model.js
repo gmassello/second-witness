@@ -85,6 +85,7 @@ export function route(hash) {
   const up = (x) => decodeURIComponent(x || '').trim().toUpperCase();
   if (['station', 'country', 'turn', 'talk'].includes(kind) && a) return { view: kind, code: up(a) };
   if (kind === 'changes') return { view: 'changes' };
+  if (kind === 'last-night') return { view: 'last_night' };
   if (kind === 'chain') return { view: 'chain', code: up(a), other: up(b) };
   if (kind === 'history' && (a === 'station' || a === 'country') && b) return { view: 'history', kind: a, code: up(b) };
   return { view: 'home' };

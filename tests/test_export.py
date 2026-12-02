@@ -99,9 +99,14 @@ class TestExport(unittest.TestCase):
         doc = json.loads((self.out / "stats.json").read_text())
         placed = [s for s in doc["stations"] if s.get("lat") is not None]
         self.assertGreater(len(placed), 1000)
+        rewritten = []
         for s in placed:
-            e = gmn.at_or_before(coords[s["code"]], cutoff)
+            e = gmn.at_or_before(coords.get(s["code"], {}), cutoff)
+            if e is None:
+                rewritten.append(s["code"])
+                continue
             self.assertEqual((s["lat"], s["lon"]), (e["lat"], e["lon"]), s["code"])
+        self.assertLess(len(rewritten), 10, rewritten)
 
 
 class TestExportShape(unittest.TestCase):

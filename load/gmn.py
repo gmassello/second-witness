@@ -24,7 +24,15 @@ SAMPLE_IDS = 3
 WORKERS = 4
 SUFFIX = re.compile(r"_\d+$")
 NAMES = json.loads((Path(__file__).resolve().parent / "columns.json").read_text())
-USED = {0: "Unique trajectory identifier", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
+USED = {0: "Unique trajectory identifier", 2: "Beginning UTC Time", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
+
+
+DAILY_URL = f"{BASE}/data/traj_summary_data/daily/traj_summary_yesterday.txt"
+CAUSES = ("decommissioned", "server", "upload_failure", "clock", "partial_night", "cloudy", "old_calibration", "unknown", "no_data")
+CLOUDY = ("Cloudy weather", "Cloudy night")
+BLOCK = re.compile(r"</svg>\s*([A-Z0-9]+)</h2>(.*?)(?=</svg>\s*[A-Z0-9]+</h2>|\Z)", re.S)
+STATUS = re.compile(r"Status:\s*([^<]+?)\s*</h3>")
+LATEST = re.compile(r"/([A-Z0-9]+_\d{8}_\d{6}_\d+)_detected/\">[^<]*</a>\s*-\s*Latest night")
 
 
 class LayoutError(Exception):
@@ -94,6 +102,99 @@ def fetch(month, cache, fresh=False):
     jobs = [(c, d) for c in countries for d in days]
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         list(pool.map(lambda j: get(f"{BASE}/status/Rmsindexes/{j[0]}/{year}/{j[0]}_{j[1]}.json", cache / month / "index" / j[0] / f"{j[0]}_{j[1]}.json", force=fresh), jobs))
+
+
+def read_status(html):
+    out = {}
+    for code, body in BLOCK.findall(html):
+        st, night = STATUS.search(body), LATEST.search(body)
+        out[code] = {"status": st.group(1) if st else None, "prefix": night.group(1) if night else None}
+    return out
+
+
+def country_down(page):
+    live = [e["status"] for e in page.values() if e["status"] != "Decommissioned"]
+    return bool(live) and all(st == "Upload failure" for st in live)
+
+
+def summary_url(prefix):
+    code = prefix.split("_")[0]
+    return f"{BASE}/weblog/{code[:2]}/{code}/{prefix}_detected/{prefix}_observation_summary.json"
+
+
+def cause(entry, summ, url, code, near, down):
+    latest = f"{BASE}/weblog/{code[:2]}/{code}/latest/"
+    if entry is None:
+        return {"cause": "no_data", "night": None, "url": latest}
+    st, summ = entry.get("status") or "", summ or {}
+    prefix = entry.get("prefix") or ""
+    night = (summ.get("start_time") or "")[:10] or (f"{d[:4]}-{d[4:6]}-{d[6:8]}" if (d := prefix.split("_")[1] if "_" in prefix else "") else None)
+    fits, expected = parse_float(summ.get("total_fits") or ""), parse_float(summ.get("total_expected_fits") or "")
+    detected = parse_float(summ.get("detections_after_ml") or "") or 0
+    if st == "Decommissioned":
+        c = "decommissioned"
+    elif st == "Upload failure":
+        c = "server" if down else "upload_failure"
+    elif str(summ.get("clock_synchronized", "")).strip().lower() in ("false", "no"):
+        c = "clock"
+    elif fits is not None and expected and fits < expected / 2:
+        c = "partial_night"
+    elif st in CLOUDY and not detected and not near:
+        c = "cloudy"
+    elif st == "Check calibration":
+        c = "old_calibration"
+    else:
+        c = "unknown"
+    return {"cause": c, "night": night, "url": url or latest}
+
+
+def quiet_get(url, dest, force=False):
+    try:
+        return get(url, dest, force=force)
+    except SystemExit as e:
+        print(f"warning: {e}", file=sys.stderr)
+        return False
+
+
+def fetch_status(cache):
+    countries = json.loads((cache / "country_dataset.json").read_text())
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        list(pool.map(lambda cc: quiet_get(f"{BASE}/weblog/{cc}/index.html", cache / "status" / f"{cc}.html", force=True), countries))
+
+
+def read_statuses(cache):
+    out = {}
+    for f in sorted((cache / "status").glob("*.html")):
+        page = read_status(f.read_text(encoding="utf-8", errors="replace"))
+        down = country_down(page)
+        out.update({code: {**e, "down": down} for code, e in page.items()})
+    return out, {f.stem for f in (cache / "status").glob("*.html")}
+
+
+def summary_path(cache, prefix):
+    return cache / "weblog" / f"{prefix}_observation_summary.json"
+
+
+def fetch_summaries(prefixes, cache):
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        list(pool.map(lambda p: quiet_get(summary_url(p), summary_path(cache, p)), prefixes))
+
+
+def read_summary(cache, prefix):
+    p = summary_path(cache, prefix) if prefix else None
+    try:
+        return json.loads(p.read_text()) if p and p.exists() else None
+    except json.JSONDecodeError:
+        return None
+
+
+def night_data(path):
+    trajs = read_trajectories(path)
+    with open(path, encoding="utf-8") as f:
+        times = [c[2].strip() for c in (line.split(";") for line in f if not line.startswith("#") and line.strip()) if len(c) > 2 and c[2].strip()]
+    iso = lambda t: t[:19].replace(" ", "T")
+    return {"pairs": pairs(trajs), "stations": sorted({x for _, st, _ in trajs for x in st}),
+            "from": iso(min(times)) if times else None, "to": iso(max(times)) if times else None}
 
 
 def generated(path):
@@ -214,10 +315,12 @@ def station_rows(trajs, per_night, last, coords, month):
             two[s] += len(stations) == 2
             three[s] += len(stations) == 3
             partners[s].update(x for x in stations if x != s)
-    nights, detections = Counter(), Counter()
-    for (cam, _), n in per_night.items():
+    nights, detections, first = Counter(), Counter(), {}
+    for (cam, night), n in per_night.items():
         nights[cam] += 1
         detections[cam] += n
+        if n:
+            first[cam] = min(first.get(cam, night), night)
     cutoff = month_end(month)
     rows = []
     for code in sorted(set(orbits) | set(nights)):
@@ -238,6 +341,7 @@ def station_rows(trajs, per_night, last, coords, month):
             "alt": p.get("alt_center"),
             "last_upload": stamp_iso(last[code]) if code in last else None,
             "aim_newer": max(coords.get(code, {}) or [""]) > cutoff,
+            "first_night": first.get(code),
         })
     return rows
 
