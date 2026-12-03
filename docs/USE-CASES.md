@@ -2,7 +2,7 @@
 
 Source: docs/BRIEF.md (R, F, AE cited by ID) and docs/PLAN.md (tiers from its Cut line).
 
-The primary user is the **camera owner**: the volunteer who runs one or a few GMN cameras, knows their station codes and asks about their own camera (BRIEF D10, D15, D18, D19, D27, D28). The BRIEF's A1 still reads "GMN coordinator or camera operator"; the coordinator (country report, changes) and the judge (A2) and the coding agent (A3) are secondary here. The page cannot know who the visitor is: it is a static site with no accounts, and GMN publishes stations by code only, so an owner is whoever types their code.
+The primary user is the **camera owner**: the volunteer who runs one or a few GMN cameras, knows their station codes and asks about their own camera (BRIEF D10, D15, D18, D19, D27, D28). The BRIEF's A1 is the camera owner; the coordinator (A4), the judge (A2) and the coding agent (A3) are secondary here. The page cannot know who the visitor is: it is a static site with no accounts, and GMN publishes stations by code only, so an owner is whoever types their code.
 
 The owner's questions, and the flow that answers each today:
 
@@ -13,8 +13,8 @@ The owner's questions, and the flow that answers each today:
 | 3 | Should I turn it, and which way? | D18 (ES001G) | F6, R14 |
 | 4 | Whom should I talk to? | D19 | F8, R17 |
 | 5 | What depends on my camera? | D13 | F1, R2 |
-| 6 | Where do I put a new camera? | D10, D16 | not built: Deferred in the BRIEF |
-| 7 | I run several cameras | D15 | only the same-site group; no list of "my cameras" |
+| 6 | Where do I put a new camera? | D10, D16 | F12, R29 (U20, todo) |
+| 7 | I run several cameras | D15 | F11, R26, R27 (U17, U18, todo) |
 
 ## Features
 
@@ -26,19 +26,17 @@ The owner's questions, and the flow that answers each today:
 | Talk to, and the introduction message | F8 · R17, R18 | A1 | must | Usefulness | yes |
 | My camera's last 12 months | F10 · R20 | A1 | must | Usefulness | no |
 | Witness chain to another camera | F9 · R19 | A1, A2 | must | Effective use of connected context | no |
-| What changed since last month | F5 · R11 | A1 (coordinator) | must | Usefulness | no |
-| Network fragility and country report | F2 · R8, R10, R12, R15, R21 | A1 (coordinator) | must | Creativity, Clarity | yes |
+| What changed since last month | F5 · R11 | A4 | must | Usefulness | no |
+| Network fragility and country report | F2 · R8, R10, R12, R15, R21 | A4 | must | Creativity, Clarity | yes |
 | Judge check from a clone or the page | F3 · R5, R6, R9, R16 | A2 | must | Completeness | yes |
 | Agent asks over MCP | F4 · R7 | A3 | must | Effective use of connected context | no |
 | Partners and how many confirm alone | R25 (U15) | A1 | should | Clarity | no |
 | Why my camera is lonely, and last night | R22, R24 (U13) | A1 | should | Usefulness | no |
 | My partners on a map | R23 (U16) | A1 | should | Clarity | no |
-
-**Findings (owner gaps with no R yet).** These come from the owner review of 2026-12-03 and go to `hackathon-brainstorm --revisar` for IDs, then to `hackathon-plan --revisar` for units; they are not features of this document until then:
-- G1. The first screen opens on the whole network (R8, R13), a coordinator's view; nothing asks the owner for their camera first.
-- G2. An owner with several cameras (D15: five cameras; ES001G and ES001H) has no list of their own; the only grouping is by site. Proposed: codes declared in the browser (no account, nothing verified, everything public and read-only) and a `#/mine/<codes>` link for another device.
-- G3. The station view starts with numbers; no plain sentence tells the owner the state of their camera and the one thing to do next (turn, talk to, nothing).
-- G4. "Where to put a new camera" is Deferred, yet two of the BRIEF's owners asked exactly that (D10 Saskatoon, D16 Spain).
+| Your camera first | F11 · R26 (U17) | A1 | must | Usefulness | yes |
+| A plain verdict on my station, Talk to in overlap order | R28 (U19) | A1 | must | Clarity | yes |
+| My cameras, followed in this browser | F11 · R27 (U18) | A1 | should | Usefulness | yes |
+| Plan a new camera | F12 · R29 (U20) | A1 | should | Creativity | no |
 
 ## Happy paths
 
@@ -170,6 +168,31 @@ Initial state: October 2026; the owner picks their camera and a German one.
 |---|---|
 | AE6 | `tests/test_mcp.py` `test_ae6_hu000b_take_down` and the recorded run in `docs/agent-run.md` |
 
+### F11. My cameras — R26, R27, R28 (fails until U17, U18, U19)
+Initial state: October 2026; the owner of ES001G and ES001H, on a browser that never opened the page.
+1. The first screen asks for a camera code; the owner types ES001G and its station view opens.
+2. The view opens with one sentence: it works, 2 partners, 1 confirms alone; talk to ES0013, the only one that confirms its meteors on its own (137 orbits).
+3. The owner presses "Follow" on ES001G and ES001H; the first screen now lists both above the network.
+4. The owner copies `#/mine/ES001G,ES001H` and opens it on a phone: the same two cameras, nothing to sign in to.
+
+| Criterion | How it is proven |
+|---|---|
+| AE30 | `tests/page.test.mjs` (U17), fails until U17 |
+| AE31 | `tests/page.test.mjs` (U18), fails until U18 |
+| AE32 | `tests/views.test.mjs` and `tests/test_queries.py` (U19), fails until U19 |
+| the page never sends the codes anywhere | `screenshot` of the network panel with no request carrying a code |
+
+### F12. Plan a new camera — R29 (fails until U20)
+Initial state: October 2026; an owner who wants a second camera at ES001G's site.
+1. The owner enters ES001G's position, azimuth 294.6° and elevation 36°.
+2. The page lists the installed cameras the new field would overlap, largest first; ES0019 shows 102,572 km², every row marked estimate.
+3. The owner opens ES0019 and its "Talk to".
+
+| Criterion | How it is proven |
+|---|---|
+| AE33 | `tests/plan.test.mjs` and `tests/test_geometry_parity.py` (U20), fails until U20 |
+| the template field is named on the page | `screenshot` |
+
 ## Test cases
 
 ### Small — `cases/small-synthetic-owners/`
@@ -207,7 +230,6 @@ The released 12-month store. Run: `python3 cases/large-twelve-months-owners/chec
 | System | the suite catches a broken answer | a copy with HU000B's October status set to `running_no_partner` fails 1 check (run on 2026-12-03) |
 
 ## Out of scope
-- G1–G4 above, until the BRIEF gives them IDs.
 - Alerts by email or push, and storing owners' names or contacts (BRIEF: Outside this product).
 - Telling a cloudy night from a broken lens (BRIEF: Outside this product).
 - Languages beyond English and Spanish.

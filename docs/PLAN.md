@@ -268,6 +268,64 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - edge: two cameras at one site → one point
   - edge: a partner across ±180° → the line is split in two
 
+### U17. Your camera first
+- **Goal:** the first screen opens with one box that asks for the visitor's camera code and opens its station view; the network's fragility and the lonely cameras follow below, unchanged
+- **Covers:** R26 · F11
+- **Files:** `site/app.js`, `site/text.js`, `site/style.css`, `tests/page.test.mjs`
+- **Notes:** reuses the search query and its results list; the box is the first focusable element after the skip link; copy in EN and ES, plain and technical only where the text differs
+- **Depends on:** U5
+- **Status:** todo
+- **Tests:**
+  - happy: ES001G typed in the first box of the first screen → ES001G's station view opens. Covers AE30.
+  - edge: an unknown code → "not found" with the search's suggestions, no error
+
+### U18. My cameras
+- **Goal:** "Follow" on a station keeps its code in this browser; the first screen lists the followed cameras with status, partners and how many confirm alone, above the network; `#/mine/<codes>` shows a list from a link and offers to keep it; nothing leaves the browser and nothing is verified
+- **Covers:** R27 · F11
+- **Files:** `site/app.js`, `site/model.js`, `site/text.js`, `site/style.css`, `tests/page.test.mjs`
+- **Notes:** the list's numbers come from the take-down query already run for a station, so the list and the station view cannot disagree; codes are validated against the store before they are kept; storage access wrapped in try/catch like the toggles
+- **Depends on:** U17, U15
+- **Status:** todo
+- **Tests:**
+  - happy: `#/mine/ES001G,ES001H` on October 2026 → ES001G with 2 partners, 1 confirms alone, and ES001H with 5 partners, 4 confirm alone; after following, a new page in the same browser lists both. Covers AE31.
+  - edge: a code not in the store in the link → listed as not found, not kept
+  - edge: storage unavailable → the list still shows from the link, "Follow" says it cannot keep it
+
+### U19. A plain verdict on the station, and Talk to in overlap order
+- **Goal:** a station view opens with one sentence: state, partners, how many confirm alone, and the one next step (talk to the partner that confirms alone, turn toward the largest overlap, or nothing), chosen by one pure function over the answers the view already has; "Talk to" lists the cameras that could pair largest overlap first, as "Who could turn" does
+- **Covers:** R28
+- **Files:** `site/app.js`, `site/text.js`, `queries/talk_to.cypher`, `tests/views.test.mjs`, `tests/test_queries.py`, `mcp/server.py`
+- **Notes:** the same function feeds the page and the MCP's take-down description so both say the same next step; the technical register keeps the numbers and adds the sentence, the plain one leads with it
+- **Depends on:** U7, U15
+- **Status:** todo
+- **Tests:**
+  - happy: ES001G → works, 2 partners, 1 confirms alone, talk to ES0013 (137 orbits); ES000C → runs with no partner, turning 43° could pair it with ES000Q, 27 km away, estimate; "Talk to" for ES000C lists ES000Q first. Covers AE32.
+  - edge: a station with no partner and no camera that could turn → the sentence says so and suggests nothing
+  - edge: a dark or late station → the sentence leads with that and its probable cause
+
+### U20. Plan a new camera
+- **Goal:** a view where the owner enters a position and an aim and sees the installed cameras whose 100 km field the new one would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate
+- **Covers:** R29 · F12
+- **Files:** `site/views/plan.js`, `site/geometry.js`, `site/model.js`, `site/app.js`, `site/text.js`, `tests/plan.test.mjs`, `tests/test_geometry_parity.py`
+- **Notes:** the new camera has no field of its own, so its shape is a template: the 100 km field of the nearest installed camera with a similar elevation, moved to the entered position and rotated to the entered azimuth, said on the page; the overlap is computed in the browser because the input is the visitor's, with the same grid and local projection as `load/geometry.py`, and a parity test holds the two together; the entered position stays in the browser (BRIEF Safety)
+- **Depends on:** U16, U19
+- **Status:** todo
+- **Tests:**
+  - happy: ES001G's position aimed at azimuth 294.6° and elevation 36° → ES0019 listed with 102,572 km², the same as "Who could turn" for ES001G, every row marked estimate. Covers AE33.
+  - edge: a position with no installed camera within 600 km → "no camera in reach", nothing else
+  - edge: a position across ±180° → overlaps on both sides are found
+
+### U21. Design system applied
+- **Goal:** the page follows `docs/DESIGN.md`: its tokens verbatim, Inter and JetBrains Mono, cards, controls and focus ring, icon toggles for language, theme and register, the trail stripe on the home card, a landing counter on the island count and partner lines drawn as trails, both still under reduced motion
+- **Covers:** R18
+- **Files:** `docs/DESIGN.md`, `docs/design-preview.html`, `site/style.css`, `site/index.html`, `site/app.js`, `site/views/map.js`, `tests/page.test.mjs`, `tests/map.test.mjs`
+- **Notes:** built outside the plan on 2026-12-02 and 2026-12-03 (commits `712e459`, `5d6dad9`) and recorded here
+- **Depends on:** U5, U16
+- **Status:** done (2026-12-03)
+- **Tests:**
+  - happy: the token blocks of `site/style.css` equal those of `docs/DESIGN.md`, with no stray colour outside them
+  - edge: the header has three icon groups with one pressed button per option
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -276,7 +334,12 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | should | U15 | a real operator's question on the list (#16543, D28); reuses the U6 and U7 code, so it comes before U13 |
 | should | U13 | added after the web review of 2026-11-25 (D23, D24); built only after U12, and R24 is the first to drop if time runs short; R23 moved to U16 |
 | should | U16 | the partner map (R23), split from U13 because the site has no map view; built last |
-| cut | — | every R1–R25 is covered |
+| must | U19 | the owner review of 2026-12-03 (BRIEF A1, R28): one sentence that tells an owner what to do, and "Talk to" put the best candidate last; about 4 h |
+| must | U17 | the owner review: the first screen asks for the visitor's camera before the network; about 2 h |
+| should | U18 | an owner with several cameras (D15); about 4 h, after U17 |
+| should | U20 | where to put a new camera (D10, D16); about 8 h, built last and the first to drop; with 194 h left on 2026-12-03 the four units leave more than 150 h for video, submission and deck |
+| done | U21 | design system applied outside the plan, recorded |
+| cut | — | every R1–R29 is covered |
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF

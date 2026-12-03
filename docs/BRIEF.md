@@ -37,13 +37,13 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 - D28. On 2026-11-28 a new operator in Japan asked on the list whether his new station "can currently pair only with JP0001" (#16543). The page showed JP0007 with 2 partners, JP0001 (12 shared meteors, 9 two-station) and JP0003 (3, none two-station), and gave him nothing in "who could turn" or "talk to", because both start only from a camera with no partner or with `partners = 1`. A partner that confirms on its own is one with two-station orbits: in October 2026, 28 paired stations have one partner, but 51 have one partner that confirms on its own; the other 23 are hidden today, among them ES001G from our own thread (ES0013: 144 shared meteors, 137 two-station; ES001H: 7, none two-station) — https://globalmeteornetwork.groups.io/g/main/message/16543
 
 ## Impact
-- **Persona**: a GMN national coordinator, an operator deciding where the next camera in their country goes, or the volunteer behind a camera that runs with no partner and does not know whose camera could pair with it, like the coordinators who list "lonely cameras" by region in each annual report (D1) and the Saskatoon operator who asked the list how to stop being a lone camera (D10); `sin contactar`
+- **Persona**: the volunteer behind a GMN camera, first: the Saskatoon operator who asked the list how to stop being a lone camera (D10), the operator of ES001G who asked whether turning north is worth it (D18), the new operator in Japan who asked whether his station can pair only with JP0001 (D28), and the operator with five cameras who asked why they gave 3 triangulations (D15); then the GMN national coordinator, like those who list "lonely cameras" by region in each annual report (D1); `sin contactar`
 - **Pierde hoy**: "a camera in my region went quiet and I only noticed when my neighbour's orbits dropped": cameras that film meteors every night for nothing, orbits that nobody can confirm, and new cameras pointed by guesswork. Coordinators ask whether a failed camera will stop trajectories from solving (D13), and operators ask why their detections do not pair (D15) or how to double-check the pairings, today by comparing timestamps by hand (D27)
 - **La cifra**: in October 2026, 1,431 stations uploaded data and 115 of them detected meteors but shared none with another station, so none of their detections became an orbit; ES000C uploaded all 31 nights with 1,797 detections and zero orbits. Between September and October 46 stations stopped appearing; in September they had been one of the two witnesses of 1,229 orbits, and 600 neighbours lost meteors they used to share with them (NZ002C lost 408). Of the 126,593 orbits of October, 62,269 (49.2%) rest on exactly two stations; HU000B is the second witness of 899. The network is 18 islands that never confirm each other, and one station, US004L, is the only link between 86 stations and the rest of North America. Measured with `research/measure.py`; the figures are in `research/metrics-202610.json`
 - **Despues del evento**: offer the monthly country report to the GMN coordinators on their mailing list, as a page they can open without installing anything
 
 ## Safety
-- **Accion irreversible**: `sin accion irreversible: Second Witness only reads GMN's public data and its own published store; it writes nothing to GMN and contacts no operator; the operator posts the introduction, Second Witness sends nothing. A camera usually sits at a volunteer's home: the page never shows a position finer than GMN's public coordinates file (2 decimals) and moves each one up to 2 km at random, as GMN's meteor map does`
+- **Accion irreversible**: `sin accion irreversible: Second Witness only reads GMN's public data and its own published store; it writes nothing to GMN and contacts no operator; the operator posts the introduction, Second Witness sends nothing. A camera usually sits at a volunteer's home: the page never shows a position finer than GMN's public coordinates file (2 decimals) and moves each one up to 2 km at random, as GMN's meteor map does. The page never knows who its visitor is: there are no accounts, an owner's cameras are the codes they declare, kept only in their own browser and carried by a link they choose to copy, and nothing is verified because every answer is public and read-only; a position typed to plan a new camera stays in the browser too`
 
 ## Demo surface
 - **Que ejecuta el jurado**: on the public page, sees the whole network's islands and the stations it depends on, with the cameras that work alone beside them, picks one, opens its link or types a station code or a country, and presses "Take it down" or "Who could turn"
@@ -52,9 +52,10 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 - **Donde**: `sin superficie: not built yet; the PLAN decides the public URL`
 
 ## Actors
-- A1. GMN coordinator or camera operator — looks up a station or a country, asks what depends on it and whom to talk to
+- A1. Camera owner (primary) — the volunteer who runs one or a few GMN cameras and knows their codes; asks whether their camera has a partner, why it does not pair, whether to turn it, whom to talk to, what depends on it and where a new one should go
 - A2. Judge — opens the page or clones the repo and runs a take-down without asking anything
 - A3. Coding agent — asks the same question over MCP on behalf of a coordinator
+- A4. GMN national coordinator — looks up a country or the whole network, asks what changed and which cameras the region depends on
 
 ## Requirements
 - R1. Given a month of GMN trajectories, I get the graph of stations that saw the same meteor, weighted by how many meteors each pair shared [criterion: Effective use of connected context]
@@ -82,18 +83,24 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 - R23. When I pick a station on the map, a line goes to each of its partners, coloured by how many meteors they shared, with a panel of partner count, nearest and farthest partner, each partner's distance and bearing, and the 100 km field of view of the station and its partners; cameras at one site are one point and a line crossing ±180° is split [criterion: Clarity]
 - R24. I see the pairs of GMN's latest daily file (1° of solar longitude, about a night), labelled with the UTC range its trajectories span, and which of them are new against the previous month [criterion: Usefulness]
 - R25. For a station, I see how many partners it has and how many of them confirm its meteors on their own, with two-station orbits ("2 partners, 1 confirms alone"), on the page and from the MCP tools (D28) [criterion: Clarity]
+- R26. When I open the page, the first thing it asks is my camera's code, and the network's fragility follows below it [criterion: Usefulness]
+- R27. I follow my cameras without an account: the codes I declare stay in this browser only, the first screen lists each with its status, partners and how many confirm alone, and a link carries the list to another device; the page never knows who I am and nothing is verified, because every answer is public and read-only [criterion: Usefulness]
+- R28. A station opens with one plain sentence: its state, its partners, how many confirm alone, and the one thing its owner could do next (talk to the partner that confirms alone, turn toward the largest overlap, or nothing), taken from the same answers as the rest of the page; "Talk to" lists the cameras that could pair largest overlap first, in the same order as "Who could turn" [criterion: Clarity]
+- R29. I enter where a new camera would go and where it would point, and see the installed cameras whose 100 km field it would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate [criterion: Creativity]
 
 ## Key flows
 - F1. **Take it down** — A1 types a station code → picks it → presses "Take it down" → the stations that lose their only partner or drop to one, the orbits per month lost and the ones that lose their third witness, each with its shared-meteor path. (A1; R1, R2, R3, R4)
-- F2. **Where is the network fragile** — A1 opens a country → which island it belongs to, which neighbours it confirms with and how far the nearest other island is, its share of two-station orbits, the stations whose loss costs the most orbits or splits the island, the ones with a single partner and the ones running with none; the country view is the monthly report, shared by its link and printable. (A1; R8, R10, R12, R13, R15, R18)
+- F2. **Where is the network fragile** — A4 opens a country → which island it belongs to, which neighbours it confirms with and how far the nearest other island is, its share of two-station orbits, the stations whose loss costs the most orbits or splits the island, the ones with a single partner and the ones running with none; the country view is the monthly report, shared by its link and printable. (A4; R8, R10, R12, R13, R15, R18)
 - F3. **Judge check** — A2 opens the page or runs the one command against the published store → a take-down answer appears → A2 opens the store and runs the README's Cypher query. (A2; R5, R6, R9, R16)
 - F4. **Agent asks** — A3 calls the MCP tool with a station code → the same take-down answer as the page. (A3; R7)
-- F5. **What changed since last month** — A1 opens the change view → the stations that stopped appearing, with the meteors each neighbour lost. (A1; R11)
+- F5. **What changed since last month** — A4 opens the change view → the stations that stopped appearing, with the meteors each neighbour lost. (A4; R11)
 - F6. **Who could turn** — A1 picks a running camera with no partner → the installed cameras nearby, with their current aim and the turn that would cross both fields at 100 km, marked as an estimate. (A1; R14)
-- F7. **Country report** — merged into F2. (A1; R15)
+- F7. **Country report** — merged into F2. (A4; R15)
 - F8. **Introduce** — A1 opens a station → sees "Talk to" with each station and its reason → copies the message, which carries the station's link, and posts it themselves on https://globalmeteornetwork.groups.io/g/main. (A1; R17, R18, R14, R11, R2)
 - F9. **Witness chain** — A1 or A2 picks two stations → the shortest chain of stations that shared meteors between them, with the count on each link, or "no chain" and why. (A1, A2; R19, R3)
 - F10. **History** — A1 opens a station or a country → "Last 12 months" → one row per month, with the months where a partner was lost or an island joined or split marked. (A1; R20, R21, R18)
+- F11. **My cameras** — A1 opens their station → "Follow" → the first screen lists it with its state beside their other cameras → A1 copies the list's link to open it on another device. (A1; R26, R27, R28)
+- F12. **Plan a new camera** — A1 enters a position and an aim → the installed cameras the new field would overlap, largest first, each with its km² and meteors, marked as an estimate → A1 opens one of them and its "Talk to". (A1; R29, R17)
 
 ## Acceptance examples
 - AE1. **Covers R1.** Given the committed October 2026 fixture, when the judge queries the edge between two stations, then its weight equals the number of trajectories in `traj_summary_monthly_202610.txt` whose participating stations include both.
@@ -125,6 +132,10 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 - AE27. **Covers R2.** Given the February 2026 store, when the user takes US003Y down, then US005V is listed among the stations left with no partner, with the 8 meteors they shared.
 - AE28. **Covers R14, R17.** Given ES001G in the October 2026 store, when the user opens "Talk to", then ES0013 is listed as the only partner that confirms its meteors on its own, with 137 two-station orbits, and "Who could turn" lists installed cameras that could pair with ES001G by turning, marked as an estimate and without ES0013 or ES001H, or says none is within 600 km.
 - AE29. **Covers R25.** Given ES001G in the October 2026 store, when the station view opens, then it says 2 partners, 1 confirms alone, and the MCP's `take_down` returns the same two numbers.
+- AE30. **Covers R26.** Given the October 2026 store, when the user types ES001G in the first box of the first screen, then ES001G's station view opens.
+- AE31. **Covers R27.** Given the October 2026 store, when the user opens `#/mine/ES001G,ES001H`, then both are listed as paired: ES001G with 2 partners, 1 confirms alone, and ES001H with 5 partners, 4 confirm alone; and after following them, a new page in the same browser lists them without the link.
+- AE32. **Covers R28.** Given the October 2026 store, when the user opens ES001G, then the sentence says it works with 2 partners, 1 confirms alone, and suggests talking to ES0013, the only one that confirms its meteors on its own (137 orbits); when the user opens ES000C, it says it runs with no partner and that turning 43° could pair it with ES000Q, 27 km away, as an estimate, and "Talk to" lists ES000Q first.
+- AE33. **Covers R29.** Given the October 2026 store, when the user enters ES001G's position aimed at azimuth 294.6° and elevation 36°, then ES0019 is listed with 102,572 km² of overlap, the same as "Who could turn" gives for ES001G, and every row says "estimate".
 
 ## Key decisions
 - Global Meteor Network station pairs — chosen over the Backfocus adapter-chain solver, a DarkSky ordinance-precedent finder and an Astronomical League program planner, because GMN's helped group is counted in its own reports, its coordinators state the pain in writing (D1, D2), and the graph comes straight out of its open data. settled: user-approved
@@ -154,7 +165,6 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 
 ## Scope boundaries
 ### Deferred
-- Where to put a new camera — needs an estimate of the pairs a camera that does not exist yet would make; "Who could turn" is the base it would build on
 - More than 12 months — an older month is one more slice, but the demo does not need it
 - Other networks (EDMOND's yearly CSV, FRIPON's releases) — another format and a yearly cadence; a pair is a pair, so they could feed the same graph later
 ### Outside this product
