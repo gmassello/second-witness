@@ -1,0 +1,213 @@
+# Use cases — Second Witness
+
+Source: docs/BRIEF.md (R, F, AE cited by ID) and docs/PLAN.md (tiers from its Cut line).
+
+The primary user is the **camera owner**: the volunteer who runs one or a few GMN cameras, knows their station codes and asks about their own camera (BRIEF D10, D15, D18, D19, D27, D28). The BRIEF's A1 still reads "GMN coordinator or camera operator"; the coordinator (country report, changes) and the judge (A2) and the coding agent (A3) are secondary here. The page cannot know who the visitor is: it is a static site with no accounts, and GMN publishes stations by code only, so an owner is whoever types their code.
+
+The owner's questions, and the flow that answers each today:
+
+| # | Owner question | Evidence | Answered by |
+|---|---|---|---|
+| 1 | Does my camera have a partner? | D10, D27, D28 | station view, R13, R25 |
+| 2 | Is it working, and why does it not pair? | D15, D20 | R11 status, R22 cause |
+| 3 | Should I turn it, and which way? | D18 (ES001G) | F6, R14 |
+| 4 | Whom should I talk to? | D19 | F8, R17 |
+| 5 | What depends on my camera? | D13 | F1, R2 |
+| 6 | Where do I put a new camera? | D10, D16 | not built: Deferred in the BRIEF |
+| 7 | I run several cameras | D15 | only the same-site group; no list of "my cameras" |
+
+## Features
+
+| Feature | IDs | Actor | Tier | Criterion | In the demo surface |
+|---|---|---|---|---|---|
+| Take it down: what depends on my camera | F1 · R1, R2, R3, R4 | A1 | must | Usefulness | yes |
+| My camera's link and status (paired, running with no partner, uploaded zero, no upload, late, dark) | R13, R18 | A1 | must | Clarity | yes |
+| Who could turn | F6 · R14 | A1 | must | Creativity | yes |
+| Talk to, and the introduction message | F8 · R17, R18 | A1 | must | Usefulness | yes |
+| My camera's last 12 months | F10 · R20 | A1 | must | Usefulness | no |
+| Witness chain to another camera | F9 · R19 | A1, A2 | must | Effective use of connected context | no |
+| What changed since last month | F5 · R11 | A1 (coordinator) | must | Usefulness | no |
+| Network fragility and country report | F2 · R8, R10, R12, R15, R21 | A1 (coordinator) | must | Creativity, Clarity | yes |
+| Judge check from a clone or the page | F3 · R5, R6, R9, R16 | A2 | must | Completeness | yes |
+| Agent asks over MCP | F4 · R7 | A3 | must | Effective use of connected context | no |
+| Partners and how many confirm alone | R25 (U15) | A1 | should | Clarity | no |
+| Why my camera is lonely, and last night | R22, R24 (U13) | A1 | should | Usefulness | no |
+| My partners on a map | R23 (U16) | A1 | should | Clarity | no |
+
+**Findings (owner gaps with no R yet).** These come from the owner review of 2026-12-03 and go to `hackathon-brainstorm --revisar` for IDs, then to `hackathon-plan --revisar` for units; they are not features of this document until then:
+- G1. The first screen opens on the whole network (R8, R13), a coordinator's view; nothing asks the owner for their camera first.
+- G2. An owner with several cameras (D15: five cameras; ES001G and ES001H) has no list of their own; the only grouping is by site. Proposed: codes declared in the browser (no account, nothing verified, everything public and read-only) and a `#/mine/<codes>` link for another device.
+- G3. The station view starts with numbers; no plain sentence tells the owner the state of their camera and the one thing to do next (turn, talk to, nothing).
+- G4. "Where to put a new camera" is Deferred, yet two of the BRIEF's owners asked exactly that (D10 Saskatoon, D16 Spain).
+
+## Happy paths
+
+### F1. Take it down — R1, R2, R3, R4
+Initial state: the public page, October 2026, the owner of HU000B.
+1. The owner types `HU0` in the search box and picks HU000B.
+2. The station view lists its partners, each with the meteors shared, sample trajectory IDs and a meteor map link.
+3. The take-down card says 899 two-station orbits lose their second witness if HU000B stops.
+
+| Criterion | How it is proven |
+|---|---|
+| AE2 | `tests/test_queries.py` `test_ae2_take_down_lists_who_loses_its_only_partner` |
+| AE3 | `tests/test_queries.py` `test_ae3_hu000b_take_down_loses_899_with_proof`, `test_ae3_orbits_lost_equals_raw_two_station_count`; `cases/medium-october-owners` `check_owner_sees_what_depends_on_their_camera` |
+| AE4 | `tests/test_queries.py` `test_ae4_search_br_lists_brazilian_stations` |
+| AE8 | `tests/test_graph.py` `test_ae8_us004l_cuts_off_86_that_still_share_meteors` |
+| AE12 | `tests/test_queries.py` `test_ae12_third_witness_uncertainty_is_the_three_station_median` |
+| AE27 | `tests/test_queries.py` `test_ae27_us003y_down_leaves_us005v_with_no_partner` |
+| AE1 | `tests/test_load.py` `test_ae1_fixture_matches_raw_october` |
+
+### My camera's link and status — R13, R18 (no flow in the BRIEF)
+Initial state: the owner of ES000C opens `#/station/ES000C` from a bookmark.
+1. The view says "running, no partner", 31 nights, 1,797 detections, 0 orbits.
+2. A note says the camera still measures meteor flux, and that aim, calibration, mask or weather can leave detections unmatched (D20).
+
+| Criterion | How it is proven |
+|---|---|
+| AE7 | `tests/test_queries.py` `test_ae7_status_from_the_index_without_a_cause` |
+| AE13 | `tests/page.test.mjs` "first screen: 18 islands, US004L cuts, ES000C runs alone (AE13)"; `tests/test_queries.py` `test_ae13_lonely_cameras_lists_es000c` |
+| AE19 | `tests/page.test.mjs` "ES000C link opens running with no partner, 31 nights, 1,797 detections (AE19)"; `cases/medium-october-owners` `check_lonely_owner_sees_their_camera_runs_with_no_partner` |
+| proposed: status agrees with shared meteors for every camera of the month | `cases/large-twelve-months-owners` `check_status_matches_shared_meteors_for_every_camera` |
+| the plain register shows the note | `screenshot` |
+
+### F6. Who could turn — R14
+Initial state: the owner of ES001G, who asked on the list whether turning north is worth it (D18), opens "who could turn".
+1. The view lists installed cameras nearby, each with both cameras' current aim, the turn in degrees and the overlap in km², marked as an estimate; the first is ES0019 (turn 167°, 102,572 km²).
+2. For ES000C, which runs alone, at least one camera is listed the same way.
+
+| Criterion | How it is proven |
+|---|---|
+| AE14 | `tests/test_graph.py` `test_ae14_es000c_could_pair_marked_estimate`; `tests/views.test.mjs` "ES000C: who could turn lists cameras with both aims, marked as an estimate (AE14)"; `cases/medium-october-owners` `check_lonely_owner_gets_cameras_that_could_turn` |
+
+### F8. Introduce — R17, R18, R14, R11, R2
+Initial state: the owner of ES001G opens "Talk to".
+1. ES0013 is listed first as the only partner that confirms its meteors on its own, for 137 two-station orbits.
+2. Cameras that could pair by turning follow, marked as an estimate (ES0016, ES000U, PT0002).
+3. The owner copies the message, which carries ES001G's link, and posts it on the GMN list themselves.
+
+| Criterion | How it is proven |
+|---|---|
+| AE17 | `tests/talk.test.mjs` "ES000C: could turn is listed as an estimate and the message uses only store values (AE17)" |
+| AE18 | `tests/test_queries.py` `test_ae18_nz002c_lists_every_stopped_september_partner` |
+| AE28 | `tests/test_queries.py` `test_ae28_es001g_talks_to_its_only_partner_that_confirms_alone`; `cases/medium-october-owners` `check_owner_is_told_to_talk_to_the_partner_that_confirms_alone` |
+| the copy button puts the message on the clipboard | `screenshot` and `pbpaste` after a real click |
+
+### Partners and how many confirm alone — R25 (no flow in the BRIEF)
+Initial state: the owner of ES001G opens the station view.
+1. It says "2 partners, 1 confirms alone": ES0013 (144 meteors, 137 two-station) and ES001H (7, same site).
+
+| Criterion | How it is proven |
+|---|---|
+| AE29 | `tests/test_queries.py` `test_ae29_es001g_has_two_partners_and_one_confirms_alone`; `tests/views.test.mjs` "ES001G: 2 partners, 1 confirms alone, from the store (AE29)"; `cases/medium-october-owners` `check_owner_sees_partners_and_who_confirms_alone` |
+
+### My partners on a map — R23 (no flow in the BRIEF)
+Initial state: the owner of ES001G clicks "on the map".
+1. One line goes to ES0013 labelled 144; ES001H sits on ES001G's own point.
+2. The panel says 2 partners, nearest ES001H at 0 km, farthest ES0013 at 283 km, bearing 39°.
+
+| Criterion | How it is proven |
+|---|---|
+| AE25 | `tests/map.test.mjs` "ES001G: one line to ES0013 labelled 144, …(AE25)"; `tests/test_queries.py` `test_ae25_es001g_partner_map_distance_and_bearing`; `cases/medium-october-owners` `check_owner_map_draws_the_partner_with_distance_and_bearing` |
+| proposed: the map, the take-down and the history give the same partner count | `cases/large-twelve-months-owners` `check_owner_partner_counts_agree_across_views` |
+| the trail is drawn, and fully drawn under reduced motion | `screenshot` |
+
+### Why my camera is lonely, and last night — R22, R24 (no flow in the BRIEF)
+Initial state: the current month, partial, as of 2026-11-25; the owner of a camera running with no partner.
+1. The station view says "probable cause: clock not synchronized", with the night (2026-11-24) and a link to GMN's summary file.
+2. "Last night" lists the pairs of GMN's latest daily file with its UTC range, the new ones marked.
+
+| Criterion | How it is proven |
+|---|---|
+| AE24 | `tests/test_cause.py` `test_ae24_clock_not_synchronized_with_night_and_url`; `tests/last_night.test.mjs` "…probable cause with its night and source (AE24)"; `cases/small-synthetic-owners` `check_owner_with_unsynced_clock_sees_why` |
+| AE26 | `tests/test_cause.py` `test_ae26_last_night_pairs_equal_the_file_and_new_is_marked`; `tests/last_night.test.mjs` "last night: …(AE26)" |
+| proposed: never "cloudy" when a neighbour within 100 km triangulated that night | `cases/small-synthetic-owners` `check_cloudy_is_not_claimed_when_a_neighbour_triangulated` |
+
+### F10. History — R20, R21, R18
+Initial state: the 12-month store ending in October 2026; the owner of ES000C opens "Last 12 months".
+1. One row per month; October 2026 shows 31 nights, 1,797 detections, 0 orbits.
+
+| Criterion | How it is proven |
+|---|---|
+| AE21 | `tests/test_history.py` `test_ae21_es000c_october_row`; `cases/large-twelve-months-owners` `check_october_rows_hold_in_the_twelve_month_store` |
+| AE22 | `tests/test_history.py` `test_ae22_spain_twelve_months_and_october_share` |
+
+### F9. Witness chain — R19, R3
+Initial state: October 2026; the owner picks their camera and a German one.
+1. A Spanish and a German station give "no chain: different islands", naming both islands.
+
+| Criterion | How it is proven |
+|---|---|
+| AE20 | `tests/test_queries.py` `test_ae20_chain_across_islands_names_both` |
+
+### F5. What changed since last month — R11 (coordinator)
+1. The change view lists 46 stopped stations; NZ002C lost 408 shared meteors.
+
+| Criterion | How it is proven |
+|---|---|
+| AE10 | `tests/test_graph.py` `test_ae10_46_stopped_and_nz002c_lost_408` |
+
+### F2. Where is the network fragile — R8, R10, R12, R15, R21 (coordinator)
+1. Spain's report: its island with Portugal, the nearest other island about 470 km away, 94% of its orbits on two stations.
+
+| Criterion | How it is proven |
+|---|---|
+| AE9 | `tests/test_queries.py` `test_ae9_spain_two_station_share_equals_the_file` |
+| AE11 | `tests/test_graph.py` `test_ae11_spain_and_portugal_island_470_km_away` |
+| AE15 | `tests/views.test.mjs` "Spain report: every number is the store query answer (AE15)" |
+
+### F3. Judge check — R5, R6, R9, R16 (judge)
+1. A fresh clone runs the README's first take-down offline on the committed fixture.
+
+| Criterion | How it is proven |
+|---|---|
+| AE5 | `tests/test_load.py` `test_ae5_fixture_answers_offline`; `tests/test_readme.py` `test_ae5_first_take_down_runs_offline_from_the_fixture` |
+| AE16 | `tests/test_queries.py` `test_ae16_the_readme_numbers`; `tests/test_readme.py` `test_ae16_every_number_in_the_table_comes_from_the_store` |
+| AE23 | partial: `tests/test_deploy.py` `test_no_partial_month_is_a_problem`, `test_an_old_as_of_is_a_problem`, and `python3 load/build.py --check-live https://gmassello.github.io/second-witness/`; no test compares the partial month against a same-day load of GMN's file |
+
+### F4. Agent asks — R7 (coding agent)
+| Criterion | How it is proven |
+|---|---|
+| AE6 | `tests/test_mcp.py` `test_ae6_hu000b_take_down` and the recorded run in `docs/agent-run.md` |
+
+## Test cases
+
+### Small — `cases/small-synthetic-owners/`
+Seven made-up cameras over two months, built by the real loader (`python3 tests/test_cause.py --make <dir>`). Run: `python3 cases/small-synthetic-owners/checks.py <dir>/gmn-latest.rl`. Units: U1, U2, U3, U13.
+
+| Layer | Criterion | How it is proven |
+|---|---|---|
+| Product | an owner with an unsynchronised clock sees the cause, the night and the file | `check_owner_with_unsynced_clock_sees_why` |
+| Product | "cloudy" is not claimed when a neighbour triangulated | `check_cloudy_is_not_claimed_when_a_neighbour_triangulated` |
+| Product | no weblog page gives `no_data` | `check_owner_without_a_weblog_page_sees_no_data` |
+| Product | the owner sees the partner that depends on them, with the meteor map link | `check_owner_sees_the_partner_that_depends_on_them` |
+| Product | last night lists pairs with their UTC range | `check_last_night_lists_pairs_with_their_utc_range` |
+| System | the loader, the store and the shared queries run once end to end with no network | the suite runs on a store built from a local source; exit 0 |
+| System | the suite catches a broken answer | a copy with ES0003's cause set to `cloudy` fails 1 check (run on 2026-12-03) |
+
+### Medium — `cases/medium-october-owners/`
+GMN's real October 2026 on the committed fixture. Run: `python3 cases/medium-october-owners/checks.py store/gmn-202610.rl`. Units: U1–U7, U15, U16. Re-run at the close as evidence nothing was tuned by hand.
+
+| Layer | Criterion | How it is proven |
+|---|---|---|
+| Product | AE19, AE14, AE29, AE25, AE28, AE3, AE21 (October row) on real data | the 7 checks of the suite |
+| System | the page, the CLI and the MCP read the same `queries/*.cypher` | `tests/page.test.mjs` "every query on WASM with the page data gives the CLI rows"; `tests/test_mcp.py` |
+| System | the suite catches a broken answer | a copy with the ES001G–ES0013 edge deleted fails 3 checks (run on 2026-12-03) |
+
+### Large — `cases/large-twelve-months-owners/`
+The released 12-month store. Run: `python3 cases/large-twelve-months-owners/checks.py store/gmn.rl`. Units: U1, U8, U11, U15, U16.
+
+| Layer | Criterion | How it is proven |
+|---|---|---|
+| Product | five owners' histories span the 12 closed months | `check_every_owner_history_spans_twelve_months` |
+| Product | the partner count agrees across take-down, history and map | `check_owner_partner_counts_agree_across_views` |
+| Product | no camera's status disagrees with its shared meteors | `check_status_matches_shared_meteors_for_every_camera` |
+| Product | October 2026 rows hold in the 12-month store | `check_october_rows_hold_in_the_twelve_month_store` |
+| System | the published page serves this store and the partial month, both fresh | `python3 load/build.py --check-live https://gmassello.github.io/second-witness/` |
+| System | the suite catches a broken answer | a copy with HU000B's October status set to `running_no_partner` fails 1 check (run on 2026-12-03) |
+
+## Out of scope
+- G1–G4 above, until the BRIEF gives them IDs.
+- Alerts by email or push, and storing owners' names or contacts (BRIEF: Outside this product).
+- Telling a cloudy night from a broken lens (BRIEF: Outside this product).
+- Languages beyond English and Spanish.
