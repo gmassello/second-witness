@@ -33,6 +33,15 @@ test('the partner map and map points on WASM equal the CLI', async () => {
   }
 });
 
+test('map lines are drawn as trails: one gradient per line, dash length set', async () => {
+  const v = await map.data(app, model.route('#/map/HU000B'));
+  const out = map.svg(v, (k) => k);
+  assert.equal((out.match(/<linearGradient /g) || []).length, v.lines.length);
+  const lines = out.match(/<line [^>]*>/g) || [];
+  assert.ok(lines.length >= v.lines.length);
+  assert.ok(lines.every((l) => /stroke-dasharray="\d/.test(l) && /stroke="url\(#t\d+\)"/.test(l)));
+});
+
 test('two cameras at one site are one point', () => {
   const pts = map.points([
     { station: 'ES001G', lat: 36.88, lon: -2.02, site: '36.88,-2.02' },

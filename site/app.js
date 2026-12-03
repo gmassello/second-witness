@@ -75,12 +75,36 @@ function paintChrome() {
   document.getElementById('tagline').textContent = tr('tagline');
 }
 
+function countUp(el, total, text = num) {
+  el.textContent = text(total);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const dur = parseFloat(getComputedStyle(root).getPropertyValue('--dur')) || 1200;
+  const io = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    io.disconnect();
+    let t0 = null;
+    const step = (t) => {
+      t0 ??= t;
+      const p = Math.min((t - t0) / dur, 1);
+      el.textContent = text(Math.round((1 - (1 - p) ** 3) * total));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, { threshold: 0.6 });
+  io.observe(el);
+}
+
 function home(v) {
   const n = v.network;
+  const [before, after] = tr('islands', { n: '\u0001' }).split('\u0001');
+  const count = h('span', { class: 'display' });
+  countUp(count, n.islands.length);
+  const figure = h('p', { class: 'big' }, before, count, after);
   const islands = h('section', { class: 'card' },
+    h('div', { class: 'band', 'aria-hidden': 'true' }),
     h('h2', {}, tr('network_title')),
     monthLine(v),
-    h('p', { class: 'big' }, tr('islands', { n: num(n.islands.length) })),
+    figure,
     h('ol', { class: 'compact' }, n.islands.slice(0, 6).map((i) => h('li', {}, tr('island_row', { n: num(i.stations), countries: i.countries.join(', ') })))),
     h('h3', {}, tr('cuts_title')),
     h('ol', {}, n.cut_points.slice(0, 8).map((c) => h('li', {}, stationLink(c.station), ' ', tr('cut_row', { n: num(c.cut_off) })))),

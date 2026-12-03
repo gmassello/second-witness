@@ -174,7 +174,7 @@ There is no `docs/UX.md`. The screens are the routes of `site/model.js` `route()
 | Screen (route) | Components |
 |---|---|
 | Header (every screen) | title and tagline, search, three segmented toggles: language (globe icon, then EN and ES as text), theme (sun and moon, icon only), register (speech bubble + Plain, `</>` + Technical; the text hides under 420px) |
-| Home (`#/`) | header/nav, the stripe band (once), a card with the Display counter (cut points), a ranked list of lonely cameras with status badges, a note, search |
+| Home (`#/`) | header/nav, the stripe band (once), a card with the Display counter (islands), a ranked list of lonely cameras with status badges, a note, search |
 | Station (`#/station/<CODE>`) | card with H1 and code in mono, ranked partner list, status badge, cause note, links to the map, could turn, talk to and history |
 | Country (`#/country/<CC>`) | card, table of stations, badges |
 | Could turn (`#/turn/<CODE>`) | card, ranked list with figures |
@@ -190,7 +190,7 @@ There is no `docs/UX.md`. The screens are the routes of `site/model.js` `route()
 
 There are two effects. Everything else is static.
 
-1. **Landing counter** (home, the cut-point figure in Display size).
+1. **Landing counter** (home, the headline figure in Display size: the number of islands, `islands` from `queries/network.cypher`; 18 on the October 2026 fixture).
    - It counts from 0 to the value in `--dur` with `--ease` and `requestAnimationFrame`, starting when the card scrolls into view (`IntersectionObserver`, threshold 0.6).
    - The final number is the one the query returned; the DOM text is set to it before the animation starts, so a screen reader and a screenshot taken with reduced motion read the real value.
    - **Reduced motion:** no animation; the final value is shown at once.

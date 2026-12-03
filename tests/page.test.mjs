@@ -116,6 +116,20 @@ test('header toggles: three icon groups, one pressed button per option, labels i
   for (const lang of ['en', 'es']) for (const k of ['lang_label', 'theme_label', 'register_label']) assert.notEqual(t(lang, k), k, `${lang} ${k}`);
 });
 
+test('site style uses the design system: same token blocks, no stray colours, focus ring, reduced motion', () => {
+  const css = fs.readFileSync(path.join(SITE, 'style.css'), 'utf8');
+  const design = fs.readFileSync(path.join(SITE, '..', 'docs', 'DESIGN.md'), 'utf8');
+  const block = (s, sel) => s.match(new RegExp(`${sel.replace(/[[\]"=]/g, (c) => `\\${c}`)} \\{[\\s\\S]*?\\n\\}`))?.[0];
+  for (const sel of [':root', '[data-theme="dark"]']) {
+    assert.ok(block(css, sel), `style.css ${sel}`);
+    assert.equal(block(css, sel), block(design, sel), sel);
+  }
+  const rest = css.replace(block(css, ':root'), '').replace(block(css, '[data-theme="dark"]'), '').replace(/@media print \{[\s\S]*?\n\}/, '');
+  assert.deepEqual(rest.match(/#[0-9a-f]{3,6}\b/gi) ?? [], []);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
 test('a WASM trap gives the reload state with the CLI command', async () => {
   const trapped = await model.guard(async () => { throw new WebAssembly.RuntimeError('unreachable'); }, isWasmTrap);
   assert.equal(trapped.trap, true);

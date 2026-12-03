@@ -4,6 +4,7 @@ const W = 640;
 const PAD = 0.08;
 const HMAX = 560;
 export const LABELS = 8;
+const TRAILS = 12;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function band(n) {
@@ -71,7 +72,7 @@ function frame(v) {
   return { H, xy, inside };
 }
 
-function svg(v, tr) {
+export function svg(v, tr) {
   const { H, xy, inside } = frame(v);
   const out = [];
   const label = (x, y, text, cls = '') => (x > W * 0.7
@@ -89,19 +90,25 @@ function svg(v, tr) {
     out.push(`<a href="#/map/${esc(p.codes[0])}"><circle class="ctx" cx="${x}" cy="${y}" r="2.5"><title>${esc(p.codes.join(', '))}</title></circle></a>`);
   }
   const named = new Set([...v.lines].sort((a, b) => b.meteors - a.meteors).slice(0, LABELS).map((p) => p.partner));
-  for (const p of v.lines) {
+  const defs = [];
+  v.lines.forEach((p, i) => {
     const segs = segments(v.station, p);
+    const [ax, ay] = xy(segs[0][0]);
+    const [bx, by] = xy(segs[segs.length - 1][1]);
+    defs.push(`<linearGradient id="t${i}" gradientUnits="userSpaceOnUse" x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.45"/><stop offset="0.55" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--trail)"/></linearGradient>`);
+    const delay = Math.min(i, TRAILS) * 40;
     for (const [a, b] of segs) {
       const [x1, y1] = xy(a);
       const [x2, y2] = xy(b);
-      out.push(`<line class="b${band(p.meteors)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+      const len = Math.ceil(Math.hypot(x2 - x1, y2 - y1)) || 1;
+      out.push(`<line class="b${band(p.meteors)} draw" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="url(#t${i})" stroke-dasharray="${len}" style="--len:${len};animation-delay:${delay}ms"/>`);
     }
-    if (!named.has(p.partner)) continue;
+    if (!named.has(p.partner)) return;
     const [a, b] = segs[0];
     const [x1, y1] = xy(a);
     const [x2, y2] = xy(b);
     out.push(`<text class="count" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 4}" text-anchor="middle">${esc(p.meteors)}</text>`);
-  }
+  });
   for (const p of points(v.lines.map((l) => ({ station: l.partner, lat: l.lat, lon: l.lon, site: l.site })))) {
     const [x, y] = xy(p);
     out.push(`<a href="#/map/${esc(p.codes[0])}"><circle class="partner" cx="${x}" cy="${y}" r="5"><title>${esc(p.codes.join(', '))}</title></circle></a>`);
@@ -111,7 +118,7 @@ function svg(v, tr) {
   const here = v.context.filter((c) => c.site === v.station.site).map((c) => c.station);
   const own = [...new Set([v.code, ...here])].join(', ');
   out.push(`<circle class="self" cx="${sx}" cy="${sy}" r="7"><title>${esc(own)}</title></circle>`, label(sx, sy, own, ' class="own"'));
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="map-title"><title id="map-title">${esc(tr('map_title', { code: v.code }))}</title>${out.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="map-title"><title id="map-title">${esc(tr('map_title', { code: v.code }))}</title><defs>${defs.join('')}</defs>${out.join('')}</svg>`;
 }
 
 export function render(v, ui) {
