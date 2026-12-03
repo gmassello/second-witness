@@ -32,7 +32,7 @@ python3 -m unittest tests.test_graph.TestGraph.test_ae8_us004l_cuts_off_86_that_
 python3 -m unittest tests.test_readme   # every number in README.md against the store; runs its '# check:' blocks
 # lint: none — no build step and no linter dependency; the parity tests are the gate
 # type-check: none — plain JavaScript and Python, no type checker added
-# deploy (U11): push to main, or `gh workflow run pages.yml`; .github/workflows/pages.yml publishes site/ on Pages on every push and daily,
+# deploy (U11): push to main, or `gh workflow run pages.yml`; .github/workflows/pages.yml publishes site/ on Pages on every push and twice a day (06:23 and 18:23 UTC; GitHub delays or skips scheduled runs),
 # with the latest release's gmn.rl, the current month from `python3 load/build.py --partial` (gmn-latest.rl, never committed) and a content check
 # monthly (U11): .github/workflows/monthly.yml runs `python3 load/build.py --monthly` daily: releases the previous month from day 15,
 # or rebuilds and replaces the latest release when a closed month's Last-Modified changed (ADR-0007); `gh workflow run monthly.yml -f today=2026-12-15`

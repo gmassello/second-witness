@@ -81,7 +81,7 @@ relate --database /tmp/sw.rl --param station='"HU000B"' --param month='"202610"'
 
 The first row says `orbits_lost` 899: if HU000B stopped, 899 October orbits would lose their second witness. Parameters are JSON, so the month goes quoted.
 
-**The page** is published at https://gmassello.github.io/second-witness/ and refreshed daily with the current month.
+**The page** is published at https://gmassello.github.io/second-witness/ and refreshed twice a day with the current month.
 
 **Without cloning**, Relate loads the store from GitHub:
 

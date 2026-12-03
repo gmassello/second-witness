@@ -203,6 +203,9 @@ class TestWorkflows(unittest.TestCase):
                   "<title>Second Witness</title>", "data/stats.json", "actions/deploy-pages", "v1.2.0", "cp -R queries site/queries"):
             self.assertIn(s, y)
 
+    def test_pages_runs_twice_a_day_so_one_late_run_does_not_age_the_data_past_2_days(self):
+        self.assertIn('cron: "23 6,18 * * *"', (WORKFLOWS / "pages.yml").read_text())
+
     def test_monthly_releases_with_write_permission(self):
         y = (WORKFLOWS / "monthly.yml").read_text()
         for s in ("schedule:", "workflow_dispatch:", "contents: write", "load/build.py --monthly", "data/months.json"):
