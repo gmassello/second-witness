@@ -16,6 +16,7 @@ Second Witness answers, from GMN's own data:
 - **Why a camera is lonely, and last night**: in the current month, a probable cause per camera running with no partner, late or dark (clock not synchronized, under half the night recorded, cloudy, upload failure, decommissioned, old calibration, or unknown), read from GMN's weblog and nightly summary with the night and file it came from; and the pairs of GMN's latest daily file, with the UTC range it spans and the pairs that are new against last month.
 - **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate.
 - **Who to talk to**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
+- **Partners on the map**: for any station, an SVG map (no basemap) with a line to each partner, thicker with more shared meteors, the 100 km fields of view the store holds, and each partner's distance and bearing; cameras at one site are one point.
 - **Country report, witness chain and 12-month history**.
 
 ## Numbers in this README

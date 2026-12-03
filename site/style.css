@@ -80,3 +80,17 @@ table { border-collapse: collapse; width: 100%; font-size: 0.925rem; }
 th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 thead th { color: var(--muted); font-weight: 600; }
 tr.marked th, tr.marked td { background: var(--badge-bg); }
+.map svg { display: block; width: 100%; height: auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.map .fov { fill: var(--accent); fill-opacity: 0.03; stroke: var(--accent); stroke-opacity: 0.35; stroke-width: 1; }
+.map .fov.own { fill-opacity: 0.12; stroke-opacity: 0.7; }
+.map .ctx { fill: var(--muted); fill-opacity: 0.5; }
+.map line { stroke: var(--accent); stroke-linecap: round; }
+.map .b1 { stroke-width: 1; stroke-opacity: 0.45; }
+.map .b2 { stroke-width: 2; stroke-opacity: 0.6; }
+.map .b3 { stroke-width: 3.5; stroke-opacity: 0.8; }
+.map .b4 { stroke-width: 5; stroke-opacity: 1; }
+.map .partner { fill: var(--accent); }
+.map .self { fill: var(--badge); }
+.map text { font: 11px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.map text.count { font-weight: 700; }
+.map text.own { font-weight: 700; font-size: 12px; }

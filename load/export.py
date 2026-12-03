@@ -39,6 +39,7 @@ def export(store, out):
         copy = Path(d) / "q.rl"
         shutil.copyfile(store, copy)
         doc = {k: [r["p"] for r in read(copy, q)] for k, q in NODES.items()}
+        fov = {s["code"]: s["fov100"] for s in doc["stations"] if s.get("fov100")}
         for s in doc["stations"]:
             for k in DROPPED:
                 s.pop(k, None)
@@ -63,6 +64,7 @@ def export(store, out):
         doc["partners"] = sorted(by_country)
         for cc, edges in by_country.items():
             (out / f"partners-{cc}.json").write_text(json.dumps({"country": cc, "shared": edges}, separators=(",", ":")))
+        (out / "fov.json").write_text(json.dumps(fov, separators=(",", ":")))
         (out / "stats.json").write_text(json.dumps(doc, separators=(",", ":")))
     for f in sorted(out.glob("*.json")):
         print(f"{f.name}: {f.stat().st_size} bytes")

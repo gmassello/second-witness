@@ -262,7 +262,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `site/views/map.js`, `site/app.js`, `site/text.js`, `tests/map.test.mjs`
 - **Notes:** split from U13 on 2026-12-02; one point per `site`; a line crossing ±180° is split; distance and bearing from the stored positions, the same haversine as `load/graph.py`
 - **Depends on:** U5, U15
-- **Status:** todo
+- **Status:** done (2026-12-02: also `queries/partner_map.cypher` (distance and bearing in Cypher, the same haversine as `load/graph.py`) and `queries/map_points.cypher`, `load/export.py` (`site/data/fov.json`, 0.94 MB, loaded on the first map), `site/model.js`, `site/style.css`, `tests/page.test.mjs` and `tests/test_queries.py`; outlines are drawn only where the store has `fov100` (ES001H has none); only the 8 partners with the most meteors are labelled on the map, every one is in the list)
 - **Tests:**
   - happy: ES001G picked on October 2026 → one line to ES0013 labelled 144, partner count equal to the take-down's. Covers AE25.
   - edge: two cameras at one site → one point

@@ -28,6 +28,8 @@ const CASES = [
   ['country_history', { country: 'ES' }],
   ['search', { text: 'BR' }],
   ['last_night', {}],
+  ['partner_map', { station: 'ES001G', month: MONTH }],
+  ['map_points', { month: MONTH }],
 ];
 
 test('every query on WASM with the page data gives the CLI rows', async () => {

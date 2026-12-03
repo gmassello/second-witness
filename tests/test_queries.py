@@ -13,7 +13,7 @@ from test_load import FIXTURE, RAW_OCT, cypher
 
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "queries"
-NAMES = ["network", "lonely_cameras", "last_night", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
+NAMES = ["network", "lonely_cameras", "last_night", "partner_map", "map_points", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
          "station_history", "country_history", "search"]
 MONTH = "202610"
 SUFFIX = re.compile(r"_\d+$")
@@ -98,6 +98,18 @@ class TestQueries(unittest.TestCase):
     def test_search_by_country_name(self):
         rows = q("search", text="spa")
         self.assertIn({"kind": "country", "code": "ES"}, [{"kind": r["kind"], "code": r["code"]} for r in rows])
+
+    def test_ae25_es001g_partner_map_distance_and_bearing(self):
+        rows = {r["partner"]: r for r in q("partner_map", station="ES001G", month=MONTH)}
+        self.assertEqual(set(rows), {"ES0013", "ES001H"})
+        self.assertEqual((rows["ES0013"]["meteors"], rows["ES0013"]["km"], rows["ES0013"]["bearing"]), (144, 283.0, 39.0))
+        self.assertEqual((rows["ES001H"]["km"], rows["ES001H"]["site"]), (0.0, rows["ES001H"]["station_site"]))
+        self.assertEqual(len(rows), len([r for r in q("take_down", station="ES001G", month=MONTH) if r["partner"]]))
+
+    def test_map_points_are_the_month_stations_with_a_position(self):
+        rows = q("map_points", month=MONTH)
+        self.assertTrue(all(r["lat"] is not None and r["site"] for r in rows))
+        self.assertIn("ES001G", {r["station"] for r in rows})
 
     def test_ae7_status_from_the_index_without_a_cause(self):
         self.assertEqual(q("take_down", station="ES000C", month=MONTH)[0]["status"], "running_no_partner")

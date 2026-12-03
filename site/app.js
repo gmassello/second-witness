@@ -8,6 +8,7 @@ import * as chainView from './views/chain.js';
 import * as talkView from './views/talk.js';
 import * as historyView from './views/history.js';
 import * as lastNightView from './views/last_night.js';
+import * as mapView from './views/map.js';
 import { LANGS, REGISTERS, t, locale } from './text.js';
 
 const root = document.documentElement;
@@ -119,11 +120,11 @@ function station(v) {
       s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
         s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null,
       h('p', { class: 'links' }, s.status === 'running_no_partner' || s.solo_partners === 1 ? [h('a', { href: `#/turn/${s.station}` }, tr('turn_link')), ' · '] : null,
-        h('a', { href: `#/talk/${s.station}` }, tr('talk_link')), ' · ', h('a', { href: `#/history/station/${s.station}` }, tr('history_link')), ' · ', h('a', { href: `#/chain/${s.station}/` }, tr('chain_link')))),
+        h('a', { href: `#/map/${s.station}` }, tr('map_link')), ' · ', h('a', { href: `#/talk/${s.station}` }, tr('talk_link')), ' · ', h('a', { href: `#/history/station/${s.station}` }, tr('history_link')), ' · ', h('a', { href: `#/chain/${s.station}/` }, tr('chain_link')))),
     h('div', { class: 'grid' }, down, partners));
 }
 
-const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView };
+const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView, map: mapView };
 const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine };
 
 function notFound(v) {
