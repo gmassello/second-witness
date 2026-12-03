@@ -123,7 +123,7 @@ export function render(v, ui) {
   const figure = h('div', { class: 'map' });
   figure.innerHTML = svg(v, tr);
   const panel = h('section', { class: 'card' },
-    h('p', { class: 'big' }, tr('map_partners', { n: num(v.partners.length) })),
+    h('p', { class: 'big' }, tr(v.partners.length === 1 ? 'map_partners_one' : 'map_partners', { n: num(v.partners.length) })),
     v.nearest ? h('p', {}, tr('map_nearest', { code: v.nearest.partner, km: num(v.nearest.km) })) : null,
     v.farthest ? h('p', {}, tr('map_farthest', { code: v.farthest.partner, km: num(v.farthest.km) })) : null,
     v.partners.length ? h('ol', { class: 'lonely' }, v.partners.map((p) => h('li', {}, stationLink(p.partner), ' ',

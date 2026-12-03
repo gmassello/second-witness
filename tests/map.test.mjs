@@ -56,7 +56,7 @@ test('meteor bands', () => {
 });
 
 test('map copy in both languages', () => {
-  for (const k of ['map_link', 'map_title', 'map_partners', 'map_nearest', 'map_farthest', 'map_legend', 'map_none', 'map_row', 'map_fov']) {
+  for (const k of ['map_link', 'map_title', 'map_partners', 'map_partners_one', 'map_nearest', 'map_farthest', 'map_legend', 'map_none', 'map_row', 'map_fov']) {
     for (const lang of ['en', 'es']) assert.ok(k in TEXT[lang] || `${k}_plain` in TEXT[lang], `${lang} ${k}`);
     assert.notEqual(t('es', k), t('en', k), k);
   }
