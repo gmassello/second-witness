@@ -94,3 +94,12 @@ tr.marked th, tr.marked td { background: var(--badge-bg); }
 .map text { font: 11px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .map text.count { font-weight: 700; }
 .map text.own { font-weight: 700; font-size: 12px; }
+.seg { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.seg .ico { display: inline-flex; align-items: center; padding: 0 4px 0 8px; color: var(--muted); }
+.seg button { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 6px 10px 4px; border-bottom: 2px solid transparent; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button:hover { color: var(--text); background: var(--bg); }
+.seg button[aria-pressed="true"] { color: var(--accent); background: var(--bg); border-bottom-color: var(--accent); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg svg { display: block; flex: none; }
+@media (max-width: 420px) { .seg .txt { display: none; } }

@@ -56,9 +56,22 @@ function paintChrome() {
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = tr(el.dataset.t); });
   const search = document.getElementById('search');
   search.placeholder = tr('search_placeholder');
-  document.getElementById('theme').textContent = state.theme === 'dark' ? tr('theme_light') : tr('theme_dark');
-  document.getElementById('register').textContent = state.register === 'plain' ? tr('register_tech') : tr('register_plain');
+  document.getElementById('lang-group').setAttribute('aria-label', tr('lang_label'));
+  document.getElementById('theme-group').setAttribute('aria-label', tr('theme_label'));
+  document.getElementById('register-group').setAttribute('aria-label', tr('register_label'));
   document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+  document.querySelectorAll('[data-theme-set]').forEach((b) => {
+    const label = tr(`theme_${b.dataset.themeSet}`);
+    b.setAttribute('aria-label', label);
+    b.title = label;
+    b.setAttribute('aria-pressed', String(b.dataset.themeSet === state.theme));
+  });
+  document.querySelectorAll('[data-register-set]').forEach((b) => {
+    const label = tr(`register_${b.dataset.registerSet}`);
+    b.title = label;
+    b.querySelector('.txt').textContent = label;
+    b.setAttribute('aria-pressed', String(b.dataset.registerSet === state.register));
+  });
   document.getElementById('tagline').textContent = tr('tagline');
 }
 
@@ -164,8 +177,8 @@ async function search(e) {
 
 document.getElementById('search').addEventListener('input', search);
 document.getElementById('results').addEventListener('click', (e) => { if (e.target.closest('a')) { document.getElementById('results').replaceChildren(); document.getElementById('search').value = ''; } });
-document.getElementById('theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; root.dataset.theme = state.theme; store.set('theme', state.theme); paintChrome(); });
-document.getElementById('register').addEventListener('click', () => { state.register = state.register === 'plain' ? 'tech' : 'plain'; store.set('register', state.register); render(); });
+document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => { state.theme = b.dataset.themeSet; root.dataset.theme = state.theme; store.set('theme', state.theme); paintChrome(); }));
+document.querySelectorAll('[data-register-set]').forEach((b) => b.addEventListener('click', () => { state.register = b.dataset.registerSet; store.set('register', state.register); render(); }));
 document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => { state.lang = b.dataset.lang; store.set('lang', state.lang); render(); }));
 window.addEventListener('hashchange', render);
 

@@ -106,6 +106,16 @@ test('copy keys: same keys in English and Spanish, every _tech with its _plain',
   }
 });
 
+test('header toggles: three icon groups, one pressed button per option, labels in both languages', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  assert.equal((html.match(/class="seg"/g) || []).length, 3);
+  for (const attr of ['data-lang="en"', 'data-lang="es"', 'data-theme-set="light"', 'data-theme-set="dark"', 'data-register-set="plain"', 'data-register-set="tech"']) {
+    assert.match(html, new RegExp(`<button[^>]*${attr}[^>]*aria-pressed=`), attr);
+  }
+  assert.equal((html.match(/<svg[^>]*aria-hidden="true"/g) || []).length, 5);
+  for (const lang of ['en', 'es']) for (const k of ['lang_label', 'theme_label', 'register_label']) assert.notEqual(t(lang, k), k, `${lang} ${k}`);
+});
+
 test('a WASM trap gives the reload state with the CLI command', async () => {
   const trapped = await model.guard(async () => { throw new WebAssembly.RuntimeError('unreachable'); }, isWasmTrap);
   assert.equal(trapped.trap, true);
