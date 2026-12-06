@@ -274,7 +274,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `site/app.js`, `site/text.js`, `site/style.css`, `tests/page.test.mjs`
 - **Notes:** reuses the search query and its results list; the box is the first focusable element after the skip link; copy in EN and ES, plain and technical only where the text differs
 - **Depends on:** U5
-- **Status:** todo
+- **Status:** done (2026-12-06: a native combo, `<input list>` with a `<datalist>` of every station and its country from the search query, at the top of the home intro; Enter or Open goes to the station; the last camera that opened is kept in this browser only, never one that was not found; the header search stays before it in focus order)
 - **Tests:**
   - happy: ES001G typed in the first box of the first screen → ES001G's station view opens. Covers AE30.
   - edge: an unknown code → "not found" with the search's suggestions, no error

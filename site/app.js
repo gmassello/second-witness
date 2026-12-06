@@ -56,6 +56,8 @@ function paintChrome() {
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = tr(el.dataset.t); });
   const search = document.getElementById('search');
   search.placeholder = tr('search_placeholder');
+  const camera = document.getElementById('camera');
+  if (camera) camera.placeholder = tr('camera_placeholder');
   document.getElementById('lang-group').setAttribute('aria-label', tr('lang_label'));
   document.getElementById('theme-group').setAttribute('aria-label', tr('theme_label'));
   document.getElementById('register-group').setAttribute('aria-label', tr('register_label'));
@@ -186,6 +188,11 @@ async function render() {
     .catch((e) => ({ view: 'error', message: e.message }));
   const views = { home, station, not_found: notFound };
   const paint = modules[r.view] ? (x) => modules[r.view].render(x, ui) : views[r.view];
+  if (pendingCamera && r.view === 'station' && r.station?.station === pendingCamera) {
+    store.set('camera', pendingCamera);
+    document.getElementById('camera').value = pendingCamera;
+  }
+  pendingCamera = null;
   main.replaceChildren(r.trap ? trapped(r) : r.view === 'error' ? h('p', { role: 'alert' }, tr('error', { message: r.message })) : paint(r));
   main.focus({ preventScroll: true });
 }
@@ -200,6 +207,27 @@ async function search(e) {
     const rows = (await state.app.run('search', { text })).slice(0, 12);
     list.replaceChildren(...(rows.length ? rows.map((r) => h('li', {}, r.kind === 'station' ? stationLink(r.code) : countryLink(r.code))) : [h('li', { class: 'muted' }, tr('search_none'))]));
   }, 150);
+}
+
+async function fillCameras() {
+  const list = document.getElementById('cameras');
+  if (!list) return;
+  const rows = (await state.app.run('search', { text: '' })).filter((r) => r.kind === 'station');
+  list.replaceChildren(...rows.map((r) => h('option', { value: r.code, label: r.country })));
+}
+
+let pendingCamera = null;
+const cameraForm = document.getElementById('camera-form');
+if (cameraForm) {
+  const input = document.getElementById('camera');
+  input.value = store.get('camera') || '';
+  cameraForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const href = model.cameraHref(input.value);
+    if (!href) return;
+    pendingCamera = model.route(href).code;
+    location.hash = href;
+  });
 }
 
 document.getElementById('search').addEventListener('input', search);
@@ -221,4 +249,5 @@ model.guard(() => model.load({
   if (app.trap) { main.replaceChildren(trapped(app)); return; }
   state.app = app;
   render();
+  fillCameras();
 }).catch((e) => main.replaceChildren(h('p', { role: 'alert' }, e.message === 'data_missing' ? tr('data_missing') : tr('error', { message: e.message }))));

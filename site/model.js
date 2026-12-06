@@ -82,6 +82,11 @@ export function cutoff(month) {
   return `${month.id.slice(0, 4)}-${month.id.slice(4)}-${String(last).padStart(2, '0')}`;
 }
 
+export function cameraHref(text) {
+  const code = String(text ?? '').trim().toUpperCase();
+  return code ? `#/station/${encodeURIComponent(code)}` : null;
+}
+
 export function route(hash) {
   const [, kind, a, b] = (hash || '').replace(/^#\/?/, '/').split('/');
   const up = (x) => decodeURIComponent(x || '').trim().toUpperCase();

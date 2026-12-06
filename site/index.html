@@ -14,7 +14,7 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -38,6 +38,15 @@ try {
 <section id="intro" class="intro" aria-labelledby="intro-title">
   <div class="card">
     <div class="band" aria-hidden="true"></div>
+    <form id="camera-form" class="camera-form" role="search">
+      <label for="camera" class="camera-label" data-t="camera_label">Your camera</label>
+      <div class="camera-row">
+        <input id="camera" name="camera" list="cameras" autocomplete="off" spellcheck="false" placeholder="Choose or type a code, e.g. ES001G">
+        <button type="submit" class="primary" data-t="camera_open">Open</button>
+      </div>
+      <datalist id="cameras"></datalist>
+      <p class="small muted" data-t="camera_saved">The page cannot know which camera is yours: choose it from the list or type its code. It is saved only in this browser.</p>
+    </form>
     <h1 id="intro-title" data-t="intro_title">Does your meteor camera have a second witness?</h1>
     <p class="lede" data-t="intro_what">A meteor only gets an orbit when at least two cameras see it from different places. A camera whose meteors no other camera sees keeps recording, but those meteors never become orbits. Second Witness shows, for every camera of the Global Meteor Network (GMN), who confirms its meteors, who depends on it, and what its owner could do next.</p>
     <p class="muted" data-t="intro_who">For GMN camera owners first, and for national coordinators. No account: the page runs in your browser and sends nothing anywhere.</p>
@@ -57,6 +66,6 @@ try {
   </div>
 </section>
 <main id="main" tabindex="-1"><p class="loading">Loading the network…</p></main>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

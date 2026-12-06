@@ -29,6 +29,7 @@ const CASES = [
   ['station_history', { station: 'HU000B' }],
   ['country_history', { country: 'ES' }],
   ['search', { text: 'BR' }],
+  ['search', { text: '' }],
   ['last_night', {}],
   ['partner_map', { station: 'ES001G', month: MONTH }],
   ['map_points', { month: MONTH }],
@@ -94,6 +95,22 @@ test('every pair link opens the meteor map on the month, centred, with its cut-o
     assert.ok(p.credit.includes('CC BY 4.0'));
   }
   assert.equal(model.GMN_URL, 'https://globalmeteornetwork.org/data/');
+});
+
+test('your camera box: a combo first in the intro that opens the station (AE30)', async () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const intro = html.match(/<section id="intro"[\s\S]*?<\/section>/)[0];
+  const first = intro.match(/<(form|h1|p|ul)\b[^>]*>/)[0];
+  assert.match(first, /<form id="camera-form"/);
+  assert.match(intro, /<input[^>]*id="camera"[^>]*list="cameras"/);
+  assert.match(intro, /<datalist id="cameras"><\/datalist>/);
+  for (const key of ['camera_label', 'camera_open', 'camera_saved', 'camera_placeholder']) assert.ok(TEXT.en[key] && TEXT.es[key], key);
+  assert.equal(model.cameraHref(' es001g '), '#/station/ES001G');
+  assert.deepEqual(model.route(model.cameraHref(' es001g ')), { view: 'station', code: 'ES001G' });
+  assert.equal(model.cameraHref('   '), null);
+  const all = (await app.run('search', { text: '' })).filter((r) => r.kind === 'station');
+  assert.ok(all.some((r) => r.code === 'ES001G' && r.country === 'ES'));
+  assert.ok(all.length > 1000, `${all.length} stations`);
 });
 
 test('home intro: what it is for, for whom, and each question links to a real example', () => {
