@@ -294,14 +294,15 @@ At the end of the plan a judge opens a public page with no account and sees the 
 ### U19. A plain verdict on the station, and Talk to in overlap order
 - **Goal:** a station view opens with one sentence: state, partners, how many confirm alone, and the one next step (talk to the partner that confirms alone, turn toward the largest overlap, or nothing), chosen by one pure function over the answers the view already has; "Talk to" lists the cameras that could pair largest overlap first, as "Who could turn" does
 - **Covers:** R28
-- **Files:** `site/app.js`, `site/text.js`, `queries/talk_to.cypher`, `tests/views.test.mjs`, `tests/test_queries.py`, `mcp/server.py`
-- **Notes:** the same function feeds the page and the MCP's take-down description so both say the same next step; the technical register keeps the numbers and adds the sentence, the plain one leads with it
+- **Files:** `queries/verdict.cypher`, `queries/talk_to.cypher`, `site/model.js`, `site/app.js`, `site/views/talk.js`, `site/text.js`, `site/style.css`, `mcp/server.py`, `tests/views.test.mjs`, `tests/test_queries.py`, `tests/test_mcp.py`
+- **Notes:** the next step is chosen by one shared query, `queries/verdict.cypher`, so the page, the CLI and an MCP `next_step` tool say the same thing; "Talk to" is ordered in `talk_to.cypher`, not in the view; a camera with no partner that paired in an earlier month leads with that month and suggests its calibration before any turn (D29); the technical register keeps the numbers and adds the sentence, the plain one leads with it
 - **Depends on:** U7, U15
 - **Status:** todo
 - **Tests:**
   - happy: ES001G → works, 2 partners, 1 confirms alone, talk to ES0013 (137 orbits); ES000C → runs with no partner, turning 43° could pair it with ES000Q, 27 km away, estimate; "Talk to" for ES000C lists ES000Q first. Covers AE32.
   - edge: a station with no partner and no camera that could turn → the sentence says so and suggests nothing
   - edge: a dark or late station → the sentence leads with that and its probable cause
+  - happy: on the 12 months ending October 2026, UK000B → it had 8 partners in March 2026 and none since, check its calibration with GMN first, the turn toward UK007J only as an estimate. Covers AE34.
 
 ### U20. Plan a new camera
 - **Goal:** a view where the owner enters a position and an aim and sees the installed cameras whose 100 km field the new one would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate
@@ -326,6 +327,18 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: the token blocks of `site/style.css` equal those of `docs/DESIGN.md`, with no stray colour outside them
   - edge: the header has three icon groups with one pressed button per option
 
+### U22. Stations that came back
+- **Goal:** the change view lists, after the stations that stopped, the stations that came back: detections with no orbit the month before and orbits now, with their orbits and the partners they recovered; the MCP's changes answer carries them too
+- **Covers:** R30 · F5
+- **Files:** `queries/changes.cypher`, `site/views/changes.js`, `site/text.js`, `mcp/server.py`, `tests/test_queries.py`, `tests/views.test.mjs`
+- **Notes:** read in `changes.cypher` from the two months' `STATS` already in the store, so no reload and no new loader field; the page, the CLI and the MCP get it from the same query; UK000B (D29) is the case to show once its December orbits are in a closed month
+- **Depends on:** U6
+- **Status:** todo
+- **Tests:**
+  - happy: September and October 2026 → 12 stations back, US000U first with 592 orbits and 24 partners after 2,502 detections and no orbit in September. Covers AE35.
+  - edge: a station new this month is `new`, not back
+  - edge: a station with no detections the month before is not back
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -337,9 +350,10 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | must | U19 | the owner review of 2026-12-03 (BRIEF A1, R28): one sentence that tells an owner what to do, and "Talk to" put the best candidate last; about 4 h |
 | must | U17 | the owner review: the first screen asks for the visitor's camera before the network; about 2 h |
 | should | U18 | an owner with several cameras (D15); about 4 h, after U17 |
+| should | U22 | the GMN list's UK000B (D29): the change view shows who came back, not only who stopped; about 3 h, after U18 |
 | should | U20 | where to put a new camera (D10, D16); about 8 h, built last and the first to drop; with 194 h left on 2026-12-03 the four units leave more than 150 h for video, submission and deck |
 | done | U21 | design system applied outside the plan, recorded |
-| cut | — | every R1–R29 is covered |
+| cut | — | every R1–R30 is covered |
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF
