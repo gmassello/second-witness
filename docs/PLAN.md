@@ -333,7 +333,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `queries/changes.cypher`, `site/views/changes.js`, `site/text.js`, `mcp/server.py`, `tests/test_queries.py`, `tests/views.test.mjs`
 - **Notes:** read in `changes.cypher` from the two months' `STATS` already in the store, so no reload and no new loader field; the page, the CLI and the MCP get it from the same query; UK000B (D29) is the case to show once its December orbits are in a closed month
 - **Depends on:** U6
-- **Status:** todo
+- **Status:** done (2026-12-06: `change = 'returned'` from the store's previous month in `changes.cypher`; the MCP had no changes tool, so `what_changed` was added and tested in `tests/test_mcp.py`)
 - **Tests:**
   - happy: September and October 2026 → 12 stations back, US000U first with 592 orbits and 24 partners after 2,502 detections and no orbit in September. Covers AE35.
   - edge: a station new this month is `new`, not back

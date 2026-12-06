@@ -187,6 +187,26 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(got, expected)
         self.assertTrue(all(r["month"] == "202609" and r["link"].startswith("https://tammojan.github.io/meteormap/?data=2026-09&") for r in rows if r["reason"] == "partner_stopped"))
 
+    @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
+    def test_ae35_twelve_stations_came_back_us000u_first(self):
+        rows = run_file(QUERIES / "changes.cypher", store=STORE12, month=MONTH)
+        back = sorted((r for r in rows if r["change"] == "returned"), key=lambda r: (-r["orbits"], r["station"]))
+        self.assertEqual(len(back), 12)
+        u = back[0]
+        self.assertEqual((u["station"], u["orbits"], u["partners"], u["detections_before"]), ("US000U", 592, 24, 2502))
+        sept = {r["c"]: r for r in run_file_query(STORE12, "MATCH (s:Station)-[t:STATS {month:'202609'}]->() RETURN s.code AS c, t.detections AS d, t.orbits AS o")}
+        for r in back:
+            self.assertTrue(sept[r["station"]]["d"] > 0 and sept[r["station"]]["o"] == 0, r["station"])
+        codes = {r["station"] for r in back}
+        self.assertFalse(codes & {r["station"] for r in rows if r["change"] == "new"})
+        zero = run_file_query(STORE12, "MATCH (s:Station)-[a:STATS {month:'202609'}]->(), (s)-[b:STATS {month:'202610'}]->() "
+                                       "WHERE a.detections = 0 AND b.orbits > 0 RETURN s.code AS c")
+        self.assertTrue(zero)
+        self.assertFalse({z["c"] for z in zero} & codes)
+
+    def test_fixture_has_no_previous_month_so_nothing_came_back(self):
+        self.assertFalse([r for r in q("changes", month=MONTH) if r["change"] == "returned"])
+
     def test_talk_to_link_matches_take_down_link(self):
         lone, hub = self.single_partner()
         talk = next(r for r in q("talk_to", station=lone, month=MONTH) if r["reason"] == "only_partner")

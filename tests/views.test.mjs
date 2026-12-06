@@ -114,6 +114,24 @@ test('changes: 46 stopped or moved, NZ002C lost 408', async () => {
   assert.ok(v.stopped.some((r) => r.change === 'possibly_moved'));
 });
 
+test('changes: the fixture has no previous month, so nothing came back', async () => {
+  const v = await changes.data(app, model.route('#/changes'));
+  assert.deepEqual(v.returned, []);
+  for (const key of ['back_title', 'back_note_plain', 'back_note_tech', 'back_row']) assert.ok(t('en', key) !== key && t('es', key) !== key, key);
+});
+
+test('12 months: 12 stations came back in October, US000U first (AE35)', { skip: !fs.existsSync(STORE12) && 'needs store/gmn.rl' }, async () => {
+  const full = await loadApp(STORE12);
+  try {
+    const v = await changes.data(full.app, model.route('#/changes'));
+    assert.equal(v.returned.length, 12);
+    const u = v.returned[0];
+    assert.deepEqual([u.station, u.orbits, u.partners, u.detections_before], ['US000U', 592, 24, 2502]);
+  } finally {
+    full.cleanup();
+  }
+});
+
 test('chain: unknown codes are not found, different islands are named, a path carries its meteors', async () => {
   const none = await chain.data(app, model.route('#/chain/ZZ9999/ZZ9998'));
   assert.deepEqual([none.view, none.missing], ['not_found', ['ZZ9999', 'ZZ9998']]);

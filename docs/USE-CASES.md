@@ -140,14 +140,14 @@ Initial state: October 2026; the owner picks their camera and a German one.
 |---|---|
 | AE20 | `tests/test_queries.py` `test_ae20_chain_across_islands_names_both` |
 
-### F5. What changed since last month — R11, R30 (coordinator; R30 fails until U22)
+### F5. What changed since last month — R11, R30 (coordinator)
 1. The change view lists 46 stopped stations; NZ002C lost 408 shared meteors.
 2. Below them, 12 stations that came back; US000U first, 592 orbits with 24 partners after a September with 2,502 detections and no orbit.
 
 | Criterion | How it is proven |
 |---|---|
 | AE10 | `tests/test_graph.py` `test_ae10_46_stopped_and_nz002c_lost_408` |
-| AE35 | `tests/test_queries.py` and `tests/views.test.mjs` on the 12-month store (U22), fails until U22 |
+| AE35 | `tests/test_queries.py` `test_ae35_twelve_stations_came_back_us000u_first`, `tests/views.test.mjs` "12 months: 12 stations came back" |
 
 ### F2. Where is the network fragile — R8, R10, R12, R15, R21 (coordinator)
 1. Spain's report: its island with Portugal, the nearest other island about 470 km away, 94% of its orbits on two stations.

@@ -22,6 +22,7 @@ TOOLS = {
     "witness_chain": ("chain", {"from": "DE0001", "to": "HU000B"}, {"station": "DE0001", "other": "HU000B"}),
     "station_history": ("station_history", {"station": "HU000B"}, {"station": "HU000B"}),
     "next_step": ("verdict", {"station": "ES001G"}, {"station": "ES001G", "month": "202610"}),
+    "what_changed": ("changes", {}, {"month": "202610"}),
 }
 
 
