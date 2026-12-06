@@ -14,7 +14,7 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -39,12 +39,22 @@ try {
   <div class="card">
     <div class="band" aria-hidden="true"></div>
     <form id="camera-form" class="camera-form" role="search">
-      <label for="camera" class="camera-label" data-t="camera_label">Your camera</label>
+      <p class="camera-label" data-t="camera_label">Your camera</p>
+      <div class="picker">
+        <label><span data-t="camera_country">Country</span><select id="country-pick" disabled><option data-t="loading_short">Loading…</option></select></label>
+        <label><span data-t="camera_pick">Camera</span><select id="camera-pick" disabled><option data-t="loading_short">Loading…</option></select></label>
+        <label><span data-t="camera_sort">Sort</span><select id="sort-pick"><option value="az" data-t="sort_az">A–Z</option><option value="za" data-t="sort_za">Z–A</option><option value="most" data-t="sort_most">Most orbits</option><option value="least" data-t="sort_least">Fewest orbits</option></select></label>
+      </div>
+      <div class="picker">
+        <label><span data-t="camera_status">Status</span><select id="status-pick" disabled><option data-t="loading_short">Loading…</option></select></label>
+        <label><span data-t="camera_change">Change this month</span><select id="change-pick" disabled><option data-t="loading_short">Loading…</option></select></label>
+        <label class="check"><input id="fragile-pick" type="checkbox"> <span data-t="camera_fragile">Only cameras that depend on one partner</span></label>
+      </div>
       <div class="camera-row">
-        <input id="camera" name="camera" list="cameras" autocomplete="off" spellcheck="false" placeholder="Choose or type a code, e.g. ES001G">
+        <label for="camera" data-t="camera_type">Or type a code</label>
+        <input id="camera" name="camera" autocomplete="off" spellcheck="false" placeholder="e.g. ES001G">
         <button type="submit" class="primary" data-t="camera_open">Open</button>
       </div>
-      <datalist id="cameras"></datalist>
       <p class="small muted" data-t="camera_saved">The page cannot know which camera is yours: choose it from the list or type its code. It is saved only in this browser.</p>
     </form>
     <h1 id="intro-title" data-t="intro_title">Does your meteor camera have a second witness?</h1>
@@ -66,6 +76,6 @@ try {
   </div>
 </section>
 <main id="main" tabindex="-1"><p class="loading">Loading the network…</p></main>
-<script type="module" src="app.js?v=4"></script>
+<script type="module" src="app.js?v=5"></script>
 </body>
 </html>

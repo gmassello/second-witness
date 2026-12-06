@@ -174,7 +174,7 @@ Initial state: October 2026; the owner picks their camera and a German one.
 
 ### F11. My cameras — R26, R27, R28 (fails until U18)
 Initial state: October 2026; the owner of ES001G and ES001H, on a browser that never opened the page.
-1. The first screen asks for a camera: a list of every camera with its country, filtered as the owner types, or a code typed by hand; the owner types ES001G and its station view opens.
+1. The first screen asks for a camera: a country list and a camera list, sorted A–Z, Z–A or by orbits, filtered by status, change this month or depending on one partner, or a code typed by hand; the owner picks Spain, then ES001G, and its station view opens.
 2. The view opens with one sentence: it works, 2 partners, 1 confirms alone; talk to ES0013, the only one that confirms its meteors on its own (137 orbits).
 3. The owner presses "Follow" on ES001G and ES001H; the first screen now lists both above the network.
 4. The owner copies `#/mine/ES001G,ES001H` and opens it on a phone: the same two cameras, nothing to sign in to.

@@ -14,7 +14,7 @@ from test_load import FIXTURE, RAW_OCT, cypher
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "queries"
 NAMES = ["network", "lonely_cameras", "last_night", "partner_map", "map_points", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
-         "station_history", "country_history", "search", "verdict"]
+         "station_history", "country_history", "search", "verdict", "cameras"]
 MONTH = "202610"
 SUFFIX = re.compile(r"_\d+$")
 STORE12 = ROOT / "store" / "gmn.rl"
@@ -272,6 +272,13 @@ class TestQueries(unittest.TestCase):
         self.assertEqual((v["paired_before"], v["partners_before"], v["partners"]), ("202603", 8, 0))
         self.assertEqual((v["action"], v["other"], v["estimate"]), ("turn", "UK007J", True))
         self.assertIsNone(q("verdict", station="UK000B", month=MONTH)[0]["paired_before"])
+
+    def test_cameras_lists_the_month_with_country_orbits(self):
+        rows = {r["station"]: r for r in q("cameras", month=MONTH)}
+        g = rows["ES001G"]
+        self.assertEqual((g["country"], g["orbits"], g["status"], g["solo_partners"]), ("ES", 144, "paired", 1))
+        self.assertEqual(g["country_orbits"], q("country", country="ES", month=MONTH)[0]["orbits"])
+        self.assertEqual(sum(1 for r in rows.values() if r["status"] == "running_no_partner"), len(q("lonely_cameras", country=None, month=MONTH)))
 
     def test_d28_counts(self):
         r = run_file_query(FIXTURE, "MATCH ()-[t:STATS {month:'202610'}]->() WHERE t.status = 'paired' "

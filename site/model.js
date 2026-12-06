@@ -87,6 +87,24 @@ export function cameraHref(text) {
   return code ? `#/station/${encodeURIComponent(code)}` : null;
 }
 
+export function sortBy(items, key, mode) {
+  const alpha = (a, b) => String(a.label ?? a.code).localeCompare(String(b.label ?? b.code)) || String(a.code).localeCompare(String(b.code));
+  const cmp = {
+    az: alpha,
+    za: (a, b) => alpha(b, a),
+    most: (a, b) => b[key] - a[key] || String(a.code).localeCompare(String(b.code)),
+    least: (a, b) => a[key] - b[key] || String(a.code).localeCompare(String(b.code)),
+  }[mode] ?? alpha;
+  return [...items].sort(cmp);
+}
+
+export function filterCameras(rows, { country, status, change, fragile } = {}) {
+  return rows.filter((r) => (!country || r.country === country)
+    && (!status || r.status === status)
+    && (!change || r.change === change)
+    && (!fragile || (r.status === 'paired' && r.solo_partners === 1)));
+}
+
 export function route(hash) {
   const [, kind, a, b] = (hash || '').replace(/^#\/?/, '/').split('/');
   const up = (x) => decodeURIComponent(x || '').trim().toUpperCase();

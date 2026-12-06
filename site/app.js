@@ -58,6 +58,7 @@ function paintChrome() {
   search.placeholder = tr('search_placeholder');
   const camera = document.getElementById('camera');
   if (camera) camera.placeholder = tr('camera_placeholder');
+  paintPicker();
   document.getElementById('lang-group').setAttribute('aria-label', tr('lang_label'));
   document.getElementById('theme-group').setAttribute('aria-label', tr('theme_label'));
   document.getElementById('register-group').setAttribute('aria-label', tr('register_label'));
@@ -209,25 +210,85 @@ async function search(e) {
   }, 150);
 }
 
+const picker = { rows: null, country: '', status: '', change: '', fragile: false, sort: 'az' };
+try { Object.assign(picker, JSON.parse(store.get('camera-filters') || '{}'), { rows: null }); } catch {}
+const $ = (id) => document.getElementById(id);
+
+function countryName(code, name) {
+  try {
+    const n = new Intl.DisplayNames([state.lang], { type: 'region' }).of(code);
+    if (n && n !== code) return n;
+  } catch {}
+  return name || code;
+}
+
+function fillSelect(el, options, value) {
+  el.replaceChildren(...options.map((o) => h('option', { value: o.value, disabled: o.disabled }, o.text)));
+  el.value = options.some((o) => o.value === value) ? value : options[0]?.value ?? '';
+  el.disabled = false;
+}
+
+function paintPicker() {
+  if (!picker.rows || !$('country-pick')) return;
+  const rows = picker.rows;
+  const { country, status, change, fragile, sort } = picker;
+  const byCountry = new Map();
+  for (const r of model.filterCameras(rows, { status, change, fragile })) {
+    const c = byCountry.get(r.country) ?? { code: r.country, label: countryName(r.country, r.country_name), n: r.country_orbits, count: 0 };
+    c.count += 1;
+    byCountry.set(r.country, c);
+  }
+  const countries = model.sortBy([...byCountry.values()], 'n', sort);
+  const total = [...byCountry.values()].reduce((a, c) => a + c.count, 0);
+  fillSelect($('country-pick'), [{ value: '', text: tr('camera_all', { n: num(total) }) },
+    ...countries.map((c) => ({ value: c.code, text: `${c.label} (${c.code}) · ${tr('camera_orbits', { n: num(c.n) })}` }))], country);
+  const count = (o) => num(model.filterCameras(rows, { country, status, change, fragile, ...o }).length);
+  fillSelect($('status-pick'), [{ value: '', text: tr('camera_all', { n: count({ status: '' }) }) },
+    ...['paired', 'running_no_partner', 'uploaded_zero', 'no_upload'].map((v) => ({ value: v, text: `${code(v)} (${count({ status: v })})` }))], status);
+  fillSelect($('change-pick'), [{ value: '', text: tr('camera_all', { n: count({ change: '' }) }) },
+    ...['new', 'stopped', 'possibly_moved'].map((v) => ({ value: v, text: `${code(v)} (${count({ change: v })})` }))], change);
+  $('fragile-pick').checked = fragile;
+  $('sort-pick').value = sort;
+  const cams = model.sortBy(model.filterCameras(rows, picker).map((r) => ({ code: r.station, n: r.orbits })), 'n', sort);
+  const saved = store.get('camera') || '';
+  fillSelect($('camera-pick'), cams.length
+    ? [{ value: '', text: tr('camera_choose', { n: num(cams.length) }) }, ...cams.map((c) => ({ value: c.code, text: `${c.code} · ${tr('camera_orbits', { n: num(c.n) })}` }))]
+    : [{ value: '', text: tr('camera_none'), disabled: true }], saved);
+}
+
+function setPicker(change) {
+  Object.assign(picker, change);
+  const { rows, ...keep } = picker;
+  store.set('camera-filters', JSON.stringify(keep));
+  paintPicker();
+}
+
 async function fillCameras() {
-  const list = document.getElementById('cameras');
-  if (!list) return;
-  const rows = (await state.app.run('search', { text: '' })).filter((r) => r.kind === 'station');
-  list.replaceChildren(...rows.map((r) => h('option', { value: r.code, label: r.country })));
+  if (!$('country-pick')) return;
+  picker.rows = await state.app.run('cameras', { month: state.app.month });
+  const saved = picker.rows.find((r) => r.station === store.get('camera'));
+  if (saved && !picker.country) picker.country = saved.country;
+  paintPicker();
 }
 
 let pendingCamera = null;
-const cameraForm = document.getElementById('camera-form');
+const openCamera = (text) => {
+  const href = model.cameraHref(text);
+  if (!href) return;
+  pendingCamera = model.route(href).code;
+  location.hash = href;
+};
+const cameraForm = $('camera-form');
 if (cameraForm) {
-  const input = document.getElementById('camera');
+  const input = $('camera');
   input.value = store.get('camera') || '';
-  cameraForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const href = model.cameraHref(input.value);
-    if (!href) return;
-    pendingCamera = model.route(href).code;
-    location.hash = href;
-  });
+  cameraForm.addEventListener('submit', (e) => { e.preventDefault(); openCamera(input.value); });
+  $('country-pick').addEventListener('change', (e) => setPicker({ country: e.target.value }));
+  $('status-pick').addEventListener('change', (e) => setPicker({ status: e.target.value }));
+  $('change-pick').addEventListener('change', (e) => setPicker({ change: e.target.value }));
+  $('fragile-pick').addEventListener('change', (e) => setPicker({ fragile: e.target.checked }));
+  $('sort-pick').addEventListener('change', (e) => setPicker({ sort: e.target.value }));
+  $('camera-pick').addEventListener('change', (e) => openCamera(e.target.value));
 }
 
 document.getElementById('search').addEventListener('input', search);

@@ -30,6 +30,7 @@ const CASES = [
   ['country_history', { country: 'ES' }],
   ['search', { text: 'BR' }],
   ['search', { text: '' }],
+  ['cameras', { month: MONTH }],
   ['last_night', {}],
   ['partner_map', { station: 'ES001G', month: MONTH }],
   ['map_points', { month: MONTH }],
@@ -97,20 +98,46 @@ test('every pair link opens the meteor map on the month, centred, with its cut-o
   assert.equal(model.GMN_URL, 'https://globalmeteornetwork.org/data/');
 });
 
-test('your camera box: a combo first in the intro that opens the station (AE30)', async () => {
+test('your camera: country, camera and sort pickers first in the intro, and a typed code (AE30)', async () => {
   const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
   const intro = html.match(/<section id="intro"[\s\S]*?<\/section>/)[0];
-  const first = intro.match(/<(form|h1|p|ul)\b[^>]*>/)[0];
-  assert.match(first, /<form id="camera-form"/);
-  assert.match(intro, /<input[^>]*id="camera"[^>]*list="cameras"/);
-  assert.match(intro, /<datalist id="cameras"><\/datalist>/);
-  for (const key of ['camera_label', 'camera_open', 'camera_saved', 'camera_placeholder']) assert.ok(TEXT.en[key] && TEXT.es[key], key);
+  assert.match(intro.match(/<(form|h1|p|ul)\b[^>]*>/)[0], /<form id="camera-form"/);
+  for (const id of ['country-pick', 'camera-pick', 'sort-pick', 'status-pick', 'change-pick']) assert.match(intro, new RegExp(`<select[^>]*id="${id}"`), id);
+  assert.match(intro, /<input[^>]*id="fragile-pick"[^>]*type="checkbox"|<input[^>]*type="checkbox"[^>]*id="fragile-pick"/);
+  assert.match(intro, /<input[^>]*id="camera"/);
+  for (const key of ['camera_label', 'camera_open', 'camera_saved', 'camera_placeholder', 'camera_country', 'camera_pick', 'camera_sort', 'camera_status', 'camera_change',
+    'camera_fragile', 'camera_type', 'camera_none', 'camera_all', 'camera_orbits', 'sort_az', 'sort_za', 'sort_most', 'sort_least', 'loading_short']) {
+    assert.ok(TEXT.en[key] && TEXT.es[key], key);
+  }
   assert.equal(model.cameraHref(' es001g '), '#/station/ES001G');
   assert.deepEqual(model.route(model.cameraHref(' es001g ')), { view: 'station', code: 'ES001G' });
   assert.equal(model.cameraHref('   '), null);
-  const all = (await app.run('search', { text: '' })).filter((r) => r.kind === 'station');
-  assert.ok(all.some((r) => r.code === 'ES001G' && r.country === 'ES'));
-  assert.ok(all.length > 1000, `${all.length} stations`);
+});
+
+test('sortBy: A-Z, Z-A, most and fewest orbits, ties by code', () => {
+  const xs = [{ code: 'B', n: 5 }, { code: 'A', n: 5 }, { code: 'C', n: 9 }, { code: 'D', n: 1 }];
+  const codes = (mode) => model.sortBy(xs, 'n', mode).map((x) => x.code).join('');
+  assert.equal(codes('az'), 'ABCD');
+  assert.equal(codes('za'), 'DCBA');
+  assert.equal(codes('most'), 'CABD');
+  assert.equal(codes('least'), 'DABC');
+  assert.equal(xs.map((x) => x.code).join(''), 'BACD');
+});
+
+test('filterCameras: country, status, change and depends on one partner', async () => {
+  const rows = await app.run('cameras', { month: MONTH });
+  const f = (o) => model.filterCameras(rows, o);
+  const es = f({ country: 'ES' });
+  assert.ok(es.length > 10 && es.every((r) => r.country === 'ES'));
+  const fragile = f({ country: 'ES', fragile: true });
+  assert.ok(fragile.some((r) => r.station === 'ES001G'));
+  assert.ok(fragile.every((r) => r.status === 'paired' && r.solo_partners === 1));
+  assert.equal(f({ fragile: true }).length, 51);
+  assert.equal(f({ change: 'stopped' }).length, 45);
+  assert.equal(f({ status: 'running_no_partner' }).length, cli('lonely_cameras', { country: null, month: MONTH }).length);
+  assert.equal(f({}).length, rows.length);
+  const g = rows.find((r) => r.station === 'ES001G');
+  assert.equal(g.country_orbits, cli('country', { country: 'ES', month: MONTH })[0].orbits);
 });
 
 test('home intro: what it is for, for whom, and each question links to a real example', () => {
