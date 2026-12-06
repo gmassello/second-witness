@@ -159,6 +159,28 @@ const EN = {
   last_night_row: "{meteors} meteors, {two} on these two alone",
   last_night_none: "No daily file loaded in this store.",
   cause_title: "Probable cause",
+  verdict_paired_plain: "{code} works with {partners} partners; partners that confirm its meteors on their own: {solo}.",
+  verdict_paired_tech: "{code}: paired, {partners} partners, solo_partners {solo}.",
+  verdict_running_no_partner_plain: "{code} uploads detections, but no other camera confirms its meteors.",
+  verdict_running_no_partner_tech: "{code}: running_no_partner, 0 partners.",
+  verdict_no_upload_plain: "{code} uploaded no data this month.",
+  verdict_no_upload_tech: "{code}: no_upload.",
+  verdict_uploaded_zero_plain: "{code} uploaded nights with no detection this month.",
+  verdict_uploaded_zero_tech: "{code}: uploaded_zero.",
+  verdict_before_plain: " In {month} it confirmed meteors with {n} cameras, and with none since: check its calibration with GMN before turning it.",
+  verdict_before_tech: " Last orbits in {month}, with {n} partners; check its calibration (platepar) before any turn.",
+  verdict_talk_plain: " Talk to {other}, the only one that confirms its meteors on its own ({n} orbits).",
+  verdict_talk_tech: " Next: talk to {other}, only_partner, {n} two-station orbits.",
+  verdict_turn_plain: " Turning it {deg}° {way} could pair it with {other}, {km} km away. This is an estimate.",
+  verdict_turn_tech: " Next: {deg}° {way} toward {other}, {km} km, {km2} km² of shared sky (estimate).",
+  verdict_upload_plain: " Check that the camera is on and uploading.",
+  verdict_upload_tech: " Next: check the upload.",
+  verdict_none_plain: " Nothing to change.",
+  verdict_none_tech: " Next: none.",
+  verdict_none_lonely_plain: " No installed camera nearby would share its sky.",
+  verdict_none_lonely_tech: " Next: none; no COULD_PAIR within 600 km.",
+  verdict_cw: "clockwise",
+  verdict_ccw: "counterclockwise",
   cause_night: "night of {night}",
   cause_source: "source file",
   cause_decommissioned_plain: "GMN marks this camera as decommissioned",
@@ -363,6 +385,28 @@ const ES = {
   last_night_row: "{meteors} meteoros, {two} solo con estas dos",
   last_night_none: "Este store no tiene archivo diario cargado.",
   cause_title: "Causa probable",
+  verdict_paired_plain: "{code} funciona con {partners} parejas; parejas que confirman sus meteoros solas: {solo}.",
+  verdict_paired_tech: "{code}: paired, {partners} parejas, solo_partners {solo}.",
+  verdict_running_no_partner_plain: "{code} sube detecciones, pero ninguna otra cámara confirma sus meteoros.",
+  verdict_running_no_partner_tech: "{code}: running_no_partner, 0 parejas.",
+  verdict_no_upload_plain: "{code} no subió datos este mes.",
+  verdict_no_upload_tech: "{code}: no_upload.",
+  verdict_uploaded_zero_plain: "{code} subió noches sin ninguna detección este mes.",
+  verdict_uploaded_zero_tech: "{code}: uploaded_zero.",
+  verdict_before_plain: " En {month} confirmaba meteoros con {n} cámaras, y desde entonces con ninguna: revisá su calibración con GMN antes de girarla.",
+  verdict_before_tech: " Últimas órbitas en {month}, con {n} parejas; revisar la calibración (platepar) antes de girar.",
+  verdict_talk_plain: " Hablá con {other}, la única que confirma sus meteoros sola ({n} órbitas).",
+  verdict_talk_tech: " Siguiente: hablar con {other}, only_partner, {n} órbitas de dos estaciones.",
+  verdict_turn_plain: " Girarla {deg}° en sentido {way} podría emparejarla con {other}, a {km} km. Es una estimación.",
+  verdict_turn_tech: " Siguiente: {deg}° en sentido {way} hacia {other}, {km} km, {km2} km² de cielo compartido (estimación).",
+  verdict_upload_plain: " Revisá que la cámara esté prendida y subiendo.",
+  verdict_upload_tech: " Siguiente: revisar la subida.",
+  verdict_none_plain: " Nada que cambiar.",
+  verdict_none_tech: " Siguiente: nada.",
+  verdict_none_lonely_plain: " Ninguna cámara instalada cerca compartiría su cielo.",
+  verdict_none_lonely_tech: " Siguiente: nada; ningún COULD_PAIR a menos de 600 km.",
+  verdict_cw: "horario",
+  verdict_ccw: "antihorario",
   cause_night: "noche del {night}",
   cause_source: "archivo de origen",
   cause_decommissioned_plain: "GMN marca esta cámara como dada de baja",
@@ -415,6 +459,20 @@ export function t(lang, key, register = 'plain', vars = {}) {
   const table = { ...EN, ...(TEXT[lang] || {}) };
   const raw = table[`${key}_${register}`] ?? table[key] ?? key;
   return raw.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
+}
+
+export function verdictText(lang, register, v) {
+  const num = (n) => new Intl.NumberFormat(locale(lang)).format(n);
+  const say = (key, vars) => t(lang, key, register, vars);
+  const lonely = v.status === 'running_no_partner';
+  const parts = [say(`verdict_${v.status}`, { code: v.station, partners: num(v.partners), solo: num(v.solo_partners) })];
+  if (v.paired_before) parts.push(say('verdict_before', { month: `${v.paired_before.slice(0, 4)}-${v.paired_before.slice(4)}`, n: num(v.partners_before) }));
+  const action = v.action === 'none' && lonely ? 'none_lonely' : v.action;
+  parts.push(say(`verdict_${action}`, {
+    other: v.other, n: num(v.n ?? 0), km: num(v.km ?? 0), km2: num(v.n ?? 0),
+    deg: num(Math.abs(v.turn_deg ?? 0)), way: say(v.turn_deg < 0 ? 'verdict_ccw' : 'verdict_cw'),
+  }));
+  return parts.join('');
 }
 
 export function locale(lang) {

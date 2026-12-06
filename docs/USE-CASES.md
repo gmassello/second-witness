@@ -170,7 +170,7 @@ Initial state: October 2026; the owner picks their camera and a German one.
 |---|---|
 | AE6 | `tests/test_mcp.py` `test_ae6_hu000b_take_down` and the recorded run in `docs/agent-run.md` |
 
-### F11. My cameras — R26, R27, R28 (fails until U17, U18, U19)
+### F11. My cameras — R26, R27, R28 (fails until U17, U18)
 Initial state: October 2026; the owner of ES001G and ES001H, on a browser that never opened the page.
 1. The first screen asks for a camera code; the owner types ES001G and its station view opens.
 2. The view opens with one sentence: it works, 2 partners, 1 confirms alone; talk to ES0013, the only one that confirms its meteors on its own (137 orbits).
@@ -182,8 +182,8 @@ Initial state: October 2026; the owner of ES001G and ES001H, on a browser that n
 |---|---|
 | AE30 | `tests/page.test.mjs` (U17), fails until U17 |
 | AE31 | `tests/page.test.mjs` (U18), fails until U18 |
-| AE32 | `tests/views.test.mjs` and `tests/test_queries.py` (U19), fails until U19 |
-| AE34 | `tests/test_queries.py` on the 12-month store (U19), fails until U19 |
+| AE32 | `tests/test_queries.py` `test_ae32_verdict_es001g_talks_to_es0013_and_es000c_turns_to_es000q`, `tests/views.test.mjs` "the station view carries the store verdict" |
+| AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` (12-month store), `tests/views.test.mjs` "a camera that paired before" |
 | the page never sends the codes anywhere | `screenshot` of the network panel with no request carrying a code |
 
 ### F12. Plan a new camera — R29 (fails until U20)

@@ -1,4 +1,4 @@
-export const VERSION = 1;
+export const VERSION = 2;
 export const CHUNK = 700;
 export const GMN_URL = 'https://globalmeteornetwork.org/data/';
 export const CLI = 'relate --load https://github.com/gmassello/second-witness/blob/main/store/gmn-202610.rl --param station=\'"HU000B"\' --param month=\'"202610"\' "$(cat queries/take_down.cypher)"';
@@ -102,7 +102,8 @@ export async function view(app, r, month = app.month) {
     if (!rows.length) return { view: 'not_found', code: r.code };
     const s = rows[0];
     const partners = rows.filter((p) => p.partner).map((p) => ({ ...p, cutoff: date }));
-    return { view: 'station', month: info, cutoff: date, station: s, partners };
+    const [verdict] = await app.run('verdict', { station: r.code, month });
+    return { view: 'station', month: info, cutoff: date, station: s, partners, verdict };
   }
   const [network] = await app.run('network', { month });
   const lonely = await app.run('lonely_cameras', { country: null, month });

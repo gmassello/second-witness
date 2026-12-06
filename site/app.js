@@ -9,7 +9,7 @@ import * as talkView from './views/talk.js';
 import * as historyView from './views/history.js';
 import * as lastNightView from './views/last_night.js';
 import * as mapView from './views/map.js';
-import { LANGS, REGISTERS, t, locale } from './text.js';
+import { LANGS, REGISTERS, t, locale, verdictText } from './text.js';
 
 const root = document.documentElement;
 const main = document.getElementById('main');
@@ -150,6 +150,7 @@ function station(v) {
   return h('div', {},
     h('section', { class: 'card head' },
       h('h1', {}, tr('station_title', { code: s.station })),
+      v.verdict ? h('p', { class: 'verdict' }, verdictText(state.lang, state.register, v.verdict)) : null,
       h('p', { class: 'status' }, code(s.status), ' · ', countryLink(s.country)),
       h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length), solo: num(s.solo_partners) })),
       monthLine(v),

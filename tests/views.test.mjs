@@ -9,7 +9,7 @@ const country = await import(path.join(SITE, 'views', 'country.js'));
 const changes = await import(path.join(SITE, 'views', 'changes.js'));
 const turn = await import(path.join(SITE, 'views', 'turn.js'));
 const chain = await import(path.join(SITE, 'views', 'chain.js'));
-const { t } = await import(path.join(SITE, 'text.js'));
+const { t, verdictText } = await import(path.join(SITE, 'text.js'));
 
 let app;
 let cleanup;
@@ -39,6 +39,42 @@ test('ES001G: 2 partners, 1 confirms alone, from the store (AE29)', async () => 
   assert.equal(v.partners.length, 2);
   assert.equal(t('en', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), '1 nights · 1 detections · 1 orbits · 2 partners, 1 confirm alone');
   assert.match(t('es', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), /2 parejas, 1 confirma sola/);
+});
+
+test('the station view carries the store verdict and says it in one sentence (AE32)', async () => {
+  const g = await model.view(app, model.route('#/station/ES001G'));
+  assert.deepEqual(canon([g.verdict]), canon(cli('verdict', { station: 'ES001G', month: MONTH })));
+  for (const lang of ['en', 'es']) {
+    for (const reg of ['plain', 'tech']) {
+      const s = verdictText(lang, reg, g.verdict);
+      assert.match(s, /ES0013/);
+      assert.match(s, /137/);
+      assert.match(s, /\b2\b/);
+    }
+  }
+  const c = await model.view(app, model.route('#/station/ES000C'));
+  const en = verdictText('en', 'plain', c.verdict);
+  assert.match(en, /ES000Q/);
+  assert.match(en, /43/);
+  assert.match(en, /27 km/);
+  assert.match(en, /estimate/i);
+  assert.match(verdictText('es', 'plain', c.verdict), /estimaci/i);
+});
+
+test('a camera that paired before leads with that month and calibration (AE34)', () => {
+  const v = { station: 'UK000B', status: 'running_no_partner', partners: 0, solo_partners: 0, action: 'turn', other: 'UK007J', n: 7279, km: 205, turn_deg: 166, estimate: true, paired_before: '202603', partners_before: 8 };
+  const en = verdictText('en', 'plain', v);
+  assert.ok(en.indexOf('calibration') < en.indexOf('UK007J'), en);
+  assert.match(en, /2026-03/);
+  assert.match(en, /\b8\b/);
+  assert.match(en, /estimate/i);
+  assert.match(verdictText('es', 'plain', v), /calibraci/);
+});
+
+test('verdict sentences for upload and nothing to do', () => {
+  assert.match(verdictText('en', 'plain', { station: 'AQ000A', status: 'no_upload', partners: 0, solo_partners: 0, action: 'upload' }), /no data/i);
+  const none = verdictText('en', 'plain', { station: 'XX0001', status: 'running_no_partner', partners: 0, solo_partners: 0, action: 'none' });
+  assert.doesNotMatch(none, /turn|talk/i);
 });
 
 test('Spain report: every number is the store query answer (AE15)', async () => {

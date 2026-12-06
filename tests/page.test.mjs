@@ -22,6 +22,8 @@ const CASES = [
   ['changes', { month: MONTH }],
   ['could_turn', { station: 'ES000C', month: MONTH }],
   ['talk_to', { station: 'ES000C', month: MONTH }],
+  ['verdict', { station: 'ES001G', month: MONTH }],
+  ['verdict', { station: 'ES000C', month: MONTH }],
   ['chain', { station: 'DE0001', other: 'HU000B' }],
   ['chain', { station: 'ES0019', other: 'DE0001' }],
   ['station_history', { station: 'HU000B' }],

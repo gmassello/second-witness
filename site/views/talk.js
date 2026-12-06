@@ -43,9 +43,7 @@ export async function data(app, r, opts = {}, month = app.month) {
   if (prev && app.loadPairs) await app.loadPairs(prev);
   const [station] = await app.run('take_down', { station: r.code, month });
   if (!station) return { view: 'not_found', code: r.code };
-  const order = { only_partner: 0, partner_stopped: 1, could_pair: 2 };
-  const rows = (await app.run('talk_to', { station: r.code, month }))
-    .sort((a, b) => order[a.reason] - order[b.reason] || b.n - a.n || a.other.localeCompare(b.other));
+  const rows = await app.run('talk_to', { station: r.code, month });
   const base = opts.base ?? `${globalThis.location?.origin ?? ''}${globalThis.location?.pathname ?? ''}`;
   const info = app.monthInfo(month);
   return { view: 'talk', month: info, cutoff: cutoff(info), station, rows, message: message(station, rows, month, base) };

@@ -14,7 +14,7 @@ from test_load import FIXTURE, RAW_OCT, cypher
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "queries"
 NAMES = ["network", "lonely_cameras", "last_night", "partner_map", "map_points", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
-         "station_history", "country_history", "search"]
+         "station_history", "country_history", "search", "verdict"]
 MONTH = "202610"
 SUFFIX = re.compile(r"_\d+$")
 STORE12 = ROOT / "store" / "gmn.rl"
@@ -236,6 +236,43 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(rows[0]["solo_partners"], 1)
         self.assertEqual(len([r for r in rows if r["partner"]]), 2)
 
+    def test_ae32_verdict_es001g_talks_to_es0013_and_es000c_turns_to_es000q(self):
+        g = q("verdict", station="ES001G", month=MONTH)[0]
+        self.assertEqual((g["status"], g["partners"], g["solo_partners"], g["action"], g["other"], g["n"]), ("paired", 2, 1, "talk", "ES0013", 137))
+        c = q("verdict", station="ES000C", month=MONTH)[0]
+        self.assertEqual((c["status"], c["action"], c["other"], c["turn_deg"], c["km"], c["estimate"]), ("running_no_partner", "turn", "ES000Q", 43, 27, True))
+        self.assertEqual(q("talk_to", station="ES000C", month=MONTH)[0]["other"], "ES000Q")
+
+    def test_verdict_turn_is_the_first_who_could_turn(self):
+        c = q("verdict", station="ES000C", month=MONTH)[0]
+        top = q("could_turn", station="ES000C", month=MONTH)[0]
+        self.assertEqual((c["other"], c["n"], c["km"], c["turn_deg"]), (top["other"], top["km2"], top["km"], top["turn_deg"]))
+
+    def test_talk_to_order_only_partner_then_stopped_then_largest_overlap(self):
+        rank = {"only_partner": 0, "partner_stopped": 1, "could_pair": 2}
+        for code in ("ES000C", "ES001G", self.single_partner()[0]):
+            rows = q("talk_to", station=code, month=MONTH)
+            keys = [(rank[r["reason"]], -r["n"], r["other"]) for r in rows]
+            self.assertEqual(keys, sorted(keys), code)
+
+    def test_verdict_lonely_with_nothing_to_turn_suggests_nothing(self):
+        code = cypher(FIXTURE, "MATCH (s:Station)-[t:STATS {month:'202610', status:'running_no_partner'}]->() "
+                               "WHERE NOT (s)-[:COULD_PAIR {month:'202610'}]->() RETURN s.code AS c ORDER BY c LIMIT 1")[0]["c"]
+        v = q("verdict", station=code, month=MONTH)[0]
+        self.assertEqual((v["action"], v["other"], v["estimate"]), ("none", None, False))
+
+    def test_verdict_no_upload_leads_with_the_upload(self):
+        code = cypher(FIXTURE, "MATCH (s:Station)-[t:STATS {month:'202610', status:'no_upload'}]->() RETURN s.code AS c ORDER BY c LIMIT 1")[0]["c"]
+        v = q("verdict", station=code, month=MONTH)[0]
+        self.assertEqual((v["status"], v["action"], v["other"]), ("no_upload", "upload", None))
+
+    @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
+    def test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate(self):
+        v = run_file(QUERIES / "verdict.cypher", store=STORE12, station="UK000B", month=MONTH)[0]
+        self.assertEqual((v["paired_before"], v["partners_before"], v["partners"]), ("202603", 8, 0))
+        self.assertEqual((v["action"], v["other"], v["estimate"]), ("turn", "UK007J", True))
+        self.assertIsNone(q("verdict", station="UK000B", month=MONTH)[0]["paired_before"])
+
     def test_d28_counts(self):
         r = run_file_query(FIXTURE, "MATCH ()-[t:STATS {month:'202610'}]->() WHERE t.status = 'paired' "
                                     "RETURN sum(CASE WHEN t.partners = 1 THEN 1 ELSE 0 END) AS one, sum(CASE WHEN t.solo_partners = 1 THEN 1 ELSE 0 END) AS solo")[0]
@@ -255,7 +292,7 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(c[-1]["two_station_share"], q("country", country="ES", month=MONTH)[0]["two_station_share"])
 
     def test_unknown_station_gives_empty_rows(self):
-        for name in ("take_down", "could_turn", "talk_to", "station_history"):
+        for name in ("take_down", "could_turn", "talk_to", "station_history", "verdict"):
             self.assertEqual(q(name, station="ZZ9999", month=MONTH), [], name)
 
     def test_syntax_error_names_the_file_and_relate_message(self):
