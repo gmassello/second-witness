@@ -82,6 +82,32 @@ export function cutoff(month) {
   return `${month.id.slice(0, 4)}-${month.id.slice(4)}-${String(last).padStart(2, '0')}`;
 }
 
+export function makeStore(storage) {
+  return {
+    get: (k) => { try { return storage.getItem(`sw-${k}`); } catch { return null; } },
+    set: (k, v) => { try { storage.setItem(`sw-${k}`, v); return true; } catch { return false; } },
+  };
+}
+
+export function parseCodes(text) {
+  const codes = decodeURIComponent(text || '').split(/[\s,]+/).map((c) => c.trim().toUpperCase()).filter(Boolean);
+  return [...new Set(codes)].slice(0, 20);
+}
+
+export const follow = (list, code) => (list.includes(code) ? [...list] : [...list, code]);
+export const unfollow = (list, code) => list.filter((c) => c !== code);
+export const mineHref = (codes) => `#/mine/${codes.join(',')}`;
+
+async function verdicts(app, codes, month) {
+  const rows = [];
+  const missing = [];
+  for (const c of codes) {
+    const [v] = await app.run('verdict', { station: c, month });
+    if (v) rows.push(v); else missing.push(c);
+  }
+  return { rows, missing };
+}
+
 export function cameraHref(text) {
   const code = String(text ?? '').trim().toUpperCase();
   return code ? `#/station/${encodeURIComponent(code)}` : null;
@@ -109,6 +135,7 @@ export function route(hash) {
   const [, kind, a, b] = (hash || '').replace(/^#\/?/, '/').split('/');
   const up = (x) => decodeURIComponent(x || '').trim().toUpperCase();
   if (['station', 'country', 'turn', 'talk'].includes(kind) && a) return { view: kind, code: up(a) };
+  if (kind === 'mine') return { view: 'mine', codes: parseCodes(a) };
   if (kind === 'changes') return { view: 'changes' };
   if (kind === 'last-night') return { view: 'last_night' };
   if (kind === 'map' && a) return { view: 'map', code: up(a) };
@@ -117,7 +144,7 @@ export function route(hash) {
   return { view: 'home' };
 }
 
-export async function view(app, r, month = app.month) {
+export async function view(app, r, month = app.month, mine = []) {
   const info = app.monthInfo(month);
   const date = cutoff(info);
   if (r.view === 'station') {
@@ -128,9 +155,10 @@ export async function view(app, r, month = app.month) {
     const [verdict] = await app.run('verdict', { station: r.code, month });
     return { view: 'station', month: info, cutoff: date, station: s, partners, verdict };
   }
+  if (r.view === 'mine') return { view: 'mine', month: info, cutoff: date, codes: r.codes, ...(await verdicts(app, r.codes, month)) };
   const [network] = await app.run('network', { month });
   const lonely = await app.run('lonely_cameras', { country: null, month });
-  return { view: 'home', month: info, cutoff: date, network, lonely };
+  return { view: 'home', month: info, cutoff: date, network, lonely, mine: (await verdicts(app, mine, month)).rows };
 }
 
 export async function guard(fn, isTrap) {

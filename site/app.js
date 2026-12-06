@@ -6,6 +6,7 @@ import * as changesView from './views/changes.js';
 import * as turnView from './views/turn.js';
 import * as chainView from './views/chain.js';
 import * as talkView from './views/talk.js';
+import { copy } from './views/talk.js';
 import * as historyView from './views/history.js';
 import * as lastNightView from './views/last_night.js';
 import * as mapView from './views/map.js';
@@ -13,10 +14,9 @@ import { LANGS, REGISTERS, t, locale, verdictText } from './text.js';
 
 const root = document.documentElement;
 const main = document.getElementById('main');
-const store = {
-  get: (k) => { try { return localStorage.getItem(`sw-${k}`); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(`sw-${k}`, v); } catch {} },
-};
+const store = model.makeStore((() => { try { return localStorage; } catch { return undefined; } })());
+const mineList = () => { try { const x = JSON.parse(store.get('mine') || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } };
+const saveMine = (list) => store.set('mine', JSON.stringify(list));
 const state = {
   lang: store.get('lang') || (navigator.language || 'en').slice(0, 2),
   register: store.get('register') || 'plain',
@@ -99,6 +99,59 @@ function countUp(el, total, text = num) {
   io.observe(el);
 }
 
+function mineRows(rows, onRemove) {
+  return h('ul', { class: 'mine' }, rows.map((r) => h('li', {},
+    h('div', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, code(r.status)),
+      onRemove ? [' ', h('button', { type: 'button', class: 'small', onclick: () => onRemove(r.station) }, tr('unfollow'))] : null),
+    h('div', { class: 'small' }, tr('mine_row', { partners: num(r.partners), solo: num(r.solo_partners) })),
+    h('div', { class: 'muted small' }, verdictText(state.lang, state.register, r)))));
+}
+
+function shareButton(codes) {
+  const status = h('span', { class: 'muted small', role: 'status' });
+  const url = `${location.origin}${location.pathname}${model.mineHref(codes)}`;
+  return h('p', { class: 'small' }, h('a', { href: model.mineHref(codes) }, tr('mine_share')), ' ',
+    h('button', { type: 'button', class: 'small', onclick: async () => { status.textContent = (await copy(url, navigator.clipboard)) ? tr('copied') : tr('copy_failed'); } }, tr('copy')), ' ', status);
+}
+
+function mineCard(rows) {
+  return h('section', { class: 'card' },
+    h('h2', {}, tr('mine_title')),
+    h('p', { class: 'note' }, tr('mine_note')),
+    mineRows(rows, (c) => { saveMine(model.unfollow(mineList(), c)); render(); }),
+    shareButton(rows.map((r) => r.station)));
+}
+
+function mine(v) {
+  const status = h('p', { class: 'muted small', role: 'status' });
+  const keep = h('button', { type: 'button', class: 'primary', onclick: () => {
+    const before = mineList();
+    const list = v.rows.reduce((l, r) => model.follow(l, r.station), before);
+    status.textContent = saveMine(list) ? tr('mine_kept', { n: num(list.length - before.length) }) : tr('follow_failed');
+  } }, tr('mine_keep'));
+  return h('section', { class: 'card' },
+    h('h1', {}, tr('mine_title')),
+    monthLine(v),
+    v.rows.length ? mineRows(v.rows) : h('p', { class: 'muted' }, tr('mine_empty')),
+    v.missing.length ? h('p', { class: 'note' }, tr('mine_missing', { codes: v.missing.join(', ') })) : null,
+    v.rows.length ? [keep, status] : null,
+    credit());
+}
+
+function followButton(c) {
+  const status = h('span', { class: 'muted small', role: 'status' });
+  const btn = h('button', { type: 'button', 'aria-pressed': String(mineList().includes(c)) });
+  const paint = () => { const on = mineList().includes(c); btn.textContent = on ? tr('following') : tr('follow'); btn.setAttribute('aria-pressed', String(on)); };
+  btn.addEventListener('click', () => {
+    const list = mineList();
+    const next = list.includes(c) ? model.unfollow(list, c) : model.follow(list, c);
+    if (!saveMine(next) || JSON.stringify(mineList()) !== JSON.stringify(next)) status.textContent = tr('follow_failed');
+    paint();
+  });
+  paint();
+  return [btn, ' ', status];
+}
+
 function home(v) {
   const n = v.network;
   const [before, after] = tr('islands', { n: '\u0001' }).split('\u0001');
@@ -130,7 +183,7 @@ function home(v) {
       h('ol', { class: 'lonely' }, outside.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })))))] : null,
   );
   const more = h('p', { class: 'links' }, h('a', { href: '#/changes' }, tr('changes_link')), ' · ', h('a', { href: '#/last-night' }, tr('last_night_link')), ' · ', h('a', { href: '#/chain' }, tr('chain_link')));
-  return h('div', {}, more, h('div', { class: 'grid' }, islands, lonely));
+  return h('div', {}, v.mine?.length ? mineCard(v.mine) : null, more, h('div', { class: 'grid' }, islands, lonely));
 }
 
 function station(v) {
@@ -154,7 +207,7 @@ function station(v) {
   );
   return h('div', {},
     h('section', { class: 'card head' },
-      h('h1', {}, tr('station_title', { code: s.station })),
+      h('div', { class: 'title-row' }, h('h1', {}, tr('station_title', { code: s.station })), h('span', {}, followButton(s.station))),
       v.verdict ? h('p', { class: 'verdict' }, verdictText(state.lang, state.register, v.verdict)) : null,
       h('p', { class: 'status' }, code(s.status), ' · ', countryLink(s.country)),
       h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length), solo: num(s.solo_partners) })),
@@ -185,9 +238,9 @@ async function render() {
   if (!state.app) return;
   const route = model.route(location.hash);
   const mod = modules[route.view];
-  const r = await model.guard(() => (mod ? mod.data(state.app, route) : model.view(state.app, route)), isWasmTrap)
+  const r = await model.guard(() => (mod ? mod.data(state.app, route) : model.view(state.app, route, state.app.month, route.view === 'home' ? mineList() : [])), isWasmTrap)
     .catch((e) => ({ view: 'error', message: e.message }));
-  const views = { home, station, not_found: notFound };
+  const views = { home, station, mine, not_found: notFound };
   const paint = modules[r.view] ? (x) => modules[r.view].render(x, ui) : views[r.view];
   if (pendingCamera && r.view === 'station' && r.station?.station === pendingCamera) {
     store.set('camera', pendingCamera);

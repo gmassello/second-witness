@@ -283,9 +283,9 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Goal:** "Follow" on a station keeps its code in this browser; the first screen lists the followed cameras with status, partners and how many confirm alone, above the network; `#/mine/<codes>` shows a list from a link and offers to keep it; nothing leaves the browser and nothing is verified
 - **Covers:** R27 · F11
 - **Files:** `site/app.js`, `site/model.js`, `site/text.js`, `site/style.css`, `tests/page.test.mjs`
-- **Notes:** the list's numbers come from the take-down query already run for a station, so the list and the station view cannot disagree; codes are validated against the store before they are kept; storage access wrapped in try/catch like the toggles
+- **Notes:** the list's numbers come from the verdict query (U19) run for each code, so the list, the station view and the MCP cannot disagree; codes are validated against the store before they are kept; storage access wrapped in try/catch like the toggles
 - **Depends on:** U17, U15
-- **Status:** todo
+- **Status:** done (2026-12-06: the list's numbers come from `queries/verdict.cypher`, the same row as the station's sentence, so each camera also shows its next step; `sw-mine` holds the codes, `makeStore` reports a refused write)
 - **Tests:**
   - happy: `#/mine/ES001G,ES001H` on October 2026 → ES001G with 2 partners, 1 confirms alone, and ES001H with 5 partners, 4 confirm alone; after following, a new page in the same browser lists both. Covers AE31.
   - edge: a code not in the store in the link → listed as not found, not kept

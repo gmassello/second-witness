@@ -114,6 +114,38 @@ test('your camera: country, camera and sort pickers first in the intro, and a ty
   assert.equal(model.cameraHref('   '), null);
 });
 
+test('my cameras: route, link, list from the store and from a link (AE31)', async () => {
+  assert.deepEqual(model.route('#/mine/es001g, ES001H,es001g'), { view: 'mine', codes: ['ES001G', 'ES001H'] });
+  assert.equal(model.mineHref(['ES001G', 'ES001H']), '#/mine/ES001G,ES001H');
+  const v = await model.view(app, model.route('#/mine/ES001G,ES001H'));
+  assert.equal(v.view, 'mine');
+  const pick = (rows) => rows.map((r) => [r.station, r.status, r.partners, r.solo_partners]);
+  assert.deepEqual(pick(v.rows), [['ES001G', 'paired', 2, 1], ['ES001H', 'paired', 5, 4]]);
+  assert.deepEqual(v.missing, []);
+  const home = await model.view(app, { view: 'home' }, MONTH, ['ES001G', 'ES001H']);
+  assert.deepEqual(pick(home.mine), pick(v.rows));
+  const bad = await model.view(app, model.route('#/mine/ES001G,ZZ9999'));
+  assert.deepEqual(bad.missing, ['ZZ9999']);
+  assert.deepEqual(bad.rows.map((r) => r.station), ['ES001G']);
+  for (const key of ['mine_title', 'mine_note', 'mine_share', 'mine_keep', 'mine_kept', 'mine_missing', 'mine_empty', 'follow', 'following', 'unfollow', 'follow_failed']) {
+    assert.ok(TEXT.en[key] && TEXT.es[key], key);
+  }
+});
+
+test('my cameras: follow keeps order, storage that refuses says so', () => {
+  assert.deepEqual(model.follow(['ES001G'], 'ES001H'), ['ES001G', 'ES001H']);
+  assert.deepEqual(model.follow(['ES001G', 'ES001H'], 'ES001G'), ['ES001G', 'ES001H']);
+  assert.deepEqual(model.unfollow(['ES001G', 'ES001H'], 'ES001G'), ['ES001H']);
+  const broken = model.makeStore({ getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } });
+  assert.equal(broken.get('mine'), null);
+  assert.equal(broken.set('mine', '[]'), false);
+  const mem = {};
+  const ok = model.makeStore({ getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } });
+  assert.equal(ok.set('mine', '["ES001G"]'), true);
+  assert.equal(mem['sw-mine'], '["ES001G"]');
+  assert.equal(model.makeStore(undefined).set('x', '1'), false);
+});
+
 test('sortBy: A-Z, Z-A, most and fewest orbits, ties by code', () => {
   const xs = [{ code: 'B', n: 5 }, { code: 'A', n: 5 }, { code: 'C', n: 9 }, { code: 'D', n: 1 }];
   const codes = (mode) => model.sortBy(xs, 'n', mode).map((x) => x.code).join('');

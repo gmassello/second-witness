@@ -113,7 +113,7 @@ python3 load/export.py --store store/gmn-202610.rl
 python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Then open `http://127.0.0.1:8000/#/station/HU000B`. Every station and country has its own link (`#/station/ES000C`, `#/country/ES`, `#/turn/ES000C`, `#/talk/NZ002C`, `#/chain/DE0001/HU000B`, `#/history/station/ES000C`, `#/changes`), in English or Spanish, light or dark, plain or technical.
+Then open `http://127.0.0.1:8000/#/station/HU000B`. Every station and country has its own link (`#/station/ES000C`, `#/country/ES`, `#/turn/ES000C`, `#/talk/NZ002C`, `#/chain/DE0001/HU000B`, `#/history/station/ES000C`, `#/changes`, and a list of your cameras as `#/mine/ES001G,ES001H`), in English or Spanish, light or dark, plain or technical.
 
 **The MCP server** for a coding agent (stdio, read-only, eight named tools: `take_down`, `next_step`, `lonely_cameras`, `country_report`, `who_could_turn`, `talk_to`, `witness_chain`, `station_history`):
 
