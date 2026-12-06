@@ -4,6 +4,8 @@ Source: docs/BRIEF.md (R, F, AE cited by ID) and docs/PLAN.md (tiers from its Cu
 
 The primary user is the **camera owner**: the volunteer who runs one or a few GMN cameras, knows their station codes and asks about their own camera (BRIEF D10, D15, D18, D19, D27, D28). The BRIEF's A1 is the camera owner; the coordinator (A4), the judge (A2) and the coding agent (A3) are secondary here. The page cannot know who the visitor is: it is a static site with no accounts, and GMN publishes stations by code only, so an owner is whoever types their code.
 
+The page's home opens with what it is for, for whom, and these questions, each linked to a real example (`site/index.html` `#intro`).
+
 The owner's questions, and the flow that answers each today:
 
 | # | Owner question | Evidence | Answered by |

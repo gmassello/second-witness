@@ -96,6 +96,22 @@ test('every pair link opens the meteor map on the month, centred, with its cut-o
   assert.equal(model.GMN_URL, 'https://globalmeteornetwork.org/data/');
 });
 
+test('home intro: what it is for, for whom, and each question links to a real example', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const intro = html.match(/<section id="intro"[\s\S]*?<\/section>/);
+  assert.ok(intro, 'index.html has #intro');
+  for (const key of ['intro_title', 'intro_what', 'intro_who', 'intro_questions', 'intro_search']) assert.match(intro[0], new RegExp(`data-t="${key}"`), key);
+  const links = [...intro[0].matchAll(/<a href="(#\/[^"]+)" data-t="(intro_q_\w+)"/g)];
+  assert.ok(links.length >= 7, `${links.length} questions`);
+  for (const [, href, key] of links) {
+    const r = model.route(href);
+    assert.notEqual(r.view, 'home', href);
+    assert.ok(TEXT.en[key] && TEXT.es[key], key);
+    if (r.view === 'country') assert.ok(cli('country', { country: r.code, month: MONTH }).length, href);
+    else if (r.code) assert.ok(cli('take_down', { station: r.code, month: MONTH }).length, href);
+  }
+});
+
 test('copy keys: same keys in English and Spanish, every _tech with its _plain', () => {
   assert.deepEqual(Object.keys(TEXT.es).sort(), Object.keys(TEXT.en).sort());
   for (const k of Object.keys(TEXT.en)) {

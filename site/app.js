@@ -73,6 +73,8 @@ function paintChrome() {
     b.setAttribute('aria-pressed', String(b.dataset.registerSet === state.register));
   });
   document.getElementById('tagline').textContent = tr('tagline');
+  const intro = document.getElementById('intro');
+  if (intro) intro.hidden = model.route(location.hash).view !== 'home';
 }
 
 function countUp(el, total, text = num) {

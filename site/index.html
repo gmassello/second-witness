@@ -14,7 +14,7 @@ try {
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main" data-t="skip">Skip to content</a>
@@ -35,7 +35,28 @@ try {
     </div>
   </div>
 </header>
+<section id="intro" class="intro" aria-labelledby="intro-title">
+  <div class="card">
+    <div class="band" aria-hidden="true"></div>
+    <h1 id="intro-title" data-t="intro_title">Does your meteor camera have a second witness?</h1>
+    <p class="lede" data-t="intro_what">A meteor only gets an orbit when at least two cameras see it from different places. A camera whose meteors no other camera sees keeps recording, but those meteors never become orbits. Second Witness shows, for every camera of the Global Meteor Network (GMN), who confirms its meteors, who depends on it, and what its owner could do next.</p>
+    <p class="muted" data-t="intro_who">For GMN camera owners first, and for national coordinators. No account: the page runs in your browser and sends nothing anywhere.</p>
+    <h2 data-t="intro_questions">Questions it answers. Each link opens a real example:</h2>
+    <ul class="questions">
+      <li><a href="#/station/ES001G" data-t="intro_q_partner">Does my camera have a partner?</a> <span class="code muted">ES001G</span></li>
+      <li><a href="#/station/ES000C" data-t="intro_q_why">Why doesn't my camera pair?</a> <span class="code muted">ES000C</span></li>
+      <li><a href="#/turn/ES000C" data-t="intro_q_turn">Should I turn it, and which way?</a> <span class="code muted">ES000C</span></li>
+      <li><a href="#/talk/ES001G" data-t="intro_q_talk">Whom should I talk to?</a> <span class="code muted">ES001G</span></li>
+      <li><a href="#/map/ES001G" data-t="intro_q_map">Where are my partners?</a> <span class="code muted">ES001G</span></li>
+      <li><a href="#/station/HU000B" data-t="intro_q_lose">What would the network lose if my camera stopped?</a> <span class="code muted">HU000B</span></li>
+      <li><a href="#/history/station/ES001G" data-t="intro_q_history">How has it done over 12 months?</a> <span class="code muted">ES001G</span></li>
+      <li><a href="#/changes" data-t="intro_q_changes">What changed since last month? (coordinators)</a></li>
+      <li><a href="#/country/ES" data-t="intro_q_country">How fragile is my country? (coordinators)</a> <span class="code muted">ES</span></li>
+    </ul>
+    <p class="small muted" data-t="intro_search">Or type your camera code (like ES000C) or your country in the search box above.</p>
+  </div>
+</section>
 <main id="main" tabindex="-1"><p class="loading">Loading the network…</p></main>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>
