@@ -9,7 +9,7 @@ const country = await import(path.join(SITE, 'views', 'country.js'));
 const changes = await import(path.join(SITE, 'views', 'changes.js'));
 const turn = await import(path.join(SITE, 'views', 'turn.js'));
 const chain = await import(path.join(SITE, 'views', 'chain.js'));
-const { t, verdictText } = await import(path.join(SITE, 'text.js'));
+const { t, verdictText, TEXT } = await import(path.join(SITE, 'text.js'));
 
 let app;
 let cleanup;
@@ -37,7 +37,7 @@ test('ES001G: 2 partners, 1 confirms alone, from the store (AE29)', async () => 
   const v = await model.view(app, model.route('#/station/ES001G'));
   assert.equal(v.station.solo_partners, 1);
   assert.equal(v.partners.length, 2);
-  assert.equal(t('en', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), '1 nights · 1 detections · 1 orbits · 2 partners, 1 confirm alone');
+  assert.equal(t('en', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), '1 night · 1 detection · 1 orbit · 2 partners, 1 confirms alone');
   assert.match(t('es', 'stats_row', 'plain', { nights: '1', detections: '1', orbits: '1', partners: '2', solo: '1' }), /2 parejas, 1 confirma sola/);
 });
 
@@ -75,6 +75,22 @@ test('verdict sentences for upload and nothing to do', () => {
   assert.match(verdictText('en', 'plain', { station: 'AQ000A', status: 'no_upload', partners: 0, solo_partners: 0, action: 'upload' }), /no data/i);
   const none = verdictText('en', 'plain', { station: 'XX0001', status: 'running_no_partner', partners: 0, solo_partners: 0, action: 'none' });
   assert.doesNotMatch(none, /turn|talk/i);
+});
+
+test('counts agree with their noun in both languages', () => {
+  assert.equal(t('en', 'back_row', 'plain', { orbits: '1', partners: '1', before: '277', prev: '2026-09' }), '1 orbit with 1 partner; 277 detections and no orbit in 2026-09');
+  assert.equal(t('en', 'back_row', 'plain', { orbits: '592', partners: '24', before: '2,502', prev: '2026-09' }), '592 orbits with 24 partners; 2,502 detections and no orbit in 2026-09');
+  assert.equal(t('es', 'mine_row', 'plain', { partners: '1', solo: '1' }), '1 pareja · 1 confirma sola');
+  assert.equal(t('es', 'mine_row', 'plain', { partners: '5', solo: '4' }), '5 parejas · 4 confirman solas');
+  assert.equal(t('en', 'orbits_lost', 'plain', { n: '1' }), '1 orbit loses its second witness');
+  for (const lang of ['en', 'es']) {
+    const table = TEXT[lang];
+    for (const [k, v] of Object.entries({ ...TEXT.en, ...table })) {
+      for (const [, unit] of String(v).matchAll(/\{\w+\|(\w+)\}/g)) {
+        assert.ok(table[`u_${unit}`] && table[`u_${unit}_one`], `${lang} ${k}: u_${unit}`);
+      }
+    }
+  }
 });
 
 test('Spain report: every number is the store query answer (AE15)', async () => {
