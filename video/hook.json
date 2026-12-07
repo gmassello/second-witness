@@ -1,0 +1,52 @@
+{
+  "_sources": [
+    "Meteor stacks: Global Meteor Network, CC BY 4.0, from https://globalmeteornetwork.org/weblog/<CC>/<station>/<night>_detected/",
+    "https://globalmeteornetwork.org/weblog//AU/AU0047/AU0047_20261207_101244_419933_detected/AU0047_20261207_101244_419933_stack_182_meteors.jpg",
+    "https://globalmeteornetwork.org/weblog//ES/ES000C/ES000C_20261125_165904_370482_detected/ES000C_20261125_165904_370482_stack_37_meteors.jpg",
+    "https://globalmeteornetwork.org/weblog//HU/HU000B/HU000B_20261206_153815_417185_detected/HU000B_20261206_153815_417185_stack_131_meteors.jpg",
+    "Readouts: relate --database <copy of store/gmn-202610.rl> --jsonl, queries/take_down.cypher, month 202610"
+  ],
+  "shots": [
+    {
+      "seconds": 3.0,
+      "image": "video/img/AU0047_20261207_101244_419933_stack_182_meteors.jpg",
+      "push": 0.08,
+      "headline": "115 cameras filmed meteors all October"
+    },
+    {
+      "seconds": 3.0,
+      "image": "video/img/ES000C_20261125_165904_370482_stack_37_meteors.jpg",
+      "readout": "\"station\":\"ES000C\",\"status\":\"running_no_partner\""
+    },
+    {
+      "seconds": 3.5,
+      "image": "video/img/HU000B_20261206_153815_417185_stack_131_meteors.jpg",
+      "box": [
+        700,
+        150,
+        140,
+        150
+      ],
+      "readout": "\"station\":\"HU000B\"  \"orbits\":2014,\"orbits_lost\":899"
+    },
+    {
+      "seconds": 1.5
+    },
+    {
+      "seconds": 3.0,
+      "title": "Second Witness",
+      "subtitle": "who confirms your meteor camera"
+    }
+  ],
+  "audio": {
+    "hits": [
+      0.0,
+      3.0,
+      6.0
+    ],
+    "drone_out": 8.9,
+    "swell_at": 11.0,
+    "loudness": -14.0,
+    "peak": -1.0
+  }
+}

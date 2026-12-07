@@ -220,6 +220,10 @@ class TestQueries(unittest.TestCase):
         self.assertEqual(len(rows), 115)
         self.assertEqual(q("lonely_cameras", country="ES", month=MONTH)[0]["country"], "ES")
 
+    def test_one_month_store_cannot_say_a_camera_is_out_of_the_pipeline(self):
+        rows = q("lonely_cameras", country=None, month=MONTH)
+        self.assertEqual([r["station"] for r in rows if r["not_in_pipeline"]], [])
+
     def test_ae16_the_readme_numbers(self):
         self.assertEqual(q("take_down", station="HU000B", month=MONTH)[0]["orbits_lost"], 899)
         self.assertEqual(q("take_down", station="US004L", month=MONTH)[0]["cut_off"], 86)

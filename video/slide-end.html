@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Second Witness — end slide</title>
+<style>
+  :root { --bg:#010102; --surface:#0f1011; --text:#f7f8f8; --muted:#8a8f98; --line:#23252a; --accent:#4fd1e0; --trail:#f5a524;
+    --font:"Inter", system-ui, -apple-system, "Helvetica Neue", sans-serif; --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; background: var(--bg); color: var(--text); font-family: var(--font); }
+  body { padding: 120px 160px; display: flex; flex-direction: column; justify-content: center; gap: 56px; }
+  .stripe { height: 6px; width: 100%; background: linear-gradient(90deg, transparent 0%, var(--accent) 55%, var(--trail) 100%); border-radius: 3px; }
+  h1 { font-size: 88px; font-weight: 600; letter-spacing: -1px; }
+  .tag { font-size: 34px; color: var(--muted); margin-top: 16px; }
+  dl { display: grid; grid-template-columns: 300px 1fr; row-gap: 28px; column-gap: 40px; font-size: 34px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .url { font-family: var(--mono); color: var(--accent); }
+  .foot { font-size: 26px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 32px; }
+</style>
+</head>
+<body>
+  <div class="stripe"></div>
+  <div>
+    <h1>Second Witness</h1>
+    <p class="tag">Which meteor cameras work alone, and which ones the network leans on.</p>
+  </div>
+  <dl>
+    <dt>Try it</dt><dd class="url">gmassello.github.io/second-witness</dd>
+    <dt>Code</dt><dd><span class="url">github.com/gmassello/second-witness</span> · MIT · README in English and Spanish</dd>
+    <dt>Built on</dt><dd>Relate 1.2.0: one single-file store, 16 Cypher queries in the browser (WebAssembly), the relate CLI and an MCP server</dd>
+    <dt>Data</dt><dd>Global Meteor Network, CC BY 4.0, including the meteor images</dd>
+  </dl>
+  <p class="foot">Relate by Neo4j Hackathon · 2026</p>
+</body>
+</html>

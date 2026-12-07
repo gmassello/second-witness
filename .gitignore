@@ -10,3 +10,8 @@ store/*.tmp.rl
 docs/competitors/
 site/data/
 .venv/
+
+video/out/
+video/*.mov
+video/img/
+video/music.mp3

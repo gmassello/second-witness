@@ -6,5 +6,5 @@ MATCH (m:Month)
 WITH s, t, seen, against, count(m) AS months
 RETURN s.code AS station, s.country AS country, t.status AS status, t.nights AS nights, t.detections AS detections,
        t.az AS az, t.alt AS alt, t.upload AS upload, t.last_upload AS last_upload,
-       seen = months AND against = 0 AS not_in_pipeline, t.cause AS cause, t.cause_night AS cause_night, t.cause_url AS cause_url
+       months > 1 AND seen = months AND against = 0 AS not_in_pipeline, t.cause AS cause, t.cause_night AS cause_night, t.cause_url AS cause_url
 ORDER BY detections DESC, station
