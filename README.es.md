@@ -20,7 +20,7 @@ Cada link abre un ejemplo real en la página publicada:
 |---|---|
 | ¿Mi cámara tiene pareja? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G) |
 | ¿Por qué mi cámara no empareja? | [ES000C](https://gmassello.github.io/second-witness/#/station/ES000C) |
-| ¿La giro, y hacia dónde? | [ES000C](https://gmassello.github.io/second-witness/#/turn/ES000C) |
+| ¿La giro, y hacia dónde? | [AU0047](https://gmassello.github.io/second-witness/#/turn/AU0047) |
 | ¿Con quién hablo? | [ES001G](https://gmassello.github.io/second-witness/#/talk/ES001G) |
 | ¿Dónde están mis parejas? | [ES001G](https://gmassello.github.io/second-witness/#/map/ES001G) |
 | ¿Qué pierde la red si mi cámara se apaga? | [HU000B](https://gmassello.github.io/second-witness/#/station/HU000B) |

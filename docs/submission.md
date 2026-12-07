@@ -1,0 +1,59 @@
+# Submission — Second Witness
+
+## Title (-)
+Second Witness
+
+## Tagline (1-200)
+Which meteor cameras of the Global Meteor Network work alone, which ones the network leans on, and what each camera's owner can do next.
+
+## Description (-)
+Second Witness tells the owner of a meteor camera who confirms their meteors, who depends on their camera, and what to do next: talk to the partner it rests on, check its calibration, or turn it toward a camera that could share its sky.
+
+A meteor only gets an orbit when two cameras in different places saw it. The Global Meteor Network (GMN) has about 1,400 volunteer cameras, and nobody sees it as a network. In October 2026, 115 cameras <!-- src: python3 -m unittest tests.test_readme (row "Cameras running with no partner") --> detected meteors and shared none: ES000C uploaded all 31 nights <!-- src: tests.test_readme row "ES000C: nights uploaded" --> with 1,797 detections <!-- src: tests.test_readme row "ES000C: detections" --> and 0 orbits <!-- src: tests.test_readme row "ES000C: orbits" -->. 49% of the month's orbits rest on exactly two cameras <!-- src: python3 -c "import json; print(json.load(open('research/metrics-202610.json'))['two_station_share'])" -->: if HU000B stopped, 899 orbits <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" --> would lose their second witness. Between September and October 46 stations stopped <!-- src: tests.test_readme row "Stations that stopped since September" -->, and their partners were not told; NZ002C lost 408 shared meteors <!-- src: tests.test_readme row "NZ002C: shared meteors lost to stations that stopped" -->. The network is 18 islands <!-- src: tests.test_readme row "Islands in October 2026" --> that never confirm each other, and US004L alone ties 86 stations <!-- src: tests.test_readme row "US004L: stations cut off if it stops" --> to the rest of North America.
+
+**What connects to what.** Two stations are linked when both appear in the same trajectory of GMN's public monthly file. That graph of who actually saw the same meteor, not a map of fields of view, says what breaks: a station's take-down, the partner a camera depends on, the cameras running every night with nobody to confirm them, and, from GMN's 100 km fields of view, who could pair by turning, marked as an estimate.
+
+**How to use it.** Open https://gmassello.github.io/second-witness/, pick your country and camera or type its code. Its page says in one sentence how it is doing and the next step; Follow keeps it on your home page, and a link carries your list to another device. Coordinators get what changed since last month (who stopped, who came back), a country report and a 12-month history. English or Spanish, light or dark, plain or technical. No account: the page is static files and runs in the browser.
+
+**How it uses Relate.** One month of pairs is a single-file `.rl` store committed to the repo; twelve months are a release asset that `relate --load <url>` opens without cloning. Relate 1.2.0 has no graph algorithms, so the loader computes islands, cut points and "could pair" once a month and stores them; every answer is then live Cypher (`allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to). The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the `relate` CLI, the page (Relate's WebAssembly build) and an MCP server on `relate-db` with nine read-only tools for a coding agent.
+
+**Reception.** Announced on GMN's mailing list on 2026-12-06: two operators called it "an excellent tool" and said it "looks cool as well"; a UK coordinator will suggest it to operators in sparsely covered areas, where repointing might help. That is the audience: the camera at the edge of the network.
+
+**Known limitations.** A camera that uploads zero detections may face clouds or have a broken lens; the data cannot tell them apart. GMN's participating-stations column lists only the stations its solver kept, so a pair's count undercounts who saw a meteor. "Who could turn" is an estimate from today's fields of view, not a measured orbit. The current month changes during the day, because GMN rewrites its files and its solver goes back several days.
+
+**Left out on purpose.** No science on the meteors themselves: orbit quality and showers are properties of the trajectory, not of who saw it. Nothing is changed in GMN or in a station: acting on an answer is the operator's or coordinator's call. No names or contacts and no messages sent: GMN publishes stations by code only, and the operator decides whether to post the introduction the page drafts.
+
+## Built with (-)
+Relate 1.2.0 (CLI, WebAssembly build, relate-db), Cypher, Python 3 standard library, JavaScript, HTML, CSS, GitHub Pages, GitHub Actions, MCP
+
+## Try it out (-)
+- https://gmassello.github.io/second-witness/
+- https://github.com/gmassello/second-witness
+
+## Video (-)
+Pending: `/hackathon-record-video`.
+
+## Statement (-)
+**Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser, the `relate-db` Python package for the MCP server, Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).
+**Third-party tools and data:** Global Meteor Network data (CC BY 4.0; cite the site and Vida et al. 2020 and 2021); links to GMN's meteor map (GPL-3.0, linked, not copied); GitHub Pages and Actions.
+**AI tools:** TODO(author): name the AI tools used and describe their significant use, as the rules require.
+**Reused code:** none of the author's earlier code; Relate's WebAssembly build is vendored in `site/vendor/relate-wasm` as published by Relate.
+
+## Screenshots
+| # | Archivo | Que muestra |
+|---|---|---|
+| 1 | `docs/screenshots/1-home.png` | Home: your camera picker, what it is and for whom, the questions with live examples, the network's islands and the cameras running with no partner |
+| 2 | `docs/screenshots/2-station-es001g.png` | A camera's page: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
+| 3 | `docs/screenshots/3-turn-au0047.png` | AU0047, months with no orbit: five cameras it could pair with by turning, each with the turn and the shared sky, marked as an estimate |
+| 4 | `docs/screenshots/4-take-down-hu000b.png` | HU000B: the take-down of a station many orbits rest on |
+| 5 | `docs/screenshots/5-map-es001g.png` | ES001G's partners on the map with 100 km fields of view, distance and bearing |
+| 6 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped, came back, and what their partners lost |
+
+## Criteria coverage
+| Criterion | Weight | Paragraph |
+|---|---|---|
+| Creativity | 20% | "What connects to what": a graph of who saw the same meteor instead of a coverage map |
+| Usefulness | 20% | Opening line, the October figures, "How to use it", "Reception" (GMN list replies) |
+| Completeness | 20% | "How to use it" (live page), "How it uses Relate" (CLI, page and MCP with equal rows), Try it out |
+| Clarity | 20% | "How to use it", "Known limitations", "Left out on purpose"; README in English and Spanish |
+| Effective use of connected context | 20% | "How it uses Relate", "What connects to what" |

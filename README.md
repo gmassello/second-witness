@@ -20,7 +20,7 @@ Questions it answers. Each link opens a real example on the live page:
 |---|---|
 | Does my camera have a partner? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G) |
 | Why doesn't my camera pair? | [ES000C](https://gmassello.github.io/second-witness/#/station/ES000C) |
-| Should I turn it, and which way? | [ES000C](https://gmassello.github.io/second-witness/#/turn/ES000C) |
+| Should I turn it, and which way? | [AU0047](https://gmassello.github.io/second-witness/#/turn/AU0047) |
 | Whom should I talk to? | [ES001G](https://gmassello.github.io/second-witness/#/talk/ES001G) |
 | Where are my partners? | [ES001G](https://gmassello.github.io/second-witness/#/map/ES001G) |
 | What would the network lose if my camera stopped? | [HU000B](https://gmassello.github.io/second-witness/#/station/HU000B) |
