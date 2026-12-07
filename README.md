@@ -1,14 +1,32 @@
 # Second Witness
 
+**[Open Second Witness →](https://gmassello.github.io/second-witness/)**
+
 Which meteor cameras of the [Global Meteor Network](https://globalmeteornetwork.org/) (GMN) work alone, and which ones the network leans on.
 
-A meteor's orbit needs at least two cameras that saw it. Second Witness turns GMN's public trajectory files into a graph of which stations confirm each other, so a volunteer or a country coordinator can see, for any station: what the network loses if it stops, who its only partner is, which camera is running every night with nobody to confirm it, and who it could pair with by turning.
+A meteor only gets an orbit when at least two cameras see it from different places. A camera whose meteors no other camera sees keeps recording, but those meteors never become orbits. Second Witness shows, for every GMN camera, who confirms its meteors, who depends on it, and what its owner could do next.
+
+**Who it is for:** GMN camera owners first, and national coordinators. No account and nothing to install: the page runs in your browser, sends nothing anywhere, and is refreshed twice a day from GMN's public files.
 
 ## Use case
 
 GMN has about 1,400 volunteer cameras. Each one uploads its detections every night; an orbit is solved only when two or more cameras saw the same meteor. Nobody sees the network as a network: when a camera goes dark, the operator whose orbits depended on it is not told, and a camera that detects meteors every night but shares none with anyone looks healthy from its own status page.
 
-Second Witness answers, from GMN's own data:
+Questions it answers. Each link opens a real example on the live page:
+
+| Question | Example |
+|---|---|
+| Does my camera have a partner? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G) |
+| Why doesn't my camera pair? | [ES000C](https://gmassello.github.io/second-witness/#/station/ES000C) |
+| Should I turn it, and which way? | [ES000C](https://gmassello.github.io/second-witness/#/turn/ES000C) |
+| Whom should I talk to? | [ES001G](https://gmassello.github.io/second-witness/#/talk/ES001G) |
+| Where are my partners? | [ES001G](https://gmassello.github.io/second-witness/#/map/ES001G) |
+| What would the network lose if my camera stopped? | [HU000B](https://gmassello.github.io/second-witness/#/station/HU000B) |
+| How has it done over 12 months? | [ES001G](https://gmassello.github.io/second-witness/#/history/station/ES001G) |
+| What changed since last month? (coordinators) | [Changes](https://gmassello.github.io/second-witness/#/changes) |
+| How fragile is my country? (coordinators) | [Spain](https://gmassello.github.io/second-witness/#/country/ES) |
+
+What each answer shows, from GMN's own data:
 
 - **Take a station down**: the orbits that lose their second witness, the three-station orbits that drop to two and get less precise, the stations cut off from their island, and each partner with the shared meteors, trajectory IDs and a link that opens the meteor map on that pair.
 - **Running with no partner**: cameras that uploaded detections all month and confirmed none. They still count for meteor flux; a missing partner can come from aim, calibration, mask or weather, and the data does not say which.
@@ -18,6 +36,17 @@ Second Witness answers, from GMN's own data:
 - **Who to talk to**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
 - **Partners on the map**: for any station, an SVG map (no basemap) with a line to each partner, thicker with more shared meteors, the 100 km fields of view the store holds, and each partner's distance and bearing; cameras at one site are one point.
 - **Country report, witness chain and 12-month history**.
+
+## What GMN members said
+
+The page was announced on GMN's mailing list on 2026-12-06 ([#16574](https://globalmeteornetwork.groups.io/g/main/message/16574)). Two camera operators replied the same day: "an excellent tool" ([#16575](https://globalmeteornetwork.groups.io/g/main/message/16575)) and "looks cool as well" ([#16576](https://globalmeteornetwork.groups.io/g/main/message/16576)). A UK coordinator ([#16578](https://globalmeteornetwork.groups.io/g/main/message/16578)) set its scope: most UK cameras don't need it, since his pair with up to 47 others, but he will suggest it to operators in sparsely covered areas, where some locations in the far north and west might benefit from repointing. That is the audience: the camera at the edge of the network, not the dense region. The list threads behind the product are in [docs/BRIEF.md](docs/BRIEF.md) § Discovery.
+
+## How to use it
+
+1. On the [home page](https://gmassello.github.io/second-witness/), pick your country and your camera under **Your camera**, or type its code (`ES001G`). Sort and filter the list by name, orbits, status or change this month.
+2. Your camera's page says in one sentence how it is doing and the next step: talk to the partner it depends on, check calibration, or an estimated turn toward a camera that could confirm its meteors.
+3. Press **Follow** to keep it on the home page, in this browser only. **Link to this list** gives a `#/mine/<codes>` link that carries your cameras to another device.
+4. The header switches language (English, Spanish), theme (light, dark) and detail (plain, technical). Every view has its own link to share.
 
 ## Numbers in this README
 
@@ -36,6 +65,14 @@ Every number below comes from the shared queries on the committed October 2026 s
 | NZ002C: shared meteors lost to stations that stopped | 408 |
 
 ## How it uses Relate
+
+| Relate piece | What Second Witness does with it |
+|---|---|
+| Single-file `.rl` store | One month committed (`store/gmn-202610.rl`), twelve months as a release asset |
+| `relate --load <url>` | Query the store straight from GitHub or Pages, without cloning |
+| Relate WebAssembly build | The page runs the same Cypher in the browser (`site/vendor/relate-wasm`) |
+| `relate-db` Python package | The MCP server: nine read-only tools for a coding agent |
+| Cypher | `allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to, `OPTIONAL MATCH` and parameters across sixteen shared queries |
 
 **Mode: single-file `.rl` store.** One month of GMN pairs fits in a file that git can carry (the October 2026 fixture, `store/gmn-202610.rl`, 15.1 MB) and that the `relate` CLI opens or loads from a URL with no server and no account. Twelve months (37.6 MB) are published as a GitHub Release asset, so git history does not grow every month ([ADR-0007](docs/adr/0007-closed-months-as-release-assets.md)). A directory store would not travel as one download, and an in-memory store would not be a store a judge can inspect.
 
@@ -142,7 +179,7 @@ python3 load/build.py --rebuild 202610
 - `store/gmn-202610.rl`: October 2026, committed, the store a judge can open offline.
 - `store-202610` [release asset](https://github.com/gmassello/second-witness/releases/tag/store-202610) `gmn.rl`: twelve months, November 2025 to October 2026; `data/months.json` lists it.
 - `site/data/`: the page's JSON, exported from the store by Cypher queries, never committed.
-- `queries/`: the eleven questions, shared by the page, the MCP server and the CLI.
+- `queries/`: the sixteen questions, shared by the page, the MCP server and the CLI.
 - `docs/`: the product brief, plan, architecture and decisions.
 
 Nothing personal is stored: GMN publishes stations by code only, and so does Second Witness.
