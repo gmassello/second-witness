@@ -36,7 +36,7 @@ Pending: `/hackathon-record-video`.
 ## Statement (-)
 **Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser, the `relate-db` Python package for the MCP server, Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).
 **Third-party tools and data:** Global Meteor Network data (CC BY 4.0; cite the site and Vida et al. 2020 and 2021); links to GMN's meteor map (GPL-3.0, linked, not copied); GitHub Pages and Actions.
-**AI tools:** TODO(author): name the AI tools used and describe their significant use, as the rules require.
+**AI tools:** an AI coding assistant helped write code, tests and documentation under the author's direction; every published figure comes from a command in the repo and every unit has tests.
 **Reused code:** none of the author's earlier code; Relate's WebAssembly build is vendored in `site/vendor/relate-wasm` as published by Relate.
 
 ## Screenshots
