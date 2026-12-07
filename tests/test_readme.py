@@ -79,6 +79,13 @@ class TestReadme(unittest.TestCase):
     def test_ae16_every_number_in_the_table_comes_from_the_store(self):
         self.assertEqual(mismatches(self.text), [])
 
+    def test_spanish_readme_links_the_same_live_examples(self):
+        es = README.with_name("README.es.md")
+        self.assertTrue(es.exists(), "no README.es.md")
+        live = re.compile(r"https://gmassello\.github\.io/second-witness/#/[^)\s]+")
+        self.assertEqual(set(live.findall(es.read_text())), set(live.findall(self.text)))
+        self.assertIn("(README.es.md)", self.text)
+
     def test_a_changed_number_is_named(self):
         bad = self.text.replace("| HU000B: two-station orbits lost if it stops | 899 |", "| HU000B: two-station orbits lost if it stops | 900 |")
         self.assertIn("HU000B: two-station orbits lost if it stops: README says 900, the store gives 899", mismatches(bad))

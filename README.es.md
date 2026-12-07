@@ -1,0 +1,69 @@
+# Second Witness
+
+[English](README.md) · Español
+
+**[Abrir Second Witness →](https://gmassello.github.io/second-witness/)**
+
+Qué cámaras de meteoros de la [Global Meteor Network](https://globalmeteornetwork.org/) (GMN) trabajan solas, y en cuáles se apoya la red.
+
+Un meteoro solo tiene órbita cuando lo ven al menos dos cámaras desde lugares distintos. Una cámara cuyos meteoros no ve ninguna otra sigue grabando, pero esos meteoros nunca se vuelven órbitas. Second Witness muestra, para cada cámara de GMN, quién confirma sus meteoros, quién depende de ella y qué puede hacer su dueño.
+
+**Para quién:** primero para dueños de cámaras de GMN, y para coordinadores nacionales. Sin cuenta y sin instalar nada: la página corre en tu navegador, no envía nada a ningún lado y se actualiza dos veces por día desde los archivos públicos de GMN.
+
+## Preguntas que responde
+
+GMN tiene unas 1.400 cámaras de voluntarios. Cada una sube sus detecciones todas las noches, y una órbita se calcula solo cuando dos o más cámaras vieron el mismo meteoro. Nadie ve la red como red: cuando una cámara se apaga, al operador cuyas órbitas dependían de ella no le avisan, y una cámara que detecta meteoros todas las noches pero no comparte ninguno se ve sana en su propia página de estado.
+
+Cada link abre un ejemplo real en la página publicada:
+
+| Pregunta | Ejemplo |
+|---|---|
+| ¿Mi cámara tiene pareja? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G) |
+| ¿Por qué mi cámara no empareja? | [ES000C](https://gmassello.github.io/second-witness/#/station/ES000C) |
+| ¿La giro, y hacia dónde? | [ES000C](https://gmassello.github.io/second-witness/#/turn/ES000C) |
+| ¿Con quién hablo? | [ES001G](https://gmassello.github.io/second-witness/#/talk/ES001G) |
+| ¿Dónde están mis parejas? | [ES001G](https://gmassello.github.io/second-witness/#/map/ES001G) |
+| ¿Qué pierde la red si mi cámara se apaga? | [HU000B](https://gmassello.github.io/second-witness/#/station/HU000B) |
+| ¿Cómo le fue en los últimos 12 meses? | [ES001G](https://gmassello.github.io/second-witness/#/history/station/ES001G) |
+| ¿Qué cambió desde el mes pasado? (coordinadores) | [Cambios](https://gmassello.github.io/second-witness/#/changes) |
+| ¿Qué tan frágil es mi país? (coordinadores) | [España](https://gmassello.github.io/second-witness/#/country/ES) |
+
+## Lo que dijeron miembros de GMN
+
+La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](https://globalmeteornetwork.groups.io/g/main/message/16574)). Dos operadores de cámaras respondieron ese mismo día: "an excellent tool" ([#16575](https://globalmeteornetwork.groups.io/g/main/message/16575)) y "looks cool as well" ([#16576](https://globalmeteornetwork.groups.io/g/main/message/16576)). Un coordinador del Reino Unido ([#16578](https://globalmeteornetwork.groups.io/g/main/message/16578)) marcó el alcance: a la mayoría de las cámaras del Reino Unido no les hace falta, porque las suyas emparejan con hasta 47 otras, pero se la va a sugerir a operadores de zonas con poca cobertura, donde algunas ubicaciones del extremo norte y del oeste podrían ganar si reorientan la cámara. Ese es el público: la cámara en el borde de la red, no la región densa.
+
+## Cómo usarla
+
+1. En la [página de inicio](https://gmassello.github.io/second-witness/), elegí tu país y tu cámara en **Tu cámara**, o escribí su código (`ES001G`). La lista se ordena por nombre o por órbitas y se filtra por estado, cambio del mes o si depende de una sola pareja.
+2. La página de tu cámara dice en una frase cómo está y el próximo paso: hablar con la pareja de la que depende, revisar la calibración, o un giro estimado hacia una cámara que podría confirmar sus meteoros.
+3. Con **Seguir** queda en la página de inicio, solo en este navegador. El link de la lista (`#/mine/<códigos>`) lleva tus cámaras a otro dispositivo.
+4. Arriba se cambia el idioma (inglés, español), el tema (claro, oscuro) y el detalle (llano, técnico). Cada vista tiene su propio link para compartir.
+
+## Cómo usa Relate
+
+| Pieza de Relate | Qué hace Second Witness con ella |
+|---|---|
+| Store `.rl` de un solo archivo | Un mes versionado en el repo (`store/gmn-202610.rl`) y doce meses como asset de un release |
+| `relate --load <url>` | Consultar el store directo desde GitHub o Pages, sin clonar |
+| Build WebAssembly de Relate | La página corre el mismo Cypher en el navegador (`site/vendor/relate-wasm`) |
+| Paquete Python `relate-db` | El servidor MCP: nueve tools de solo lectura para un agente |
+| Cypher | `allShortestPaths` para la cadena de testigos, `CALL { … UNION ALL … }` para ordenar con quién hablar, `OPTIONAL MATCH` y parámetros en dieciséis consultas compartidas |
+
+Las mismas consultas de `queries/*.cypher` corren en la CLI, en la página y en el MCP, y los tests comprueban que devuelvan las mismas filas. El modelo del grafo, qué se precalcula y qué no puede saber el grafo están en [How it uses Relate](README.md#how-it-uses-relate) (en inglés).
+
+## Probarlo
+
+Sin clonar nada, con la CLI `relate` 1.2.0 (`curl -fsSL https://relatedb.ai/install.sh | sh`):
+
+```bash
+relate --load https://github.com/gmassello/second-witness/raw/main/store/gmn-202610.rl \
+  "MATCH (s:Station {code: 'HU000B'})-[t:STATS {month: '202610'}]->() RETURN t.two_station_orbits AS orbits_lost"
+```
+
+Devuelve cuántas órbitas de octubre de 2026 perderían su segundo testigo si HU000B se apagara; la cifra está en la tabla [Numbers in this README](README.md#numbers-in-this-readme), que un test recalcula contra el store. Instalación, página local, servidor MCP, tests y reconstrucción desde GMN: [Setup and run](README.md#setup-and-run) (en inglés).
+
+## Datos y crédito
+
+Datos: Global Meteor Network, licencia CC BY 4.0, de https://globalmeteornetwork.org/data/. Como pide GMN, citar el sitio y Vida et al. (2020) y Vida et al. (2021), como figuran en esa página. No se guarda nada personal: GMN publica las estaciones solo por código, y Second Witness también.
+
+Código: MIT ([LICENSE](LICENSE)).
