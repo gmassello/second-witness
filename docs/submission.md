@@ -21,12 +21,24 @@ A meteor only gets an orbit when two cameras in different places saw it. In Octo
 
 **Reception.** Live and in use since it was announced on GMN's mailing list on 2026-12-06; an operator in Brazil asked how the "lost a partner" tag works and the answer went onto the page. On launch day two operators called it "an excellent tool" and said it "looks cool as well"; a UK coordinator will suggest it to operators in sparsely covered areas, where repointing might help. That is the audience: the camera at the edge of the network.
 
+**In production, with real users.** Second Witness is live and in use, and I'm very happy about that. Camera owners open it from their phone or a computer, with no account, and every number is real: GMN's public data, refreshed twice a day.
+
+**Built with the people who use it.** I talked directly with camera owners through GMN's mailing list: I announced the page there, answered their questions with their own stations' numbers, and listened to what they needed. When an operator in Brazil asked how the "lost a partner" tag works, the answer went onto the page that week, and the 12-month history now names the partner a camera lost.
+
+**Challenges I ran into.** Some answers, like the network's islands or which station holds them together, come from graph algorithms that are best run once rather than on every question. The loader computes them once a month and stores them as relationships in the Relate store, so every user question stays a live Cypher query, fast even in the browser. GMN rewrites the current month during the day, so the page rebuilds it twice a day. And the same 16 queries had to return equal rows in the CLI, the browser (WebAssembly) and the MCP server: tests check it on every push.
+
+**What I learned.** A graph of who saw the same meteor says more than a coverage map, and the fastest way to know what matters is to ask the people who run the cameras.
+
+**What's next.** Keep iterating with the people who use it: listening to camera owners on GMN's mailing list, taking their feedback and turning it into changes on the live page, as I did during the hackathon. The first one is already promised: in January, comparing ES001G with the first full month of the camera its neighbour aimed toward it. Second Witness is in production and already runs at the network's full scale (all 1,431 cameras <!-- src: tests.test_readme row "GMN cameras that uploaded data in October 2026" --> in 46 countries <!-- src: tests.test_readme row "Countries those cameras are in" -->) as static files with no server to grow, and it stays open source (MIT) and free: no account, no ads, no paid tier.
+
 **Known limitations.** A camera that uploads zero detections may face clouds or have a broken lens; the data cannot tell them apart. GMN's participating-stations column lists only the stations its solver kept, so a pair's count undercounts who saw a meteor. "Who could turn" is an estimate from today's fields of view, not a measured orbit. The current month changes during the day, because GMN rewrites its files and its solver goes back several days.
 
 **Left out on purpose.** No science on the meteors themselves: orbit quality and showers are properties of the trajectory, not of who saw it. Nothing is changed in GMN or in a station: acting on an answer is the operator's or coordinator's call. No names or contacts and no messages sent: GMN publishes stations by code only, and the operator decides whether to post the introduction the page drafts.
 
 ## Built with (-)
 Relate 1.2.0 (CLI, WebAssembly build, relate-db), Cypher, Python 3 standard library, JavaScript, HTML, CSS, GitHub Pages, GitHub Actions, MCP
+
+Devpost tags: relate, cypher, python, javascript, webassembly, html5, css3, github, github-actions, mcp, neo4j, graph-database, astronomy, open-data, citizen-science
 
 ## Try it out (-)
 - https://gmassello.github.io/second-witness/
