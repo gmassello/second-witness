@@ -1,0 +1,20 @@
+rows[15]{station,country,status,nights,detections,az,alt,upload,last_upload,not_in_pipeline,cause,cause_night,cause_url}:
+  UK00CT,UK,running_no_partner,31,1490,304.2,33.9,null,2026-10-31T17:14:18,false,null,null,null
+  UK004A,UK,running_no_partner,31,1247,1.6,52.4,null,2026-10-31T17:07:25,false,null,null,null
+  UK00D7,UK,running_no_partner,31,1086,null,null,null,2026-10-31T17:06:50,false,null,null,null
+  UK0061,UK,running_no_partner,31,1084,180.8,43.8,null,2026-10-31T17:09:15,false,null,null,null
+  UK008R,UK,running_no_partner,31,1012,261.3,49.9,null,2026-10-31T17:09:56,false,null,null,null
+  UK00DQ,UK,running_no_partner,31,955,169.6,38.8,null,2026-10-31T17:12:22,false,null,null,null
+  UK00CK,UK,running_no_partner,31,919,345.6,45.9,null,2026-10-31T17:19:33,false,null,null,null
+  UK003V,UK,running_no_partner,29,874,341.2,53.8,null,2026-10-31T16:52:24,false,null,null,null
+  UK005K,UK,running_no_partner,31,555,352.1,35.9,null,2026-10-31T17:14:05,false,null,null,null
+  UK00CV,UK,running_no_partner,18,391,25.7,34.6,null,2026-10-18T17:41:07,false,null,null,null
+  UK000B,UK,running_no_partner,31,311,141.8,67.0,null,2026-10-31T17:08:30,false,null,null,null
+  UK00C3,UK,running_no_partner,31,251,52.1,66.1,null,2026-10-31T17:08:29,false,null,null,null
+  UK008E,UK,running_no_partner,31,226,228.6,41.5,null,2026-10-31T17:18:44,false,null,null,null
+  UK001E,UK,running_no_partner,29,190,254.5,48.2,null,2026-10-29T17:40:42,false,null,null,null
+  UK004L,UK,running_no_partner,31,117,143.9,40.2,null,2026-10-31T17:06:57,false,null,null,null
+timings:
+  {"elapsed_ms":1.452875,"execute_ms":1.124708,"lex_parse_ms":0.046583,"lower_ms":0.07275000000000001,"parse_ms":0.228209,"plan_ms":0.088959,"result_generation_ms":0.000458,"rewrite_ms":0.007666999999999999}
+planCache:
+  miss

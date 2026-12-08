@@ -47,7 +47,7 @@ export const RemotionRoot = () => (
     height={1080}
     fps={30}
     durationInFrames={1}
-    defaultProps={{ base: "", seconds: 1, cards: [], relate: { from: 0, to: 0, query: "", cli: { title: "", command: "", lines: [] }, mcp: { title: "", command: "", lines: [] } }, arch: { from: 0, to: 0 }, insert: { src: "", from: 0, to: 0 } } as StoryProps}
+    defaultProps={{ base: "", seconds: 1, cards: [], terminals: [], arch: { from: 0, to: 0 }, insert: { src: "", from: 0, to: 0 } } as StoryProps}
     calculateMetadata={storyMetadata}
   />
   <Composition

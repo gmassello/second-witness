@@ -1,114 +1,79 @@
 {
   "base": "video/out/page-fitted.mp4",
-  "seconds": 105.4,
+  "seconds": 110.6,
   "cards": [
     {
       "from": 17.4,
-      "to": 22.6,
-      "number": "#16512",
-      "who": "an operator in Spain (ES001G)",
-      "quote": "Thinking of turning his camera north: is it worth the effort?",
-      "quoted": false
-    },
-    {
-      "from": 28.9,
-      "to": 33.9,
-      "number": "#16516",
-      "who": "a neighbour, setting up ES001N aimed at ES001G",
-      "quote": "Nice to put a name to local stations."
-    },
-    {
-      "from": 34.7,
-      "to": 40.2,
+      "to": 22.8,
       "number": "#16581",
       "who": "an operator in Brazil",
       "quote": "How does the 'lost a partner' tag work?"
     },
     {
-      "from": 46.7,
-      "to": 51.7,
+      "from": 38.9,
+      "to": 43.9,
       "number": "#16578",
       "who": "a UK coordinator",
       "quote": "Cameras in sparsely covered areas might benefit from repointing.",
       "quoted": false
     },
     {
-      "from": 90.4,
-      "to": 99.4,
+      "from": 51.9,
+      "to": 57.1,
+      "number": "#16512",
+      "who": "an operator in Spain (ES001G)",
+      "quote": "Thinking of turning his camera north: is it worth the effort?",
+      "quoted": false
+    },
+    {
+      "from": 66.8,
+      "to": 71.8,
+      "number": "#16516",
+      "who": "a neighbour, setting up ES001N aimed at ES001G",
+      "quote": "Nice to put a name to local stations."
+    },
+    {
+      "from": 95.7,
+      "to": 104.7,
       "number": "#16575 · #16576",
       "who": "two operators, launch day",
       "quote": "an excellent tool · looks cool as well"
     }
   ],
-  "relate": {
-    "from": 56.2,
-    "to": 71.8,
-    "query": "queries/take_down.cypher",
-    "cli": {
-      "title": "relate CLI",
-      "command": "relate --database store/gmn-202610.rl --param station='\"ES001G\"' --param month='\"202610\"' \"$(cat queries/take_down.cypher)\"",
-      "lines": [
-        "\"partner\":\"ES0013\",\"two_station\":137,\"solo_partners\":1",
-        "\"partner\":\"ES001H\",\"two_station\":0"
-      ]
-    },
-    "mcp": {
-      "title": "MCP server · tool take_down",
-      "command": "tools/call take_down {\"station\": \"ES001G\", \"month\": \"202610\"}",
-      "lines": [
-        "\"partner\": \"ES0013\", \"two_station\": 137",
-        "\"partner\": \"ES001H\", \"two_station\": 0"
-      ]
-    }
-  },
   "arch": {
-    "from": 71.8,
-    "to": 82.4
+    "from": 72.1,
+    "to": 87.6
   },
   "insert": {
     "src": "video/out/actions.mp4",
-    "from": 82.4,
-    "to": 89.9
+    "from": 87.6,
+    "to": 95.2
   },
   "focus": [
     {
-      "from": 18.4,
-      "to": 23.4,
+      "from": 52.9,
+      "to": 58.5,
       "x": 620,
       "y": 560,
       "scale": 1.7
     },
     {
-      "from": 24.0,
-      "to": 28.5,
+      "from": 58.9,
+      "to": 65.9,
       "x": 600,
       "y": 740,
       "scale": 1.75
     },
     {
-      "from": 29.2,
-      "to": 34.2,
+      "from": 67.0,
+      "to": 71.9,
       "x": 640,
       "y": 700,
       "scale": 1.75
     },
     {
-      "from": 35.4,
-      "to": 46.0,
-      "x": 820,
-      "y": 520,
-      "scale": 1.35
-    },
-    {
-      "from": 47.2,
-      "to": 56.0,
-      "x": 770,
-      "y": 760,
-      "scale": 1.25
-    },
-    {
-      "from": 90.6,
-      "to": 99.6,
+      "from": 95.9,
+      "to": 104.9,
       "x": 900,
       "y": 560,
       "scale": 1.08
@@ -116,8 +81,63 @@
   ],
   "pulses": [
     17.0,
-    28.7,
-    34.4,
-    46.4
+    38.5,
+    51.5,
+    66.4
+  ],
+  "badges": [
+    {
+      "from": 57.9,
+      "to": 66.1,
+      "text": "Relate · WebAssembly · in your browser"
+    }
+  ],
+  "terminals": [
+    {
+      "from": 23.0,
+      "to": 38.4,
+      "delay": 0.8,
+      "answerAt": 4.6,
+      "badge": "MCP server · an agent asks",
+      "title": "tool station_history",
+      "ask": "GMN station BR001W shows a 'lost a partner' mark. Which month, which partner went silent, and how many meteors had they shared?",
+      "command": "tools/call station_history {\"station\": \"BR001W\"}",
+      "lines": [
+        "{\"month\": \"202610\", \"mark\": \"lost_partner\", \"lost\": 10,",
+        "  \"gone\": [{\"meteors\": 10, \"partner\": \"BR000R\"}], \"gone_month\": \"202609\"}"
+      ],
+      "answer": [
+        "Month: 2026-10 (mark: lost_partner)",
+        "Partner gone silent: BR000R",
+        "Meteors they shared the month before (2026-09): 10",
+        "Also: 2026-01 (BR000R, 2), 2026-02 (BR000S, 6), 2026-07 (BR002A, 27)"
+      ],
+      "answerAts": [
+        4.6,
+        4.9,
+        5.2,
+        10.6
+      ]
+    },
+    {
+      "from": 44.1,
+      "to": 51.4,
+      "delay": 0.5,
+      "answerAt": 3.4,
+      "badge": "relate CLI · a terminal",
+      "title": "queries/lonely_cameras.cypher",
+      "command": "relate --database store/gmn-202610.rl --param country='\"UK\"' --param month='\"202610\"' \"$(cat queries/lonely_cameras.cypher)\"",
+      "lines": [
+        "rows[15]{station,country,status,nights,detections,...}:",
+        "  UK00CT,UK,running_no_partner,31,1490",
+        "  UK004A,UK,running_no_partner,31,1247",
+        "  UK00D7,UK,running_no_partner,31,1086",
+        "  UK0061,UK,running_no_partner,31,1084",
+        "  …"
+      ],
+      "answer": [
+        "15 UK cameras ran in October with no partner"
+      ]
+    }
   ]
 }

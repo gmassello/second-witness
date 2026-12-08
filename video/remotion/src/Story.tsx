@@ -12,6 +12,7 @@ import {
 
 export type Card = { from: number; to: number; number: string; who: string; quote: string; quoted?: boolean };
 export type Panel = { title: string; command: string; lines: string[] };
+export type Term = Panel & { from: number; to: number; badge: string; ask?: string; answer?: string[]; answerAts?: number[]; delay: number; answerAt: number };
 export type Focus = { from: number; to: number; x: number; y: number; scale: number };
 export type StoryProps = {
   base: string;
@@ -19,7 +20,8 @@ export type StoryProps = {
   pulses?: number[];
   seconds: number;
   cards: Card[];
-  relate: { from: number; to: number; query: string; cli: Panel; mcp: Panel };
+  badges?: { from: number; to: number; text: string }[];
+  terminals: Term[];
   arch: { from: number; to: number };
   insert: { src: string; from: number; to: number; startFrom?: number };
 };
@@ -77,34 +79,38 @@ const Terminal = ({ panel, delay }: { panel: Panel; delay: number }) => {
   );
 };
 
-const RelateOnPage = ({ base, relate, startFrom }: { base: string; relate: StoryProps["relate"]; startFrom: number }) => {
+const Badge = ({ text, len }: { text: string; len: number }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
-  const drawn = ease(frame, 0.3 * fps, 1.6 * fps);
-  const split = spring({ frame: frame - 5.5 * fps, fps, config: { damping: 200 } });
-  const scale = interpolate(split, [0, 1], [1, 0.56]);
-  const w = width * scale;
-  const h = height * scale;
-  const x = interpolate(split, [0, 1], [0, 60]);
-  const yy = interpolate(split, [0, 1], [0, (height - h) / 2]);
-  const per = 2 * (w + h);
+  const { fps } = useVideoConfig();
   return (
-    <AbsoluteFill style={{ background: BG }}>
-      <div style={{ position: "absolute", left: x, top: yy, width: w, height: h, overflow: "hidden", borderRadius: interpolate(split, [0, 1], [0, 14]) }}>
-        <OffthreadVideo src={staticFile(base)} startFrom={startFrom} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      </div>
-      <svg style={{ position: "absolute", left: 0, top: 0 }} width={width} height={height}>
-        <rect x={x + 6} y={yy + 6} width={w - 12} height={h - 12} rx={12} fill="none" stroke={ACCENT} strokeWidth={6} strokeDasharray={per} strokeDashoffset={per * (1 - drawn)} />
-      </svg>
-      <div style={{ position: "absolute", left: x + 30, top: yy + h - 92, opacity: drawn, background: ACCENT, color: "#06222a", fontFamily: SANS, fontWeight: 700, fontSize: 30, padding: "10px 20px", borderRadius: 10 }}>
-        Relate · WebAssembly · in your browser
-      </div>
-      <div style={{ position: "absolute", right: 40, top: 40, opacity: ease(frame, 1.4 * fps, 2.0 * fps), fontFamily: MONO, fontSize: 28, color: TRAIL, background: "rgba(7,8,10,0.92)", border: `1px solid ${TRAIL}`, borderRadius: 10, padding: "10px 18px" }}>
-        {relate.query}
-      </div>
-      <div style={{ position: "absolute", left: w + 110, top: 130, width: width - w - 160, opacity: split }}>
-        <Terminal panel={relate.cli} delay={6.2} />
-        <Terminal panel={relate.mcp} delay={9.0} />
+    <AbsoluteFill style={{ alignItems: "flex-end", justifyContent: "flex-start", padding: "40px 40px 0 0" }}>
+      <div style={{ opacity: fadeInOut(frame, fps, len), background: ACCENT, color: "#06222a", fontFamily: SANS, fontWeight: 700, fontSize: 30, padding: "10px 20px", borderRadius: 10 }}>{text}</div>
+    </AbsoluteFill>
+  );
+};
+
+const Surface = ({ t, len }: { t: Term; len: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inn = spring({ frame, fps, config: { damping: 200 } });
+  const out = ease(frame, len - 0.5 * fps, len);
+  const scale = interpolate(inn, [0, 1], [0.9, 1]) * (1 - 0.1 * out);
+  const answered = ease(frame, t.answerAt * fps, (t.answerAt + 0.5) * fps);
+  return (
+    <AbsoluteFill style={{ background: BG, opacity: Math.min(inn, 1 - out) }}>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 60, transform: `scale(${scale})` }}>
+        <div style={{ display: "inline-block", background: ACCENT, color: "#06222a", fontFamily: SANS, fontWeight: 700, fontSize: 30, padding: "10px 20px", borderRadius: 10, marginBottom: 26 }}>{t.badge}</div>
+        {t.ask ? <div style={{ fontFamily: SANS, fontSize: 38, color: TEXT, marginBottom: 22, opacity: ease(frame, 0.4 * fps, 0.9 * fps) }}>“{t.ask}”</div> : null}
+        <div style={{ zoom: 1.5 }}>
+          <Terminal panel={t} delay={t.delay} />
+        </div>
+        {t.answer ? (
+          <div style={{ opacity: answered, background: SURFACE, border: `1px solid ${LINE}`, borderLeft: `6px solid ${TRAIL}`, borderRadius: 12, padding: "16px 24px" }}>
+            {t.answer.map((l, i) => (
+              <div key={i} style={{ opacity: t.answerAts?.[i] === undefined ? 1 : ease(frame, t.answerAts[i] * fps, (t.answerAts[i] + 0.5) * fps), fontFamily: SANS, fontSize: 44, color: TEXT, lineHeight: 1.4 }}>{l}</div>
+            ))}
+          </div>
+        ) : null}
       </div>
     </AbsoluteFill>
   );
@@ -202,14 +208,21 @@ export const Story = (p: StoryProps) => {
   return (
     <AbsoluteFill style={{ background: BG }}>
       <Camera p={p} />
+      {(p.badges ?? []).map((b, i) => (
+        <Sequence key={"b" + i} from={f(b.from)} durationInFrames={f(b.to - b.from)}>
+          <Badge text={b.text} len={f(b.to - b.from)} />
+        </Sequence>
+      ))}
+      {p.terminals.map((t, i) => (
+        <Sequence key={"t" + i} from={f(t.from)} durationInFrames={f(t.to - t.from)}>
+          <Surface t={t} len={f(t.to - t.from)} />
+        </Sequence>
+      ))}
       {p.cards.map((c, i) => (
         <Sequence key={i} from={f(c.from)} durationInFrames={f(c.to - c.from)}>
           <MessageCard card={c} />
         </Sequence>
       ))}
-      <Sequence from={f(p.relate.from)} durationInFrames={f(p.relate.to - p.relate.from)}>
-        <RelateOnPage base={p.base} relate={p.relate} startFrom={f(p.relate.from)} />
-      </Sequence>
       <Sequence from={f(p.arch.from)} durationInFrames={f(p.arch.to - p.arch.from)}>
         <Architecture />
       </Sequence>

@@ -2,18 +2,16 @@ beat	gap	caption	speak
 0:00	0.3	Second Witness answers what camera owners ask on GMN's mailing list.	Second Witness answers what camera owners ask on G M N's mailing list.
 0:00	0.4	In October, 1,431 cameras in 46 countries uploaded to GMN.	In October, fourteen hundred thirty-one cameras in forty-six countries uploaded to G M N.
 0:00	0.4	Everything here is real: GMN's data, and messages its operators posted.	Everything here is real: G M N's data, and messages its operators posted.
-0:30	1.0	An operator in Spain asked if turning his camera north was worth it.
-0:30	0.4	ES001G has 2 partners, and only 1 confirms it alone.	E S zero zero one G has two partners, and only one confirms it alone.
-0:50	1.0	A neighbour then set up a new camera aimed at his.
 0:57	1.0	An operator in Brazil asked how the lost a partner tag works.
-0:57	0.4	The history names the partner that went silent, and the meteors they shared.
+0:57	0.4	An agent asks the MCP server: station_history names BR000R, the partner that went silent, and the 10 meteors they shared.	An agent asks the M C P server: station history names B R zero zero zero R, the partner that went silent, and the ten meteors they shared.
+0:57	0.4	It also finds the three earlier times: January, February and July.
 1:10	1.0	A UK coordinator wants it for cameras in sparse areas.	A U K coordinator wants it for cameras in sparse areas.
-1:10	0.4	A country page lists every camera, one by one.
-1:20	1.0	Every answer is a Cypher query on one Relate store.
-1:20	0.4	The same 16 queries run here, in the browser, through WebAssembly,	The same sixteen queries run here, in the browser, through Web Assembly,
-1:20	0.3	in the relate CLI, and in an MCP server for agents.	in the relate C L I, and in an M C P server for agents.
-1:30	1.0	Relate keeps a year of the network in one file.
-1:30	0.4	The loader stores what Cypher cannot compute: islands and cut points.
+1:10	0.4	From a terminal, the relate CLI lists the 15 UK cameras that ran in October with no partner.	From a terminal, the relate C L I lists the fifteen U K cameras that ran in October with no partner.
+0:30	1.0	An operator in Spain asked if turning his camera north was worth it.
+0:30	0.4	In the browser, Relate runs as WebAssembly: ES001G has 2 partners, and only 1 confirms it alone.	In the browser, Relate runs as Web Assembly: E S zero zero one G has two partners, and only one confirms it alone.
+0:50	1.0	A neighbour then set up a new camera aimed at his.
+1:20	1.0	The same 16 Cypher queries run in all three, on one Relate file that holds a year of the network.	The same sixteen Cypher queries run in all three, on one Relate file that holds a year of the network.
+1:20	0.4	Islands and cut points are computed once a month and stored in it as relationships.
 1:36	1.0	Twice a day, GitHub Actions pulls GMN's new files, rebuilds the month and republishes.	Twice a day, GitHub Actions pulls G M N's new files, rebuilds the month, and republishes.
 1:44	1.0	Live since December 6, operators already use it and write about it.	Live since December sixth, operators already use it, and write about it.
 1:44	0.4	On launch day, they called it an excellent tool.

@@ -1,0 +1,8 @@
+tools/call station_history {"station": "BR001W"}
+{"month": "202610", "mark": "lost_partner", "lost": 10, "gone": [{"meteors": 10, "partner": "BR000R"}], "gone_month": "202609", "partner_count": 3}
+ANSWER
+- **Month:** 2026-10 (`mark: lost_partner`), the most recent of the four such marks
+- **Partner gone silent:** BR000R
+- **Meteors they shared the month before (2026-09):** 10
+
+BR001W carries the same mark three other times: 2026-01 (BR000R, 2), 2026-02 (BR000S, 6) and 2026-07 (BR002A, 27).

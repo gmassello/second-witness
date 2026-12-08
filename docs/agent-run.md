@@ -34,3 +34,31 @@ Result (`structuredContent`, first row's station fields): `query: "take_down"`, 
 Every number in the answer is a value of the tool's rows. The same `take_down` rows come out of the CLI on the store (`tests/test_mcp.py`) and of the page's Relate WASM instance on the exported page data (`tests/page.test.mjs`), so the agent, the page and the CLI give HU000B the same answer (AE6).
 
 A first run, before the tool description spelled out `third_witness_orbits`, read the 483 as orbits that "would not be lost"; the description now says they fall back to two stations and become less precise, and the second run above reads it right.
+
+# Second run: BR001W
+
+Recorded on 2026-12-08 for the demo video, in an isolated `claude -p` session whose only MCP server was `mcp/server.py --store store/gmn.rl` (the twelve months ending in October 2026) and whose only allowed tool was `station_history`. It answers the question an operator in Brazil asked on GMN's list (#16581): how does the "lost a partner" tag work?
+
+## Question
+
+> Answer in English. Using only the second-witness tools: GMN station BR001W shows a 'lost a partner' mark. Which month, which partner went silent, and how many meteors had they shared? Answer in 3 short lines with the numbers the tool returns.
+
+## Tool call
+
+```json
+{"tool": "station_history", "arguments": {"station": "BR001W"}}
+```
+
+Result, the October 2026 row: `mark: "lost_partner"`, `lost: 10`, `gone: [{"partner": "BR000R", "meteors": 10}]`, `gone_month: "202609"`, `partner_count: 3`; eleven more rows, one per month, oldest first.
+
+## Answer
+
+- **Month:** 2026-10 (`mark: lost_partner`), the most recent of the four such marks
+- **Partner gone silent:** BR000R
+- **Meteors they shared the month before (2026-09):** 10
+
+BR001W carries the same mark three other times: 2026-01 (BR000R, 2), 2026-02 (BR000S, 6) and 2026-07 (BR002A, 27).
+
+## Check
+
+Every number in the answer is a value of the tool's rows: the October row above, and the `lost_partner` rows of 2026-01, 2026-02 and 2026-07. The page's 12-month history of BR001W shows the same marks (https://gmassello.github.io/second-witness/#/history/station/BR001W).

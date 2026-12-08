@@ -17,6 +17,7 @@ CLAIMS = {
     "US004L: stations cut off if it stops": lambda: q("take_down", station="US004L", month=MONTH)[0]["cut_off"],
     "Islands in October 2026": lambda: len(q("network", month=MONTH)[0]["islands"]),
     "Cameras running with no partner": lambda: len(q("lonely_cameras", country=None, month=MONTH)),
+    "UK cameras running with no partner": lambda: len(q("lonely_cameras", country="UK", month=MONTH)),
     "ES000C: nights uploaded": lambda: q("take_down", station="ES000C", month=MONTH)[0]["nights"],
     "ES000C: detections": lambda: q("take_down", station="ES000C", month=MONTH)[0]["detections"],
     "ES000C: orbits": lambda: q("take_down", station="ES000C", month=MONTH)[0]["orbits"],

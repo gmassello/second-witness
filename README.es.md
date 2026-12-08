@@ -61,6 +61,14 @@ La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](http
 
 Las mismas consultas de `queries/*.cypher` corren en la CLI, en la página y en el MCP, y los tests comprueban que devuelvan las mismas filas. El modelo del grafo, qué se precalcula y qué no puede saber el grafo están en [How it uses Relate](README.md#how-it-uses-relate) (en inglés).
 
+**Un store, tres formas de preguntar.** El video de demo cuenta tres preguntas reales de la lista de GMN, cada una respondida por una superficie distinta de Relate con las mismas consultas:
+
+| Superficie | Quién preguntó | Pregunta | Qué devolvió |
+|---|---|---|---|
+| Servidor MCP (`relate-db`), usado por un agente | Un operador de Brasil | ¿Cómo funciona la marca "perdió una pareja"? | `station_history` de BR001W: en octubre de 2026 perdió a BR000R, con los 10 meteoros que compartían en septiembre ([corrida grabada](docs/agent-run.md#second-run-br001w)) |
+| CLI `relate` | Un coordinador del Reino Unido | ¿Qué cámaras de zonas poco cubiertas podrían usarlo? | `lonely_cameras.cypher` con `country='"UK"'`: las 15 cámaras británicas que corrieron en octubre sin pareja |
+| Relate WebAssembly, en la página | Un operador de España | ¿Vale la pena girar mi cámara al norte? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 parejas y 1 la confirma sola, así que con quién hablar y quién podría girar |
+
 ## Probarlo
 
 Sin clonar nada, con la CLI `relate` 1.2.0 (`curl -fsSL https://relatedb.ai/install.sh | sh`):

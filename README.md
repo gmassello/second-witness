@@ -70,6 +70,7 @@ Every number below comes from the shared queries on the committed October 2026 s
 | US004L: stations cut off if it stops | 86 |
 | Islands in October 2026 | 18 |
 | Cameras running with no partner | 115 |
+| UK cameras running with no partner | 15 |
 | ES000C: nights uploaded | 31 |
 | ES000C: detections | 1,797 |
 | ES000C: orbits | 0 |
@@ -91,6 +92,18 @@ Every number below comes from the shared queries on the committed October 2026 s
 **What the graph models.** `(:Station)-[:SHARED {month, meteors, two_station, sample_ids}]->(:Station)`: two stations share a meteor when both appear in the same trajectory of GMN's monthly file. `(:Station)-[:STATS]->(:Month)` holds each station's month: nights uploaded, detections, orbits, partners, its island, the stations it cuts off, its status and what it lost. `COULD_PAIR`, `NEAREST_ISLAND`, `(:Country)-[:STATS]->(:Month)` and `LINK` (the newest month's pairs, for the chain) complete it. The full model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **What is precomputed and what is live.** Islands, cut points, same-site groups, moved codes and "could pair" come from graph algorithms best run once rather than on every question, so the loader computes them once per month and stores them as relationships in the Relate store ([ADR-0004](docs/adr/0004-loader-computes-islands-cut-points-and-geometry.md)). Every answer is then live Cypher: the take-down, the chain (`allShortestPaths`), the history and the reports. The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the `relate` CLI, the page (Relate's WebAssembly build in the browser) and an MCP server (`relate-db`).
+
+**One store, three ways to ask.** The demo video tells three real questions from GMN's mailing list, each answered through a different Relate surface with the same `queries/*.cypher`:
+
+| Surface | Who asked | Question | What it returned |
+|---|---|---|---|
+| MCP server (`relate-db`), called by an agent | An operator in Brazil | How does the "lost a partner" mark work? | `station_history` for BR001W: in October 2026 it lost BR000R, with the 10 meteors they shared in September ([recorded run](docs/agent-run.md#second-run-br001w)) |
+| `relate` CLI | A UK coordinator | Which cameras in sparse areas could use it? | `lonely_cameras.cypher` with `country='"UK"'`: the UK cameras that ran in October with no partner (the row below) |
+| Relate WebAssembly, in the page | An operator in Spain | Is turning my camera north worth it? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 partners, 1 confirms it alone, so who to talk to and who could turn |
+
+```bash
+cp store/gmn-202610.rl /tmp/q.rl && relate --database /tmp/q.rl --max-rows 0 --param country='"UK"' --param month='"202610"' "$(cat queries/lonely_cameras.cypher)"
+```
 
 ```mermaid
 flowchart LR
