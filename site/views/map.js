@@ -124,8 +124,7 @@ export function svg(v, tr) {
 export function render(v, ui) {
   const { h, tr, num, stationLink } = ui;
   const head = h('section', { class: 'card head' },
-    h('h1', {}, tr('map_title', { code: v.code })), ui.monthLine(v),
-    h('p', { class: 'links' }, h('a', { href: `#/station/${v.code}` }, tr('station_title', { code: v.code }))));
+    h('h1', {}, tr('map_title', { code: v.code })), ui.monthLine(v));
   if (!v.station) return h('div', {}, head, h('section', { class: 'card' }, h('p', { class: 'muted' }, tr('map_none'))), ui.credit());
   const figure = h('div', { class: 'map' });
   figure.innerHTML = svg(v, tr);

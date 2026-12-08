@@ -15,12 +15,11 @@ export async function data(app, r) {
 }
 
 export function render(v, ui) {
-  const { h, tr, num, pct, stationLink, countryLink } = ui;
+  const { h, tr, num, pct, stationLink } = ui;
   const ym = (m) => `${m.slice(0, 4)}-${m.slice(4)}`;
   if (v.kind === 'station') {
     return h('section', { class: 'card' },
       h('h1', {}, tr('history_station_title', { code: v.code })),
-      h('p', { class: 'links' }, stationLink(v.code)),
       h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, ['month', 'nights', 'detections', 'orbits', 'partners_col'].map((k) => h('th', { scope: 'col' }, tr(`col_${k}`))))),
         h('tbody', {}, [...v.rows].reverse().map((r) => h('tr', { class: r.mark ? 'marked' : null },
@@ -36,7 +35,6 @@ export function render(v, ui) {
   }
   return h('section', { class: 'card' },
     h('h1', {}, tr('history_country_title', { code: v.code })),
-    h('p', { class: 'links' }, countryLink(v.code)),
     h('div', { class: 'tablewrap' }, h('table', {},
       h('thead', {}, h('tr', {}, ['month', 'orbits', 'two_share', 'lonely', 'islands'].map((k) => h('th', { scope: 'col' }, tr(`col_${k}`))))),
       h('tbody', {}, [...v.rows].reverse().map((r) => h('tr', { class: r.islands_change ? 'marked' : null },

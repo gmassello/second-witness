@@ -59,6 +59,12 @@ function paintChrome() {
   const camera = document.getElementById('camera');
   if (camera) camera.placeholder = tr('camera_placeholder');
   paintPicker();
+  document.getElementById('site-nav').setAttribute('aria-label', tr('nav_label'));
+  const followed = mineList();
+  const navMine = document.getElementById('nav-mine');
+  navMine.hidden = !followed.length;
+  navMine.href = model.mineHref(followed);
+  navMine.textContent = `${tr('mine_title')} (${num(followed.length)})`;
   document.getElementById('lang-group').setAttribute('aria-label', tr('lang_label'));
   document.getElementById('theme-group').setAttribute('aria-label', tr('theme_label'));
   document.getElementById('register-group').setAttribute('aria-label', tr('register_label'));
@@ -217,9 +223,7 @@ function station(v) {
       monthLine(v),
       s.status === 'running_no_partner' && (!s.cause || s.cause === 'unknown') ? h('p', { class: 'note' }, tr('lonely_note')) : null,
       s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
-        s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null,
-      h('p', { class: 'links' }, s.status === 'running_no_partner' || s.solo_partners === 1 ? [h('a', { href: `#/turn/${s.station}` }, tr('turn_link')), ' · '] : null,
-        h('a', { href: `#/map/${s.station}` }, tr('map_link')), ' · ', h('a', { href: `#/talk/${s.station}` }, tr('talk_link')), ' · ', h('a', { href: `#/history/station/${s.station}` }, tr('history_link')), ' · ', h('a', { href: `#/chain/${s.station}/` }, tr('chain_link')))),
+        s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null),
     h('div', { class: 'grid' }, down, partners));
 }
 
@@ -231,11 +235,27 @@ function notFound(v) {
   return h('section', { class: 'card' }, h('h1', {}, tr('not_found', { code: v.code })), h('p', {}, tr('not_found_hint')));
 }
 
+function crumbNav(route) {
+  const items = model.crumbs(route);
+  if (!items.length) return null;
+  const label = (c) => (c.key ? tr(c.key) : c.country ? countryName(c.country) : c.code);
+  return h('nav', { class: 'crumbs', 'aria-label': tr('breadcrumb_label') }, h('ol', {}, items.map((c) => h('li', {},
+    c.href ? h('a', { href: c.href }, label(c)) : h('span', { 'aria-current': 'page' }, label(c))))));
+}
+
+function tabNav(route) {
+  const st = model.stationOf(route);
+  if (!st) return null;
+  return h('nav', { class: 'station-tabs', 'aria-label': tr('station_tabs_label') }, h('ul', {}, model.stationTabs(st, route.view).map((t) => h('li', {},
+    h('a', { href: t.href, 'aria-current': t.current ? 'page' : null }, tr(t.key))))));
+}
+
 function trapped(r) {
   return h('section', { class: 'card', role: 'alert' }, h('p', {}, tr('trap')), h('pre', {}, r.cli),
     h('button', { type: 'button', onclick: () => location.reload() }, tr('reload')));
 }
 
+let lastHash = null;
 async function render() {
   paintChrome();
   if (!state.app) return;
@@ -250,7 +270,9 @@ async function render() {
     document.getElementById('camera').value = pendingCamera;
   }
   pendingCamera = null;
-  main.replaceChildren(r.trap ? trapped(r) : r.view === 'error' ? h('p', { role: 'alert' }, tr('error', { message: r.message })) : paint(r));
+  const body = r.trap ? trapped(r) : r.view === 'error' ? h('p', { role: 'alert' }, tr('error', { message: r.message })) : paint(r);
+  main.replaceChildren(...[crumbNav(route), r.view === 'not_found' ? null : tabNav(route), body].filter(Boolean));
+  if (location.hash !== lastHash) { lastHash = location.hash; window.scrollTo(0, 0); }
   main.focus({ preventScroll: true });
 }
 

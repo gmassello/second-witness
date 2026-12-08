@@ -169,3 +169,35 @@ export async function guard(fn, isTrap) {
     throw e;
   }
 }
+
+const STATION_TABS = [
+  ['station', 'tab_summary', (c) => `#/station/${c}`],
+  ['turn', 'tab_turn', (c) => `#/turn/${c}`],
+  ['map', 'tab_map', (c) => `#/map/${c}`],
+  ['talk', 'tab_talk', (c) => `#/talk/${c}`],
+  ['history', 'tab_history', (c) => `#/history/station/${c}`],
+  ['chain', 'tab_chain', (c) => `#/chain/${c}/`],
+];
+
+export function stationOf(r) {
+  if (r.view === 'history') return r.kind === 'station' ? r.code : null;
+  return ['station', 'turn', 'talk', 'map', 'chain'].includes(r.view) && r.code ? r.code : null;
+}
+
+export function stationTabs(code, current) {
+  return STATION_TABS.map(([view, key, href]) => ({ key, href: href(code), current: view === current }));
+}
+
+export function crumbs(r) {
+  if (r.view === 'home') return [];
+  const home = { key: 'home_link', href: '#/' };
+  const st = stationOf(r);
+  if (st) {
+    const c = st.slice(0, 2);
+    if (r.view === 'station') return [home, { country: c, href: `#/country/${c}` }, { code: st }];
+    return [home, { country: c, href: `#/country/${c}` }, { code: st, href: `#/station/${st}` }, { key: stationTabs(st, r.view).find((t) => t.current).key }];
+  }
+  if (r.view === 'country') return [home, { country: r.code }];
+  if (r.view === 'history') return [home, { country: r.code, href: `#/country/${r.code}` }, { key: 'tab_history' }];
+  return [home, { key: { changes: 'changes_title', last_night: 'last_night_title', mine: 'mine_title', chain: 'tab_chain' }[r.view] }];
+}

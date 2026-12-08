@@ -134,6 +134,16 @@ li { margin: 2px 0; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); font-family: var(--mono); font-size: var(--fs-sm); }
 .loading { color: var(--muted); }
 .links { margin: 0 0 var(--space-3); }
+.site-nav { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-1); font-size: var(--fs-sm); }
+.crumbs ol, .station-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; }
+.crumbs { margin: 0 0 var(--space-2); font-size: var(--fs-sm); color: var(--muted); }
+.crumbs li + li::before { content: "›"; margin: 0 var(--space-2); color: var(--muted); }
+.crumbs [aria-current] { color: var(--text); }
+.station-tabs { margin: 0 0 var(--space-3); }
+.station-tabs ul { gap: var(--space-1); border-bottom: 1px solid var(--line); }
+.station-tabs a { display: inline-block; padding: 8px 12px; font-size: var(--fs-sm); text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.station-tabs a:hover { color: var(--text); }
+.station-tabs a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
 .chainform { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-2) 0 var(--space-4); }
 .chainform input { width: 9rem; font-family: var(--mono); text-transform: uppercase; }
 .chain li { padding: 2px 0; }
@@ -174,7 +184,7 @@ tr.marked th, tr.marked td { background: var(--badge-bg); }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 @media print {
-  header, .noprint, .links, .skip, .band { display: none !important; }
+  header, .noprint, .links, .crumbs, .station-tabs, .skip, .band { display: none !important; }
   body { background: #fff; color: #000; }
   .card { border: 0; padding: 0; break-inside: avoid; }
   .lonely { max-height: none; overflow: visible; }

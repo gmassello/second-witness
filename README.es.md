@@ -41,7 +41,7 @@ La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](http
 1. En la [página de inicio](https://gmassello.github.io/second-witness/), elegí tu país y tu cámara en **Tu cámara**, o escribí su código (`ES001G`). La lista se ordena por nombre o por órbitas y se filtra por estado, cambio del mes o si depende de una sola pareja.
 2. La página de tu cámara dice en una frase cómo está y el próximo paso: hablar con la pareja de la que depende, revisar la calibración, o un giro estimado hacia una cámara que podría confirmar sus meteoros.
 3. Con **Seguir** queda en la página de inicio, solo en este navegador. El link de la lista (`#/mine/<códigos>`) lleva tus cámaras a otro dispositivo.
-4. Arriba se cambia el idioma (inglés, español), el tema (claro, oscuro) y el detalle (llano, técnico). Cada vista tiene su propio link para compartir.
+4. Arriba se cambia el idioma (inglés, español), el tema (claro, oscuro) y el detalle (llano, técnico). Cada vista tiene su propio link para compartir. Debajo de la cabecera, un camino (Toda la red › España › ES001G › Mapa) lleva hacia atrás, y las páginas de una estación comparten una fila de pestañas: resumen, quién podría girar, mapa, con quién hablar, historia de 12 meses y cadena.
 
 ## Cómo usa Relate
 

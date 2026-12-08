@@ -50,7 +50,7 @@ The page was announced on GMN's mailing list on 2026-12-06 ([#16574](https://glo
 1. On the [home page](https://gmassello.github.io/second-witness/), pick your country and your camera under **Your camera**, or type its code (`ES001G`). Sort and filter the list by name, orbits, status or change this month.
 2. Your camera's page says in one sentence how it is doing and the next step: talk to the partner it depends on, check calibration, or an estimated turn toward a camera that could confirm its meteors.
 3. Press **Follow** to keep it on the home page, in this browser only. **Link to this list** gives a `#/mine/<codes>` link that carries your cameras to another device.
-4. The header switches language (English, Spanish), theme (light, dark) and detail (plain, technical). Every view has its own link to share.
+4. The header switches language (English, Spanish), theme (light, dark) and detail (plain, technical). Every view has its own link to share. Under the header, a path (Whole network › Spain › ES001G › Map) takes you back up, and a station's pages share one row of tabs: summary, who could turn, map, who to talk to, 12-month history and chain.
 
 ## Numbers in this README
 
