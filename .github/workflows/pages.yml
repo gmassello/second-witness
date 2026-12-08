@@ -69,9 +69,11 @@ jobs:
           rm site/queries && cp -R queries site/queries
           cp store/gmn.rl site/gmn.rl
           cp store/gmn-latest.rl site/gmn-latest.rl
+          python3 load/export.py --stamp "${GITHUB_SHA::7}-${GITHUB_RUN_ID}"
       - name: Content check
         run: |
           grep -qF '<title>Second Witness</title>' site/index.html
+          grep -qF "app.js?v=${GITHUB_SHA::7}-${GITHUB_RUN_ID}" site/index.html
           python3 -c "import json; d = json.load(open('site/data/stats.json')); assert d['months'] and d['pairs'], 'no months'; print('months', d['months'][0]['id'], '..', d['months'][-1]['id'])"
           test -s site/gmn.rl
           test -s site/gmn-latest.rl

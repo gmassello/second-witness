@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -107,6 +108,29 @@ class TestExport(unittest.TestCase):
                 continue
             self.assertEqual((s["lat"], s["lon"]), (e["lat"], e["lon"]), s["code"])
         self.assertLess(len(rewritten), 10, rewritten)
+
+
+class TestStamp(unittest.TestCase):
+    def test_stamp_versions_every_page_file(self):
+        import export
+        site = Path(__file__).resolve().parent.parent / "site"
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "site"
+            shutil.copytree(site, copy, ignore=shutil.ignore_patterns("data", "queries", "vendor"))
+            counts = export.stamp(copy, "abc1234-99")
+            index = (copy / "index.html").read_text()
+            self.assertIn("style.css?v=abc1234-99", index)
+            self.assertIn("app.js?v=abc1234-99", index)
+            self.assertIn("export const VERSION = 'abc1234-99';", (copy / "model.js").read_text())
+            relative = re.compile(r"from\s+['\"](\.{1,2}/[^'\"]+)['\"]")
+            for path in [*copy.glob("*.js"), *(copy / "views").glob("*.js")]:
+                for target in relative.findall(path.read_text()):
+                    if "/vendor/" in target:
+                        self.assertNotIn("?v=", target, path.name)
+                    else:
+                        self.assertTrue(target.endswith(".js?v=abc1234-99"), f"{path.name}: {target}")
+            self.assertGreater(counts["app.js"], 10)
+            self.assertEqual(counts["views/country.js"], 1)
 
 
 class TestExportShape(unittest.TestCase):

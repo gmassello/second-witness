@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -76,12 +77,43 @@ def check_size(paths, limit=LIMIT):
     return total <= limit
 
 
+IMPORT = re.compile(r"(from\s+['\"])(\.{1,2}/(?!vendor/)[\w/]+\.js)(['\"])")
+ASSET = re.compile(r"((?:style\.css|app\.js)\?v=)[\w-]+")
+VERSION = re.compile(r"^export const VERSION = .*;$", re.M)
+
+
+def stamp(site, token):
+    site = Path(site)
+    index = site / "index.html"
+    text, n = ASSET.subn(rf"\g<1>{token}", index.read_text())
+    if n != 2:
+        raise SystemExit(f"{index}: expected style.css and app.js with ?v=, found {n}")
+    index.write_text(text)
+    counts = {"index.html": n}
+    for path in sorted([*site.glob("*.js"), *(site / "views").glob("*.js")]):
+        text = path.read_text()
+        if path.name == "model.js":
+            text, v = VERSION.subn(f"export const VERSION = '{token}';", text)
+            if v != 1:
+                raise SystemExit(f"{path}: no 'export const VERSION' line")
+        text, n = IMPORT.subn(rf"\g<1>\g<2>?v={token}\g<3>", text)
+        path.write_text(text)
+        counts[str(path.relative_to(site))] = n
+    return counts
+
+
 def main():
     ap = argparse.ArgumentParser(description="Export the page data from the store")
     ap.add_argument("--store", type=Path, default=ROOT / "store" / "gmn.rl")
     ap.add_argument("--out", type=Path, default=ROOT / "site" / "data")
     ap.add_argument("--check-size", nargs="*", metavar="FILE", help="sum these files, or the tracked repo, against 50 MB")
+    ap.add_argument("--stamp", metavar="TOKEN", help="version every page file URL in --site with TOKEN (the deployed copy only)")
+    ap.add_argument("--site", type=Path, default=ROOT / "site")
     a = ap.parse_args()
+    if a.stamp:
+        for name, n in stamp(a.site, a.stamp).items():
+            print(f"{name}: {n}")
+        return
     if a.check_size is not None:
         paths = a.check_size or subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True, cwd=ROOT).stdout.split()
         if not check_size([p if Path(p).is_absolute() else ROOT / p for p in paths]):
