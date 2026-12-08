@@ -15,3 +15,7 @@ video/out/
 video/*.mov
 video/img/
 video/music.mp3
+video/remotion/node_modules/
+video/remotion/out/
+video/v1/
+video/keep/

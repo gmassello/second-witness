@@ -1,0 +1,191 @@
+import {
+  AbsoluteFill,
+  Easing,
+  OffthreadVideo,
+  Sequence,
+  interpolate,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+
+export type Card = { from: number; to: number; number: string; who: string; quote: string; quoted?: boolean };
+export type Panel = { title: string; command: string; lines: string[] };
+export type StoryProps = {
+  base: string;
+  seconds: number;
+  cards: Card[];
+  relate: { from: number; to: number; query: string; cli: Panel; mcp: Panel };
+  arch: { from: number; to: number };
+  insert: { src: string; from: number; to: number; startFrom?: number };
+};
+
+const SANS = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const MONO = 'Menlo, "SF Mono", Monaco, monospace';
+const BG = "#0b0c0e";
+const SURFACE = "#111316";
+const LINE = "#23252a";
+const TEXT = "#e8eaed";
+const MUTED = "#8a8f98";
+const ACCENT = "#4fd1e0";
+const TRAIL = "#f5a524";
+
+const ease = (frame: number, a: number, b: number) =>
+  interpolate(frame, [a, b], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) });
+
+const fadeInOut = (frame: number, fps: number, len: number) =>
+  Math.min(ease(frame, 0, 0.4 * fps), 1 - ease(frame, len - 0.4 * fps, len));
+
+const MessageCard = ({ card }: { card: Card }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const len = (card.to - card.from) * fps;
+  const o = fadeInOut(frame, fps, len);
+  const y = interpolate(ease(frame, 0, 0.5 * fps), [0, 1], [40, 0]);
+  return (
+    <AbsoluteFill style={{ justifyContent: "flex-end", alignItems: "flex-start", padding: "0 0 70px 70px" }}>
+      <div style={{ opacity: o, transform: `translateY(${y}px)`, maxWidth: 1180, background: "rgba(17,19,22,0.96)", border: `1px solid ${LINE}`, borderLeft: `6px solid ${ACCENT}`, borderRadius: 14, padding: "26px 34px", boxShadow: "0 18px 60px rgba(0,0,0,0.55)" }}>
+        <div style={{ fontFamily: MONO, fontSize: 24, color: MUTED, marginBottom: 12 }}>GMN mailing list · {card.number} · {card.who}</div>
+        <div style={{ fontFamily: SANS, fontSize: 44, lineHeight: 1.25, color: TEXT, fontWeight: 500 }}>
+          {card.quoted === false ? card.quote : `“${card.quote}”`}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Terminal = ({ panel, delay }: { panel: Panel; delay: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const o = ease(frame, delay * fps, (delay + 0.5) * fps);
+  const typed = Math.floor(interpolate(frame, [(delay + 0.3) * fps, (delay + 1.8) * fps], [0, panel.command.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const shown = ease(frame, (delay + 2.0) * fps, (delay + 2.4) * fps);
+  return (
+    <div style={{ opacity: o, background: "#07080a", border: `1px solid ${LINE}`, borderRadius: 12, padding: "18px 22px", marginBottom: 26 }}>
+      <div style={{ fontFamily: SANS, fontSize: 24, color: ACCENT, fontWeight: 600, marginBottom: 10 }}>{panel.title}</div>
+      <div style={{ fontFamily: MONO, fontSize: 21, color: TEXT, whiteSpace: "pre-wrap", wordBreak: "break-all" }}>$ {panel.command.slice(0, typed)}</div>
+      <div style={{ opacity: shown, fontFamily: MONO, fontSize: 20, color: MUTED, marginTop: 10, whiteSpace: "pre-wrap" }}>
+        {panel.lines.map((l, i) => (
+          <div key={i}>{l}</div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const RelateOnPage = ({ base, relate, startFrom }: { base: string; relate: StoryProps["relate"]; startFrom: number }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const drawn = ease(frame, 0.3 * fps, 1.6 * fps);
+  const split = spring({ frame: frame - 5.5 * fps, fps, config: { damping: 200 } });
+  const scale = interpolate(split, [0, 1], [1, 0.56]);
+  const w = width * scale;
+  const h = height * scale;
+  const x = interpolate(split, [0, 1], [0, 60]);
+  const yy = interpolate(split, [0, 1], [0, (height - h) / 2]);
+  const per = 2 * (w + h);
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <div style={{ position: "absolute", left: x, top: yy, width: w, height: h, overflow: "hidden", borderRadius: interpolate(split, [0, 1], [0, 14]) }}>
+        <OffthreadVideo src={staticFile(base)} startFrom={startFrom} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+      <svg style={{ position: "absolute", left: 0, top: 0 }} width={width} height={height}>
+        <rect x={x + 6} y={yy + 6} width={w - 12} height={h - 12} rx={12} fill="none" stroke={ACCENT} strokeWidth={6} strokeDasharray={per} strokeDashoffset={per * (1 - drawn)} />
+      </svg>
+      <div style={{ position: "absolute", left: x + 30, top: yy + h - 92, opacity: drawn, background: ACCENT, color: "#06222a", fontFamily: SANS, fontWeight: 700, fontSize: 30, padding: "10px 20px", borderRadius: 10 }}>
+        Relate · WebAssembly · in your browser
+      </div>
+      <div style={{ position: "absolute", right: 40, top: 40, opacity: ease(frame, 1.4 * fps, 2.0 * fps), fontFamily: MONO, fontSize: 28, color: TRAIL, background: "rgba(7,8,10,0.92)", border: `1px solid ${TRAIL}`, borderRadius: 10, padding: "10px 18px" }}>
+        {relate.query}
+      </div>
+      <div style={{ position: "absolute", left: w + 110, top: 130, width: width - w - 160, opacity: split }}>
+        <Terminal panel={relate.cli} delay={6.2} />
+        <Terminal panel={relate.mcp} delay={9.0} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const Node = ({ x, y, w, label, sub, at, color = ACCENT }: { x: number; y: number; w: number; label: string; sub?: string; at: number; color?: string }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: frame - at * fps, fps, config: { damping: 18 } });
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, opacity: Math.min(1, s), transform: `scale(${interpolate(s, [0, 1], [0.85, 1])})`, background: SURFACE, border: `2px solid ${color}`, borderRadius: 16, padding: "20px 22px", textAlign: "center" }}>
+      <div style={{ fontFamily: SANS, fontSize: 32, fontWeight: 700, color: TEXT }}>{label}</div>
+      {sub ? <div style={{ fontFamily: MONO, fontSize: 21, color: MUTED, marginTop: 8 }}>{sub}</div> : null}
+    </div>
+  );
+};
+
+const Arrow = ({ x1, y1, x2, y2, at }: { x1: number; y1: number; x2: number; y2: number; at: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = ease(frame, at * fps, (at + 0.6) * fps);
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  return (
+    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ACCENT} strokeWidth={5} strokeDasharray={len} strokeDashoffset={len * (1 - k)} markerEnd={k > 0.95 ? "url(#head)" : undefined} />
+  );
+};
+
+const Architecture = () => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", fontFamily: SANS, fontSize: 46, fontWeight: 700, color: TEXT, opacity: ease(frame, 0, 0.5 * fps) }}>
+        How Second Witness uses Relate
+      </div>
+      <svg style={{ position: "absolute", left: 0, top: 0 }} width={width} height={height}>
+        <defs>
+          <marker id="head" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill={ACCENT} />
+          </marker>
+        </defs>
+        <Arrow x1={400} y1={300} x2={520} y2={300} at={0.9} />
+        <Arrow x1={900} y1={300} x2={1020} y2={300} at={1.9} />
+        <Arrow x1={1250} y1={370} x2={1250} y2={470} at={3.0} />
+        <Arrow x1={1250} y1={600} x2={560} y2={720} at={4.2} />
+        <Arrow x1={1250} y1={600} x2={1000} y2={720} at={4.7} />
+        <Arrow x1={1250} y1={600} x2={1460} y2={720} at={5.2} />
+      </svg>
+      <Node x={60} y={240} w={340} label="GMN public files" sub="monthly + daily trajectories" at={0.3} color={MUTED} />
+      <Node x={520} y={240} w={380} label="Loader" sub="islands, cut points, could-pair" at={1.3} />
+      <Node x={1020} y={240} w={460} label="gmn.rl" sub="one Relate file · 12 months" at={2.3} color={TRAIL} />
+      <Node x={1000} y={470} w={500} label="queries/*.cypher" sub="16 queries · the only place that decides" at={3.4} color={TRAIL} />
+      <Node x={290} y={720} w={540} label="Browser" sub="Relate WebAssembly, in memory" at={4.6} />
+      <Node x={870} y={720} w={360} label="relate CLI" sub="relate --load <url>" at={5.1} />
+      <Node x={1270} y={720} w={420} label="MCP server" sub="relate-db · tools for agents" at={5.6} />
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 70, textAlign: "center", fontFamily: MONO, fontSize: 26, color: MUTED, opacity: ease(frame, 6.6 * fps, 7.2 * fps) }}>
+        allShortestPaths for the witness chain · CALL {"{"} … UNION ALL … {"}"} to rank whom to talk to
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const Story = (p: StoryProps) => {
+  const { fps } = useVideoConfig();
+  const f = (s: number) => Math.round(s * fps);
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <OffthreadVideo src={staticFile(p.base)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      {p.cards.map((c, i) => (
+        <Sequence key={i} from={f(c.from)} durationInFrames={f(c.to - c.from)}>
+          <MessageCard card={c} />
+        </Sequence>
+      ))}
+      <Sequence from={f(p.relate.from)} durationInFrames={f(p.relate.to - p.relate.from)}>
+        <RelateOnPage base={p.base} relate={p.relate} startFrom={f(p.relate.from)} />
+      </Sequence>
+      <Sequence from={f(p.arch.from)} durationInFrames={f(p.arch.to - p.arch.from)}>
+        <Architecture />
+      </Sequence>
+      <Sequence from={f(p.insert.from)} durationInFrames={f(p.insert.to - p.insert.from)}>
+        <AbsoluteFill style={{ background: BG }}>
+          <OffthreadVideo src={staticFile(p.insert.src)} startFrom={f(p.insert.startFrom ?? 0)} muted style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+        </AbsoluteFill>
+      </Sequence>
+    </AbsoluteFill>
+  );
+};

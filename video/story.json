@@ -1,0 +1,73 @@
+{
+  "base": "video/out/page-fitted.mp4",
+  "seconds": 105.4,
+  "cards": [
+    {
+      "from": 27.9,
+      "to": 33.0,
+      "number": "#16512",
+      "who": "an operator in Spain (ES001G)",
+      "quote": "Thinking of turning his camera north: is it worth the effort?",
+      "quoted": false
+    },
+    {
+      "from": 39.5,
+      "to": 44.6,
+      "number": "#16516",
+      "who": "a neighbour, setting up ES001N aimed at ES001G",
+      "quote": "Nice to put a name to local stations."
+    },
+    {
+      "from": 45.3,
+      "to": 50.8,
+      "number": "#16581",
+      "who": "an operator in Brazil",
+      "quote": "How does the 'lost a partner' tag work?"
+    },
+    {
+      "from": 57.2,
+      "to": 62.2,
+      "number": "#16578",
+      "who": "a UK coordinator",
+      "quote": "Cameras in sparsely covered areas might benefit from repointing.",
+      "quoted": false
+    },
+    {
+      "from": 90.4,
+      "to": 99.4,
+      "number": "#16575 · #16576",
+      "who": "two operators, launch day",
+      "quote": "an excellent tool · looks cool as well"
+    }
+  ],
+  "relate": {
+    "from": 66.8,
+    "to": 82.4,
+    "query": "queries/take_down.cypher",
+    "cli": {
+      "title": "relate CLI",
+      "command": "relate --database store/gmn-202610.rl --param station='\"ES001G\"' --param month='\"202610\"' \"$(cat queries/take_down.cypher)\"",
+      "lines": [
+        "\"partner\":\"ES0013\",\"two_station\":137,\"solo_partners\":1",
+        "\"partner\":\"ES001H\",\"two_station\":0"
+      ]
+    },
+    "mcp": {
+      "title": "MCP server · tool take_down",
+      "command": "tools/call take_down {\"station\": \"ES001G\", \"month\": \"202610\"}",
+      "lines": [
+        "\"partner\": \"ES0013\", \"two_station\": 137",
+        "\"partner\": \"ES001H\", \"two_station\": 0"
+      ]
+    }
+  },
+  "arch": {
+    "from": 17.0,
+    "to": 27.5
+  },
+  "insert": {
+    "src": "video/out/actions.mp4",
+    "from": 82.4,
+    "to": 89.9
+  }
+}

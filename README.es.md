@@ -10,6 +10,10 @@ Un meteoro solo tiene órbita cuando lo ven al menos dos cámaras desde lugares 
 
 **Para quién:** primero para dueños de cámaras de GMN, y para coordinadores nacionales. Sin cuenta y sin instalar nada: la página corre en tu navegador, no envía nada a ningún lado y se actualiza dos veces por día desde los archivos públicos de GMN.
 
+**En producción y en uso.** La página está publicada desde el 2026-12-06, cuando se anunció en la lista de correo de GMN; esa misma semana respondieron operadores, uno en Brasil preguntó cómo funciona una etiqueta y la respuesta quedó en la página, y un coordinador del Reino Unido la está difundiendo. En octubre de 2026 subieron datos 1.431 cámaras de GMN en 46 países.
+
+**Datos reales, nada simulado.** Cada número de la página, de este README y del video sale de los archivos públicos de trayectorias de GMN ([globalmeteornetwork.org/data](https://globalmeteornetwork.org/data/)). Cada pareja trae códigos de trayectoria de GMN y un link que abre esos meteoros en el mapa de meteoros de GMN, así que cualquier cifra se puede comprobar en la fuente. El fixture de octubre de 2026 en `store/` es un mes real congelado para los tests, y los operadores citados escribieron en la lista de correo pública de GMN.
+
 ## Preguntas que responde
 
 GMN tiene unas 1.400 cámaras de voluntarios. Cada una sube sus detecciones todas las noches, y una órbita se calcula solo cuando dos o más cámaras vieron el mismo meteoro. Nadie ve la red como red: cuando una cámara se apaga, al operador cuyas órbitas dependían de ella no le avisan, y una cámara que detecta meteoros todas las noches pero no comparte ninguno se ve sana en su propia página de estado.

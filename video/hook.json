@@ -8,18 +8,18 @@
   ],
   "shots": [
     {
-      "seconds": 3.0,
+      "seconds": 2.2,
       "image": "video/img/AU0047_20261207_101244_419933_stack_182_meteors.jpg",
       "push": 0.08,
       "headline": "115 cameras filmed meteors all October"
     },
     {
-      "seconds": 3.0,
+      "seconds": 2.0,
       "image": "video/img/ES000C_20261125_165904_370482_stack_37_meteors.jpg",
       "readout": "\"station\":\"ES000C\",\"status\":\"running_no_partner\""
     },
     {
-      "seconds": 3.5,
+      "seconds": 2.4,
       "image": "video/img/HU000B_20261206_153815_417185_stack_131_meteors.jpg",
       "box": [
         700,
@@ -30,10 +30,10 @@
       "readout": "\"station\":\"HU000B\"  \"orbits\":2014,\"orbits_lost\":899"
     },
     {
-      "seconds": 1.5
+      "seconds": 0.6
     },
     {
-      "seconds": 3.0,
+      "seconds": 1.8,
       "title": "Second Witness",
       "subtitle": "who confirms your meteor camera"
     }

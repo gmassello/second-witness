@@ -10,9 +10,13 @@ A meteor only gets an orbit when at least two cameras see it from different plac
 
 **Who it is for:** GMN camera owners first, and national coordinators. No account and nothing to install: the page runs in your browser, sends nothing anywhere, and is refreshed twice a day from GMN's public files.
 
+**Live and in use.** The page has been live since 2026-12-06, when it was announced on GMN's mailing list; operators replied the same week, one in Brazil asked how a tag works and got the answer on the page, and a UK coordinator is passing it on (see [What GMN members said](#what-gmn-members-said)).
+
+**Real data, no mocks.** Every number on the page, in this README and in the demo video is computed from GMN's public trajectory files ([globalmeteornetwork.org/data](https://globalmeteornetwork.org/data/)). Each partner comes with GMN trajectory IDs and a link that opens those meteors on GMN's meteor map, so any figure can be checked at the source. The October 2026 fixture in `store/` is a real month frozen for the tests, and the operators quoted below wrote on GMN's public mailing list.
+
 ## Use case
 
-GMN has about 1,400 volunteer cameras. Each one uploads its detections every night; an orbit is solved only when two or more cameras saw the same meteor. Nobody sees the network as a network: when a camera goes dark, the operator whose orbits depended on it is not told, and a camera that detects meteors every night but shares none with anyone looks healthy from its own status page.
+GMN is a network of volunteer cameras: in October 2026, 1,431 of them in 46 countries uploaded data. Each one uploads its detections every night; an orbit is solved only when two or more cameras saw the same meteor. Nobody sees the network as a network: when a camera goes dark, the operator whose orbits depended on it is not told, and a camera that detects meteors every night but shares none with anyone looks healthy from its own status page.
 
 Questions it answers. Each link opens a real example on the live page:
 
@@ -60,6 +64,8 @@ Every number below comes from the shared queries on the committed October 2026 s
 
 | Claim | Value |
 |---|---|
+| GMN cameras that uploaded data in October 2026 | 1,431 |
+| Countries those cameras are in | 46 |
 | HU000B: two-station orbits lost if it stops | 899 |
 | US004L: stations cut off if it stops | 86 |
 | Islands in October 2026 | 18 |
