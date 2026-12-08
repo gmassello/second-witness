@@ -27,8 +27,11 @@ export function render(v, ui) {
           h('th', { scope: 'row' }, ym(r.month), r.partial ? ` (${tr('partial')})` : ''),
           h('td', {}, num(r.nights)), h('td', {}, num(r.detections)), h('td', {}, num(r.orbits)),
           h('td', {}, r.mark ? h('strong', { class: 'badge' }, tr(`mark_${r.mark}`)) : null,
+            (r.gone || []).length ? h('span', { class: 'small' }, ' ', r.gone.flatMap((g, i) => [i ? ', ' : '', stationLink(g.partner), ' ', tr('gone_row', { n: g.meteors })]), '.') : null,
+            (r.gone || []).length && r.partners.length ? h('br') : null,
             r.partners.length ? h('span', { class: 'small' }, ' ', r.partners.slice(0, 8).flatMap((p, i) => [i ? ', ' : '', stationLink(p.partner), ` ${num(p.meteors)}`]),
               r.partners.length > 8 ? ` +${num(r.partners.length - 8)}` : '') : h('span', { class: 'muted small' }, ` ${num(r.partner_count)}`))))))),
+      v.rows.some((r) => r.mark) ? h('p', { class: 'muted small' }, tr('mark_legend')) : null,
       ui.credit());
   }
   return h('section', { class: 'card' },

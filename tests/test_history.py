@@ -63,5 +63,25 @@ class TestHistory(unittest.TestCase):
         self.assertEqual(digest(self.store), before)
 
 
+    @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
+    def test_ae36_br001w_names_the_partner_it_lost_in_october(self):
+        rows = run_file(QUERIES / "station_history.cypher", store=STORE12, station="BR001W")
+        october = next(r for r in rows if r["month"] == "202610")
+        self.assertEqual(october["mark"], "lost_partner")
+        self.assertEqual((october["lost"], october["gone"], october["gone_month"]), (10, [{"partner": "BR000R", "meteors": 10}], "202609"))
+        self.assertGreater(october["partner_count"], 0)
+        for r in rows:
+            self.assertEqual(sum(g["meteors"] for g in r["gone"]), r["lost"], r["month"])
+
+    def test_a_partner_that_still_pairs_with_others_is_not_lost(self):
+        write_common(self.src, {})
+        write_month(self.src, "202609", [("20260901000000_a", ["ES0001", "ES0002"]), ("20260901000000_b", ["ES0001", "ES0003"])])
+        write_month(self.src, "202610", [("20261001000000_a", ["ES0001", "ES0004"]), ("20261001000000_b", ["ES0003", "ES0005"])])
+        r = build("202609", "202610", "--source", str(self.src), "--store", str(self.store))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        october = run_file(QUERIES / "station_history.cypher", store=self.store, station="ES0001")[-1]
+        self.assertEqual((october["mark"], october["lost"], october["gone"]), ("lost_partner", 1, [{"partner": "ES0002", "meteors": 1}]))
+
+
 if __name__ == "__main__":
     unittest.main()

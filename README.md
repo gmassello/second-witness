@@ -37,7 +37,8 @@ What each answer shows, from GMN's own data:
 - **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate.
 - **Who to talk to**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
 - **Partners on the map**: for any station, an SVG map (no basemap) with a line to each partner, thicker with more shared meteors, the 100 km fields of view the store holds, and each partner's distance and bearing; cameras at one site are one point.
-- **Country report, witness chain and 12-month history**.
+- **12-month history**: nights, detections, orbits and partners per month. **Lost a partner** marks a month when a camera that shared meteors with this one the month before confirmed no meteor with any camera, and names it with the meteors they shared ([BR001W](https://gmassello.github.io/second-witness/#/history/station/BR001W) in October 2026). A partner that only stopped pairing with this camera but still pairs with others does not count; a camera left with no partner at all is marked **no partner**.
+- **Country report and witness chain**.
 
 ## What GMN members said
 

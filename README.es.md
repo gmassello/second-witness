@@ -28,6 +28,8 @@ Cada link abre un ejemplo real en la página publicada:
 | ¿Qué cambió desde el mes pasado? (coordinadores) | [Cambios](https://gmassello.github.io/second-witness/#/changes) |
 | ¿Qué tan frágil es mi país? (coordinadores) | [España](https://gmassello.github.io/second-witness/#/country/ES) |
 
+En la historia de 12 meses, **perdió una pareja** marca el mes en que una cámara que compartía meteoros con esta el mes anterior no confirmó ningún meteoro con ninguna cámara, y la nombra con los meteoros que compartían ([BR001W](https://gmassello.github.io/second-witness/#/history/station/BR001W) en octubre de 2026). Una pareja que solo dejó de emparejarse con esta cámara pero sigue confirmando con otras no cuenta; una cámara que se queda sin ninguna pareja se marca **sin pareja**.
+
 ## Lo que dijeron miembros de GMN
 
 La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](https://globalmeteornetwork.groups.io/g/main/message/16574)). Dos operadores de cámaras respondieron ese mismo día: "an excellent tool" ([#16575](https://globalmeteornetwork.groups.io/g/main/message/16575)) y "looks cool as well" ([#16576](https://globalmeteornetwork.groups.io/g/main/message/16576)). Un coordinador del Reino Unido ([#16578](https://globalmeteornetwork.groups.io/g/main/message/16578)) marcó el alcance: a la mayoría de las cámaras del Reino Unido no les hace falta, porque las suyas emparejan con hasta 47 otras, pero se la va a sugerir a operadores de zonas con poca cobertura, donde algunas ubicaciones del extremo norte y del oeste podrían ganar si reorientan la cámara. Ese es el público: la cámara en el borde de la red, no la región densa.

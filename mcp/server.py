@@ -42,7 +42,7 @@ TOOLS = {
                       "description": "The shortest chain of stations that share meteors between two stations in the store's newest month, with the meteors on each link, or why there is none.",
                       "props": {"from": STATION, "to": STATION}, "required": ["from", "to"], "map": {"from": "station", "to": "other"}, "month": False},
     "station_history": {"query": "station_history", "title": "Station history",
-                        "description": "A station's last 12 months, oldest first: nights, detections, orbits and partners with shared meteors, marking the month it lost a partner.",
+                        "description": "A station's last 12 months, oldest first: nights, detections, orbits and partners with shared meteors, marking the month it lost a partner. lost: meteors it shared the month before with partners that went silent, that is, confirmed no meteor with any camera this month; gone lists those partners with the meteors each shared, and gone_month is that month. A partner that only stopped pairing with this station but still pairs with others is not counted. mark: lost_partner when lost > 0 (the station still has a partner), no_partner when it uploaded nights and no camera confirmed any of its meteors.",
                         "props": {"station": STATION}, "required": ["station"], "map": {"station": "station"}, "month": False},
 }
 
