@@ -7,6 +7,8 @@ Second Witness
 Which meteor cameras of the Global Meteor Network work alone, which ones the network leans on, and what each camera's owner can do next.
 
 ## Description (-)
+**Inspiration.** On GMN's mailing list, camera owners ask the same things: who confirms my meteors, and is it worth turning my camera to overlap more with others? The answers were in GMN's public files, but nobody saw the cameras as a network. I wanted each owner to get that answer in one sentence, for their own camera.
+
 Second Witness tells the owner of a meteor camera who confirms their meteors, who depends on their camera, and what to do next: talk to the partner it rests on, check its calibration, or turn it toward a camera that could share its sky.
 
 A meteor only gets an orbit when two cameras in different places saw it. In October 2026, 1,431 volunteer cameras <!-- src: tests.test_readme row "GMN cameras that uploaded data in October 2026" --> in 46 countries <!-- src: tests.test_readme row "Countries those cameras are in" --> uploaded to the Global Meteor Network (GMN), and nobody sees it as a network. That month, 115 cameras <!-- src: python3 -m unittest tests.test_readme (row "Cameras running with no partner") --> detected meteors and shared none: ES000C uploaded all 31 nights <!-- src: tests.test_readme row "ES000C: nights uploaded" --> with 1,797 detections <!-- src: tests.test_readme row "ES000C: detections" --> and 0 orbits <!-- src: tests.test_readme row "ES000C: orbits" -->. 49% of the month's orbits rest on exactly two cameras <!-- src: python3 -c "import json; print(json.load(open('research/metrics-202610.json'))['two_station_share'])" -->: if HU000B stopped, 899 orbits <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" --> would lose their second witness. Between September and October 46 stations stopped <!-- src: tests.test_readme row "Stations that stopped since September" -->, and their partners were not told; NZ002C lost 408 shared meteors <!-- src: tests.test_readme row "NZ002C: shared meteors lost to stations that stopped" -->. The network is 18 islands <!-- src: tests.test_readme row "Islands in October 2026" --> that never confirm each other, and US004L alone ties 86 stations <!-- src: tests.test_readme row "US004L: stations cut off if it stops" --> to the rest of North America.
@@ -43,6 +45,8 @@ Devpost tags: relate, cypher, python, javascript, webassembly, html5, css3, gith
 ## Try it out (-)
 - https://gmassello.github.io/second-witness/
 - https://github.com/gmassello/second-witness
+- https://github.com/gmassello/second-witness/releases/download/store-202610/gmn.rl (twelve months; `relate --load <url>`)
+- https://globalmeteornetwork.org/ (where the data comes from)
 
 ## Video (-)
 https://youtu.be/t0qG6K5DvQY (1:59, public, English captions)
@@ -75,13 +79,15 @@ I built Second Witness alone, end to end: the idea, after reading what camera op
 ## Screenshots
 | # | Archivo | Que muestra |
 |---|---|---|
-| 1 | `docs/screenshots/1-home.png` | Home: your camera picker, what it is and for whom, the questions with live examples, the network's islands and the cameras running with no partner |
-| 2 | `docs/screenshots/2-station-es001g.png` | A camera's page, with the breadcrumb and the station tabs: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
-| 3 | `docs/screenshots/3-turn-au0047.png` | AU0047, months with no orbit: five cameras it could pair with by turning, each with the turn and the shared sky, marked as an estimate |
-| 4 | `docs/screenshots/4-take-down-hu000b.png` | HU000B: the take-down of a station many orbits rest on |
-| 5 | `docs/screenshots/5-map-es001g.png` | ES001G's partners on the map with 100 km fields of view, distance and bearing |
-| 6 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped, came back, and what their partners lost |
-| 7 | `docs/screenshots/7-country-hr.png` | Croatia's country page: the counts and every camera one by one with its state, orbits, partners and how many confirm alone |
+| 1 | `docs/screenshots/8-relate-cli-mcp.png` | Relate running: ES001G on the page (Relate WebAssembly in the browser) beside the captured relate CLI and MCP server runs of `queries/take_down.cypher`, same rows |
+| 2 | `docs/screenshots/9-architecture.png` | How Second Witness uses Relate: GMN files, the loader, one `.rl` store, sixteen shared queries, and the browser, CLI and MCP that run them |
+| 3 | `docs/screenshots/1-home.png` | Home: your camera picker, what it is and for whom, the questions with live examples, the network's islands and the cameras running with no partner |
+| 4 | `docs/screenshots/2-station-es001g.png` | A camera's page, with the breadcrumb and the station tabs: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
+| 5 | `docs/screenshots/3-turn-au0047.png` | AU0047, months with no orbit: five cameras it could pair with by turning, each with the turn and the shared sky, marked as an estimate |
+| 6 | `docs/screenshots/4-take-down-hu000b.png` | HU000B: the take-down of a station many orbits rest on |
+| 7 | `docs/screenshots/5-map-es001g.png` | ES001G's partners on the map with 100 km fields of view, distance and bearing |
+| 8 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped, came back, and what their partners lost |
+| 9 | `docs/screenshots/7-country-hr.png` | Croatia's country page: the counts and every camera one by one with its state, orbits, partners and how many confirm alone |
 
 ## Criteria coverage
 | Criterion | Weight | Paragraph |
