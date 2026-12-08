@@ -9,7 +9,7 @@ Which meteor cameras of the Global Meteor Network work alone, which ones the net
 ## Description (-)
 Second Witness tells the owner of a meteor camera who confirms their meteors, who depends on their camera, and what to do next: talk to the partner it rests on, check its calibration, or turn it toward a camera that could share its sky.
 
-A meteor only gets an orbit when two cameras in different places saw it. In October 2026, 1,431 volunteer cameras <!-- src: tests.test_readme row "GMN cameras that uploaded data in October 2026" --> in 46 countries <!-- src: tests.test_readme row "Countries those cameras are in" --> uploaded to the Global Meteor Network (GMN), and nobody sees it as a network. In October 2026, 115 cameras <!-- src: python3 -m unittest tests.test_readme (row "Cameras running with no partner") --> detected meteors and shared none: ES000C uploaded all 31 nights <!-- src: tests.test_readme row "ES000C: nights uploaded" --> with 1,797 detections <!-- src: tests.test_readme row "ES000C: detections" --> and 0 orbits <!-- src: tests.test_readme row "ES000C: orbits" -->. 49% of the month's orbits rest on exactly two cameras <!-- src: python3 -c "import json; print(json.load(open('research/metrics-202610.json'))['two_station_share'])" -->: if HU000B stopped, 899 orbits <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" --> would lose their second witness. Between September and October 46 stations stopped <!-- src: tests.test_readme row "Stations that stopped since September" -->, and their partners were not told; NZ002C lost 408 shared meteors <!-- src: tests.test_readme row "NZ002C: shared meteors lost to stations that stopped" -->. The network is 18 islands <!-- src: tests.test_readme row "Islands in October 2026" --> that never confirm each other, and US004L alone ties 86 stations <!-- src: tests.test_readme row "US004L: stations cut off if it stops" --> to the rest of North America.
+A meteor only gets an orbit when two cameras in different places saw it. In October 2026, 1,431 volunteer cameras <!-- src: tests.test_readme row "GMN cameras that uploaded data in October 2026" --> in 46 countries <!-- src: tests.test_readme row "Countries those cameras are in" --> uploaded to the Global Meteor Network (GMN), and nobody sees it as a network. That month, 115 cameras <!-- src: python3 -m unittest tests.test_readme (row "Cameras running with no partner") --> detected meteors and shared none: ES000C uploaded all 31 nights <!-- src: tests.test_readme row "ES000C: nights uploaded" --> with 1,797 detections <!-- src: tests.test_readme row "ES000C: detections" --> and 0 orbits <!-- src: tests.test_readme row "ES000C: orbits" -->. 49% of the month's orbits rest on exactly two cameras <!-- src: python3 -c "import json; print(json.load(open('research/metrics-202610.json'))['two_station_share'])" -->: if HU000B stopped, 899 orbits <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" --> would lose their second witness. Between September and October 46 stations stopped <!-- src: tests.test_readme row "Stations that stopped since September" -->, and their partners were not told; NZ002C lost 408 shared meteors <!-- src: tests.test_readme row "NZ002C: shared meteors lost to stations that stopped" -->. The network is 18 islands <!-- src: tests.test_readme row "Islands in October 2026" --> that never confirm each other, and US004L alone ties 86 stations <!-- src: tests.test_readme row "US004L: stations cut off if it stops" --> to the rest of North America.
 
 **What connects to what.** Two stations are linked when both appear in the same trajectory of GMN's public monthly file. That graph of who actually saw the same meteor, not a map of fields of view, says what breaks: a station's take-down, the partner a camera depends on, the cameras running every night with nobody to confirm them, and, from GMN's 100 km fields of view, who could pair by turning, marked as an estimate.
 
@@ -40,6 +40,22 @@ https://youtu.be/t0qG6K5DvQY (1:59, public, English captions)
 **Third-party tools and data:** Global Meteor Network data (CC BY 4.0; cite the site and Vida et al. 2020 and 2021); links to GMN's meteor map (GPL-3.0, linked, not copied); GitHub Pages and Actions; video music "Event Horizon" by The Grey Room / Density & Time (YouTube Audio Library, no attribution required); video narration is a synthetic macOS voice.
 **AI tools:** an AI coding assistant helped write code, tests and documentation under the author's direction; every published figure comes from a command in the repo and every unit has tests.
 **Reused code:** none of the author's earlier code; Relate's WebAssembly build is vendored in `site/vendor/relate-wasm` as published by Relate.
+
+## Additional info (-)
+### Public GitHub repo URL
+https://github.com/gmassello/second-witness
+
+### Which Relate mode does your project use?
+Single file
+
+### Path to the persistent store in your repo
+store/gmn-202610.rl
+
+### Why did you choose this mode?
+One month of GMN pairs fits in a single .rl file that git carries and the relate CLI opens or loads from a URL with no server; twelve months ship as a GitHub Release asset, and the page and MCP server query the same file format.
+
+### I confirm my repo is public and Relate is running in my code
+Ticked by the author.
 
 ## Screenshots
 | # | Archivo | Que muestra |

@@ -16,8 +16,8 @@ Code status in one line: no product code yet; `docs/BRIEF.md` describes Second W
 |---|---|---|---|
 | Repo and CI | `gmassello/second-witness` @ `<sha>` | public, topics `relate` + `relate-neo4j-hackathon` | |
 | Site | https://gmassello.github.io/second-witness/ (Pages deploy twice a day, `gmn.rl` and `gmn-latest.rl` beside it) | ok | 2026-11-28 |
-| Submission | <public URL, not /edit> | | |
-| Gallery card | <gallery URL> | | |
+| Submission | https://devpost.com/software/second-witness-erj8w2 (submitted; editable until 2026-12-11 23:00 -03:00) | ok | 2026-12-08 |
+| Gallery card | https://relate.devpost.com/project-gallery (published at the deadline) | pending | |
 | Upstream PR | #<n> | | |
 | Second checkout | `~/<path>` branch `<branch>` | | |
 | Video | https://youtu.be/t0qG6K5DvQY (`t0qG6K5DvQY`, 1:59, public, English captions, chapters; v1 `iUrVa4ZNjDc` private) | ok | 2026-12-08 |
