@@ -100,11 +100,12 @@ function countUp(el, total, text = num) {
 }
 
 function mineRows(rows, onRemove) {
-  return h('ul', { class: 'mine' }, rows.map((r) => h('li', {},
+  return [h('ul', { class: 'mine' }, rows.map((r) => h('li', {},
     h('div', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, code(r.status)),
       onRemove ? [' ', h('button', { type: 'button', class: 'small', onclick: () => onRemove(r.station) }, tr('unfollow'))] : null),
     h('div', { class: 'small' }, tr('mine_row', { partners: num(r.partners), solo: num(r.solo_partners) })),
-    h('div', { class: 'muted small' }, verdictText(state.lang, state.register, r)))));
+    h('div', { class: 'muted small' }, verdictText(state.lang, state.register, r))))),
+    rows.some((r) => r.solo_partners > 0) ? h('p', { class: 'muted small' }, tr('confirms_alone_note')) : null];
 }
 
 function shareButton(codes) {
@@ -211,6 +212,8 @@ function station(v) {
       v.verdict ? h('p', { class: 'verdict' }, verdictText(state.lang, state.register, v.verdict)) : null,
       h('p', { class: 'status' }, code(s.status), ' · ', countryLink(s.country)),
       h('p', {}, tr('stats_row', { nights: num(s.nights), detections: num(s.detections), orbits: num(s.orbits), partners: num(v.partners.length), solo: num(s.solo_partners) })),
+      s.solo_partners > 0 ? h('p', { class: 'muted small' }, tr('confirms_alone_note')) : null,
+      s.status === 'pending' ? h('p', { class: 'note' }, tr('pending_note')) : null,
       monthLine(v),
       s.status === 'running_no_partner' && (!s.cause || s.cause === 'unknown') ? h('p', { class: 'note' }, tr('lonely_note')) : null,
       s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
