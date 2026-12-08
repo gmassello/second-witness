@@ -12,8 +12,11 @@ import {
 
 export type Card = { from: number; to: number; number: string; who: string; quote: string; quoted?: boolean };
 export type Panel = { title: string; command: string; lines: string[] };
+export type Focus = { from: number; to: number; x: number; y: number; scale: number };
 export type StoryProps = {
   base: string;
+  focus?: Focus[];
+  pulses?: number[];
   seconds: number;
   cards: Card[];
   relate: { from: number; to: number; query: string; cli: Panel; mcp: Panel };
@@ -164,12 +167,41 @@ const Architecture = () => {
   );
 };
 
+const Camera = ({ p }: { p: StoryProps }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = frame / fps;
+  let s = 1, cx = width / 2, cy = height / 2;
+  for (const f of p.focus ?? []) {
+    if (t < f.from || t > f.to) continue;
+    const k = Math.min(ease(t, f.from, f.from + 0.9), 1 - ease(t, f.to - 0.8, f.to));
+    s = 1 + (f.scale - 1) * k;
+    cx = width / 2 + (f.x - width / 2) * k;
+    cy = height / 2 + (f.y - height / 2) * k;
+  }
+  let pulse = 0;
+  for (const at of p.pulses ?? []) {
+    const q = (t - (at - 0.5)) / 1.0;
+    if (q > 0 && q < 1) pulse = Math.max(pulse, Math.sin(Math.PI * q));
+  }
+  const shrink = 1 - 0.1 * pulse;
+  return (
+    <AbsoluteFill style={{ background: BG }}>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${shrink})`, borderRadius: 24 * pulse, overflow: "hidden", boxShadow: pulse ? `0 0 0 ${2 * pulse}px ${ACCENT}` : undefined }}>
+        <div style={{ position: "absolute", inset: 0, transformOrigin: "0 0", transform: `translate(${width / 2}px, ${height / 2}px) scale(${s}) translate(${-cx}px, ${-cy}px)` }}>
+          <OffthreadVideo src={staticFile(p.base)} muted style={{ width, height, objectFit: "cover" }} />
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const Story = (p: StoryProps) => {
   const { fps } = useVideoConfig();
   const f = (s: number) => Math.round(s * fps);
   return (
     <AbsoluteFill style={{ background: BG }}>
-      <OffthreadVideo src={staticFile(p.base)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      <Camera p={p} />
       {p.cards.map((c, i) => (
         <Sequence key={i} from={f(c.from)} durationInFrames={f(c.to - c.from)}>
           <MessageCard card={c} />

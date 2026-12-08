@@ -1,6 +1,7 @@
 import { CalculateMetadataFunction, Composition, staticFile } from "remotion";
 import { Hook, HookProps, Shot } from "./Hook";
 import { Story, StoryProps } from "./Story";
+import { Intro } from "./Intro";
 
 const DEFAULT_SIZE: [number, number, number] = [1920, 1080, 30];
 
@@ -38,6 +39,7 @@ const storyMetadata: CalculateMetadataFunction<StoryProps> = async ({ props }) =
 
 export const RemotionRoot = () => (
   <>
+  <Composition id="Intro" component={Intro} width={1920} height={1080} fps={30} durationInFrames={270} />
   <Composition
     id="Story"
     component={Story}

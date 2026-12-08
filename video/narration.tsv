@@ -2,8 +2,6 @@ beat	gap	caption	speak
 0:00	0.3	Second Witness answers what camera owners ask on GMN's mailing list.	Second Witness answers what camera owners ask on G M N's mailing list.
 0:00	0.4	In October, 1,431 cameras in 46 countries uploaded to GMN.	In October, fourteen hundred thirty-one cameras in forty-six countries uploaded to G M N.
 0:00	0.4	Everything here is real: GMN's data, and messages its operators posted.	Everything here is real: G M N's data, and messages its operators posted.
-0:20	1.0	Relate keeps a year of the network in one file.
-0:20	0.4	The loader stores what Cypher cannot compute: islands and cut points.
 0:30	1.0	An operator in Spain asked if turning his camera north was worth it.
 0:30	0.4	ES001G has 2 partners, and only 1 confirms it alone.	E S zero zero one G has two partners, and only one confirms it alone.
 0:50	1.0	A neighbour then set up a new camera aimed at his.
@@ -14,6 +12,8 @@ beat	gap	caption	speak
 1:20	1.0	Every answer is a Cypher query on one Relate store.
 1:20	0.4	The same 16 queries run here, in the browser, through WebAssembly,	The same sixteen queries run here, in the browser, through Web Assembly,
 1:20	0.3	in the relate CLI, and in an MCP server for agents.	in the relate C L I, and in an M C P server for agents.
+1:30	1.0	Relate keeps a year of the network in one file.
+1:30	0.4	The loader stores what Cypher cannot compute: islands and cut points.
 1:36	1.0	Twice a day, GitHub Actions pulls GMN's new files, rebuilds the month and republishes.	Twice a day, GitHub Actions pulls G M N's new files, rebuilds the month, and republishes.
 1:44	1.0	Live since December 6, operators already use it and write about it.	Live since December sixth, operators already use it, and write about it.
 1:44	0.4	On launch day, they called it an excellent tool.

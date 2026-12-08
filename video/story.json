@@ -3,30 +3,30 @@
   "seconds": 105.4,
   "cards": [
     {
-      "from": 27.9,
-      "to": 33.0,
+      "from": 17.4,
+      "to": 22.6,
       "number": "#16512",
       "who": "an operator in Spain (ES001G)",
       "quote": "Thinking of turning his camera north: is it worth the effort?",
       "quoted": false
     },
     {
-      "from": 39.5,
-      "to": 44.6,
+      "from": 28.9,
+      "to": 33.9,
       "number": "#16516",
       "who": "a neighbour, setting up ES001N aimed at ES001G",
       "quote": "Nice to put a name to local stations."
     },
     {
-      "from": 45.3,
-      "to": 50.8,
+      "from": 34.7,
+      "to": 40.2,
       "number": "#16581",
       "who": "an operator in Brazil",
       "quote": "How does the 'lost a partner' tag work?"
     },
     {
-      "from": 57.2,
-      "to": 62.2,
+      "from": 46.7,
+      "to": 51.7,
       "number": "#16578",
       "who": "a UK coordinator",
       "quote": "Cameras in sparsely covered areas might benefit from repointing.",
@@ -41,8 +41,8 @@
     }
   ],
   "relate": {
-    "from": 66.8,
-    "to": 82.4,
+    "from": 56.2,
+    "to": 71.8,
     "query": "queries/take_down.cypher",
     "cli": {
       "title": "relate CLI",
@@ -62,12 +62,62 @@
     }
   },
   "arch": {
-    "from": 17.0,
-    "to": 27.5
+    "from": 71.8,
+    "to": 82.4
   },
   "insert": {
     "src": "video/out/actions.mp4",
     "from": 82.4,
     "to": 89.9
-  }
+  },
+  "focus": [
+    {
+      "from": 18.4,
+      "to": 23.4,
+      "x": 620,
+      "y": 560,
+      "scale": 1.7
+    },
+    {
+      "from": 24.0,
+      "to": 28.5,
+      "x": 600,
+      "y": 740,
+      "scale": 1.75
+    },
+    {
+      "from": 29.2,
+      "to": 34.2,
+      "x": 640,
+      "y": 700,
+      "scale": 1.75
+    },
+    {
+      "from": 35.4,
+      "to": 46.0,
+      "x": 820,
+      "y": 520,
+      "scale": 1.35
+    },
+    {
+      "from": 47.2,
+      "to": 56.0,
+      "x": 770,
+      "y": 760,
+      "scale": 1.25
+    },
+    {
+      "from": 90.6,
+      "to": 99.6,
+      "x": 900,
+      "y": 560,
+      "scale": 1.08
+    }
+  ],
+  "pulses": [
+    17.0,
+    28.7,
+    34.4,
+    46.4
+  ]
 }
