@@ -33,7 +33,7 @@ Relate 1.2.0 (CLI, WebAssembly build, relate-db), Cypher, Python 3 standard libr
 - https://github.com/gmassello/second-witness
 
 ## Video (-)
-https://youtu.be/iUrVa4ZNjDc (1:49, public, English captions)
+https://youtu.be/t0qG6K5DvQY (1:59, public, English captions)
 
 ## Statement (-)
 **Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser, the `relate-db` Python package for the MCP server, Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).

@@ -20,7 +20,7 @@ Code status in one line: no product code yet; `docs/BRIEF.md` describes Second W
 | Gallery card | <gallery URL> | | |
 | Upstream PR | #<n> | | |
 | Second checkout | `~/<path>` branch `<branch>` | | |
-| Video | https://youtu.be/iUrVa4ZNjDc (`iUrVa4ZNjDc`, 1:49, public, English captions) | ok | 2026-12-07 |
+| Video | https://youtu.be/t0qG6K5DvQY (`t0qG6K5DvQY`, 1:59, public, English captions, chapters; v1 `iUrVa4ZNjDc` still public) | ok | 2026-12-08 |
 | Deck | `docs/deck.pdf` sha256 `<hash>` | | |
 | Landing | <Pages URL> | | |
 
