@@ -103,7 +103,7 @@ A meteor only gets an orbit when two or more stations see it, so a GMN camera is
 - F7. **Country report** — merged into F2. (A4; R15)
 - F8. **Introduce** — A1 opens a station → sees "Talk to" with each station and its reason → copies the message, which carries the station's link, and posts it themselves on https://globalmeteornetwork.groups.io/g/main. (A1; R17, R18, R14, R11, R2)
 - F9. **Witness chain** — A1 or A2 picks two stations → the shortest chain of stations that shared meteors between them, with the count on each link, or "no chain" and why. (A1, A2; R19, R3)
-- F10. **History** — A1 opens a station or a country → "Last 12 months" → one row per month, with the months where a partner was lost or an island joined or split marked. (A1; R20, R21, R18)
+- F10. **History** — A1 opens a station or a country → "Last 12 months" → one row per month, newest first, with the months where a partner was lost or an island joined or split marked. (A1; R20, R21, R18)
 - F11. **My cameras** — A1 opens their station → "Follow" → the first screen lists it with its state beside their other cameras → A1 copies the list's link to open it on another device. (A1; R26, R27, R28)
 - F12. **Plan a new camera** — A1 enters a position and an aim → the installed cameras the new field would overlap, largest first, each with its km² and meteors, marked as an estimate → A1 opens one of them and its "Talk to". (A1; R29, R17)
 
