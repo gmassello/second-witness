@@ -108,6 +108,20 @@ test('Spain report: groups add up to its cameras', async () => {
   assert.ok(report.nearest.length >= 1);
 });
 
+test('country: every camera listed once, confirming first, and the closest-group rows only outside the largest group', async () => {
+  const es = await country.data(app, model.route('#/country/ES'));
+  assert.equal(es.cameras.length, es.report.stations);
+  assert.ok(es.cameras.every((r) => r.country === 'ES'));
+  assert.equal(new Set(es.cameras.map((r) => r.station)).size, es.cameras.length);
+  const first = es.cameras.findIndex((r) => r.status !== 'paired');
+  assert.ok(es.cameras.slice(0, first).every((r, i, a) => !i || a[i - 1].orbits >= r.orbits));
+  assert.ok(es.cameras.slice(first).every((r) => r.status !== 'paired'));
+  assert.deepEqual(es.nearest.map((n) => n.km), [470]);
+  const hr = await country.data(app, model.route('#/country/HR'));
+  assert.equal(hr.cameras.length, hr.report.stations);
+  assert.deepEqual(hr.nearest, []);
+});
+
 test('a station first seen this month is new, not lost or lonely', async () => {
   const v = await country.data(app, model.route('#/country/AU'));
   assert.ok(v.report.new.includes('AU000B'));

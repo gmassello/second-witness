@@ -201,3 +201,11 @@ export function crumbs(r) {
   if (r.view === 'history') return [home, { country: r.code, href: `#/country/${r.code}` }, { key: 'tab_history' }];
   return [home, { key: { changes: 'changes_title', last_night: 'last_night_title', mine: 'mine_title', chain: 'tab_chain' }[r.view] }];
 }
+
+const STATE_ORDER = ['paired', 'pending', 'running_no_partner', 'uploaded_zero', 'no_upload'];
+
+export function countryCameras(rows, country) {
+  const rank = (s) => { const i = STATE_ORDER.indexOf(s); return i < 0 ? STATE_ORDER.length : i; };
+  return rows.filter((r) => r.country === country)
+    .sort((a, b) => rank(a.status) - rank(b.status) || b.orbits - a.orbits || a.station.localeCompare(b.station));
+}

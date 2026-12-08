@@ -1,11 +1,15 @@
-import { cutoff } from '../model.js';
+import { cutoff, countryCameras } from '../model.js';
 
 export async function data(app, r, month = app.month) {
   const [report] = await app.run('country', { country: r.code, month });
   if (!report) return { view: 'not_found', code: r.code };
   const lonely = await app.run('lonely_cameras', { country: r.code, month });
+  const cameras = countryCameras(await app.run('cameras', { month }), r.code);
+  const [network] = await app.run('network', { month });
+  const main = network?.islands?.[0]?.island;
+  const nearest = report.nearest.filter((n) => n.island !== main);
   const info = app.monthInfo(month);
-  return { view: 'country', month: info, cutoff: cutoff(info), report, lonely, single: report.stations === 1 };
+  return { view: 'country', month: info, cutoff: cutoff(info), report, lonely, cameras, nearest, single: report.stations === 1 };
 }
 
 export function render(v, ui) {
@@ -21,15 +25,22 @@ export function render(v, ui) {
       h('p', {}, tr('country_three', { n: num(c.three_station_orbits) })),
       h('p', { class: 'links' }, h('a', { href: `#/history/country/${c.country}` }, tr('history_link'))),
       h('button', { type: 'button', class: 'noprint', onclick: () => window.print() }, tr('print'))),
+    h('section', { class: 'card' },
+      h('h2', {}, tr('groups_title', { n: num(c.stations) })),
+      h('ul', {},
+        h('li', {}, tr('group_paired', { n: num(g.paired), single: num(c.single_partner.length) })),
+        h('li', {}, tr('group_running_no_partner', { n: num(g.running_no_partner) })),
+        h('li', {}, tr('group_uploaded_zero', { n: num(g.uploaded_zero) })),
+        h('li', {}, tr('group_no_upload', { n: num(g.no_upload) }))),
+      c.single_partner.length ? h('p', { class: 'small' }, `${tr('single_partner_list')}: `, c.single_partner.flatMap((s, i) => [i ? ', ' : '', stationLink(s)])) : null,
+      h('div', { class: 'tablewrap' }, h('table', {},
+        h('thead', {}, h('tr', {}, ['camera', 'state', 'orbits', 'partners', 'solo'].map((k) => h('th', { scope: 'col' }, tr(`col_${k}`))))),
+        h('tbody', {}, v.cameras.map((r) => h('tr', {},
+          h('th', { scope: 'row' }, stationLink(r.station)),
+          h('td', {}, ui.code(r.status), r.change ? [' ', h('strong', { class: 'badge' }, ui.code(r.change))] : null,
+            r.status === 'running_no_partner' ? [' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))] : null),
+          h('td', {}, num(r.orbits)), h('td', {}, num(r.partners)), h('td', {}, num(r.solo_partners)))))))),
     h('div', { class: 'grid' },
-      h('section', { class: 'card' },
-        h('h2', {}, tr('groups_title', { n: num(c.stations) })),
-        h('ul', {},
-          h('li', {}, tr('group_paired', { n: num(g.paired), single: num(c.single_partner.length) })),
-          h('li', {}, tr('group_running_no_partner', { n: num(g.running_no_partner) })),
-          h('li', {}, tr('group_uploaded_zero', { n: num(g.uploaded_zero) })),
-          h('li', {}, tr('group_no_upload', { n: num(g.no_upload) }))),
-        c.single_partner.length ? h('p', { class: 'small' }, `${tr('single_partner_list')}: `, c.single_partner.flatMap((s, i) => [i ? ', ' : '', stationLink(s)])) : null),
       h('section', { class: 'card' },
         h('h2', {}, tr('islands_country', { n: num(c.islands.length) })),
         v.single ? h('p', {}, tr('no_island_to_split')) : null,
@@ -37,8 +48,8 @@ export function render(v, ui) {
         list(c.cut_points, (p) => h('li', {}, stationLink(p.station), ' ', tr('cut_row', { n: num(p.cut_off) }))),
         h('h3', {}, tr('neighbours_title')),
         c.neighbours.length ? h('p', {}, c.neighbours.flatMap((n, i) => [i ? ', ' : '', countryLink(n)]), ' · ', tr('cross_border', { n: num(c.cross_border_meteors) })) : h('p', { class: 'muted' }, tr('no_neighbours')),
-        h('h3', {}, tr('nearest_title')),
-        list(c.nearest, (n) => h('li', {}, stationLink(n.station), ' – ', stationLink(n.other), ' ', tr('km', { n: num(n.km) }))))),
+        v.nearest.length ? [h('h3', {}, tr('nearest_title')),
+          list(v.nearest, (n) => h('li', {}, stationLink(n.station), ' – ', stationLink(n.other), ' ', tr('km', { n: num(n.km) })))] : null)),
     h('div', { class: 'grid' },
       h('section', { class: 'card' },
         h('h2', {}, tr('lost_new_title')),
