@@ -39,8 +39,26 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download --repo "$GITHUB_REPOSITORY" --pattern gmn.rl --dir store --clobber
+      - name: Restore the last scheduled partial store (push only)
+        if: github.event_name == 'push'
+        uses: actions/cache/restore@v4
+        with:
+          path: store/gmn-latest.rl
+          key: gmn-latest-${{ github.run_id }}
+          restore-keys: gmn-latest-
       - name: Current month (partial)
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
+          if [ "$EVENT" = push ] && [ -s store/gmn-latest.rl ]; then
+            cp store/gmn-latest.rl "$RUNNER_TEMP/probe.rl"
+            newest=$(relate --database "$RUNNER_TEMP/probe.rl" --jsonl "MATCH (m:Month) RETURN max(m.id) AS id" | python3 -c "import sys, json; print(next((json.loads(l)['id'] for l in sys.stdin if l.startswith('{\"id\"')), ''))")
+            if [ "$newest" = "$(date -u +%Y%m)" ]; then
+              echo "reusing cached partial store ($newest); GMN is queried by the scheduled runs"
+              exit 0
+            fi
+            echo "cached partial store is for ${newest:-nothing}, rebuilding"
+          fi
           if ! python3 load/build.py --partial; then
             echo "::warning::no partial month published today; the page shows the latest release"
             cp store/gmn.rl store/gmn-latest.rl
@@ -58,6 +76,12 @@ jobs:
           test -s site/gmn.rl
           test -s site/gmn-latest.rl
           test -f site/queries/take_down.cypher
+      - name: Save the partial store for pushes
+        if: github.event_name != 'push'
+        uses: actions/cache/save@v4
+        with:
+          path: store/gmn-latest.rl
+          key: gmn-latest-${{ github.run_id }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
