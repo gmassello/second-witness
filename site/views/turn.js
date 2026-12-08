@@ -1,4 +1,4 @@
-import { cutoff } from '../model.js';
+import { cutoff, needsTurn } from '../model.js';
 
 export async function data(app, r, month = app.month) {
   const [station] = await app.run('take_down', { station: r.code, month });
@@ -17,11 +17,12 @@ export function render(v, ui) {
       ui.monthLine(v),
       h('p', { class: 'note' }, tr('turn_estimate', { code: s.station }))),
     h('section', { class: 'card' },
+      needsTurn(s) ? null : h('p', {}, tr('turn_not_needed', { code: s.station, solo: num(s.solo_partners) })),
       v.rows.length ? h('ul', { class: 'partners' }, v.rows.map((r) => h('li', {},
         h('div', {}, stationLink(r.other), ' ', tr('km', { n: num(r.km) }), h('strong', { class: 'badge' }, tr('estimate'))),
         h('div', {}, tr('turn_row', { from: num(r.az), to: num(r.to_az), deg: num(r.turn_deg), km2: num(r.km2) })),
         h('div', { class: 'muted small' }, tr('aims', { code: s.station, az: num(r.az), alt: num(r.alt), other: r.other, oaz: num(r.other_az), oalt: num(r.other_alt) }),
           ' · ', tr('fov_date', { date: r.fov_date }), r.aim_changed ? h('strong', { class: 'badge' }, tr('aim_changed')) : null))))
-        : h('p', { class: 'muted' }, tr('turn_none')),
+        : needsTurn(s) ? h('p', { class: 'muted' }, tr('turn_none')) : null,
       ui.credit()));
 }

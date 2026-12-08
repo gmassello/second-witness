@@ -184,8 +184,9 @@ function home(v) {
   const lonely = h('section', { class: 'card' },
     h('h2', {}, `${tr('lonely_title')} (${num(running.length)})`),
     h('p', { class: 'note' }, tr('lonely_note')),
-    h('ol', { class: 'lonely' }, running.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })),
+    h('ol', { class: 'lonely' }, (state.lonelyAll ? running : running.slice(0, LONELY_FIRST)).map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })),
       r.cause && r.cause !== 'unknown' ? [' ', h('strong', { class: 'badge', title: tr(`cause_${r.cause}`) }, code(`cause_${r.cause}`))] : null, ' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))))),
+    !state.lonelyAll && running.length > LONELY_FIRST ? h('button', { type: 'button', class: 'small', onclick: () => { state.lonelyAll = true; render(); } }, tr('show_all', { n: num(running.length) })) : null,
     outside.length ? [h('h3', {}, `${tr('not_in_pipeline_title')} (${num(outside.length)})`), h('p', { class: 'note' }, tr('not_in_pipeline_note')),
       h('ol', { class: 'lonely' }, outside.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })))))] : null,
   );
@@ -255,8 +256,11 @@ function trapped(r) {
     h('button', { type: 'button', onclick: () => location.reload() }, tr('reload')));
 }
 
+const LONELY_FIRST = 15;
 let lastHash = null;
 async function render() {
+  const moved = location.hash !== lastHash;
+  if (moved) { lastHash = location.hash; state.lonelyAll = false; }
   paintChrome();
   if (!state.app) return;
   const route = model.route(location.hash);
@@ -272,7 +276,7 @@ async function render() {
   pendingCamera = null;
   const body = r.trap ? trapped(r) : r.view === 'error' ? h('p', { role: 'alert' }, tr('error', { message: r.message })) : paint(r);
   main.replaceChildren(...[crumbNav(route), r.view === 'not_found' ? null : tabNav(route), body].filter(Boolean));
-  if (location.hash !== lastHash) { lastHash = location.hash; window.scrollTo(0, 0); }
+  if (moved) window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
 }
 

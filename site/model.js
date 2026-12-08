@@ -209,3 +209,7 @@ export function countryCameras(rows, country) {
   return rows.filter((r) => r.country === country)
     .sort((a, b) => rank(a.status) - rank(b.status) || b.orbits - a.orbits || a.station.localeCompare(b.station));
 }
+
+export function needsTurn(s) {
+  return !(s.status === 'paired' && s.solo_partners >= 2);
+}

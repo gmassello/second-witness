@@ -38,3 +38,9 @@ test('nav: every crumb and tab key has copy in both languages', () => {
   const keys = new Set(hashes.flatMap((x) => at(x).map((c) => c.key).filter(Boolean)));
   for (const k of keys) for (const lang of ['en', 'es']) assert.ok(TEXT[lang][k], `${lang}.${k}`);
 });
+
+test('turn: a paired camera with two or more partners confirming alone does not need to turn', () => {
+  assert.equal(model.needsTurn({ status: 'paired', solo_partners: 52 }), false);
+  assert.equal(model.needsTurn({ status: 'paired', solo_partners: 1 }), true);
+  assert.equal(model.needsTurn({ status: 'running_no_partner', solo_partners: 0 }), true);
+});
