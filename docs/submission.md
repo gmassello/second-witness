@@ -89,6 +89,19 @@ I built Second Witness alone, end to end: the idea, after reading what camera op
 | 8 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped, came back, and what their partners lost |
 | 9 | `docs/screenshots/7-country-hr.png` | Croatia's country page: the counts and every camera one by one with its state, orbits, partners and how many confirm alone |
 
+## Gallery captions (-)
+In gallery order, one per row of `## Screenshots`.
+
+1. Relate running: the page (WebAssembly), the relate CLI and the MCP server return the same rows for ES001G
+2. How Second Witness uses Relate: one store, 16 shared Cypher queries, three ways to run them
+3. Home: pick your camera; the network's islands and the cameras running with no partner
+4. ES001G: one-sentence verdict, what the network loses if it stops, partners with trajectory IDs as proof
+5. AU0047: cameras it could pair with by turning, marked as an estimate
+6. HU000B: 899 orbits would lose their second witness if it stopped <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" -->
+7. ES001G's partners on the map, with 100 km fields of view
+8. What changed this month: stations that stopped, came back, and what their partners lost
+9. Croatia: every camera of the country, with its state, orbits and partners
+
 ## Criteria coverage
 | Criterion | Weight | Paragraph |
 |---|---|---|
