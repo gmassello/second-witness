@@ -34,7 +34,7 @@ python3 -m unittest tests.test_readme   # every number in README.md against the 
 # type-check: none — plain JavaScript and Python, no type checker added
 # deploy (U11): push to main, or `gh workflow run pages.yml`; .github/workflows/pages.yml publishes site/ on Pages on every push and twice a day (06:23 and 18:23 UTC; GitHub delays or skips scheduled runs),
 # with the latest release's gmn.rl, the current month from `python3 load/build.py --partial` (gmn-latest.rl, never committed) and a content check;
-# only scheduled and manual runs query GMN and cache gmn-latest.rl: a push reuses that cache when it holds the current UTC month, else it rebuilds;
+# a push reuses the cached gmn-latest.rl when it holds the current UTC month; any run that had to query GMN (schedule, manual, or a push with no usable cache) saves it;
 # `python3 load/export.py --stamp <sha>-<run>` versions every code, style, data and query URL of the deployed copy, so a browser never mixes versions
 # monthly (U11): .github/workflows/monthly.yml runs `python3 load/build.py --monthly` daily: releases the previous month from day 15,
 # or rebuilds and replaces the latest release when a closed month's Last-Modified changed (ADR-0007); `gh workflow run monthly.yml -f today=2026-12-15`

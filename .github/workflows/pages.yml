@@ -47,6 +47,7 @@ jobs:
           key: gmn-latest-${{ github.run_id }}
           restore-keys: gmn-latest-
       - name: Current month (partial)
+        id: partial
         env:
           EVENT: ${{ github.event_name }}
         run: |
@@ -59,6 +60,7 @@ jobs:
             fi
             echo "cached partial store is for ${newest:-nothing}, rebuilding"
           fi
+          echo "built=true" >> "$GITHUB_OUTPUT"
           if ! python3 load/build.py --partial; then
             echo "::warning::no partial month published today; the page shows the latest release"
             cp store/gmn.rl store/gmn-latest.rl
@@ -79,7 +81,7 @@ jobs:
           test -s site/gmn-latest.rl
           test -f site/queries/take_down.cypher
       - name: Save the partial store for pushes
-        if: github.event_name != 'push'
+        if: steps.partial.outputs.built == 'true'
         uses: actions/cache/save@v4
         with:
           path: store/gmn-latest.rl
