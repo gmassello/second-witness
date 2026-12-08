@@ -148,6 +148,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Tests:**
   - happy: ES000C's history → its October 2026 row shows 31 nights, 1,797 detections and 0 orbits. Covers AE21.
   - happy: Spain's history → 12 months listed, October's two-station share equals AE9's. Covers AE22.
+  - happy: BR001W's history → October 2026 is marked "lost a partner" and names BR000R, 10 meteors shared in September; a partner that still pairs with others is not counted. Covers AE36.
   - edge: a station that started in June → no rows before June, not zeros
   - error: one month's file missing at GMN → the rebuild stops naming the month; the published store stays as it was
 
