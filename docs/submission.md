@@ -57,6 +57,9 @@ One month of GMN pairs fits in a single .rl file that git carries and the relate
 ### I confirm my repo is public and Relate is running in my code
 Ticked by the author.
 
+## Contribution (-)
+I built Second Witness alone, end to end: the idea, after reading what camera operators ask on the Global Meteor Network mailing list; the loader that turns GMN's public trajectory files into a single-file Relate store, with islands, cut points and "could pair" computed once a month; the sixteen shared Cypher queries; the static page that runs them in the browser through Relate's WebAssembly build; the MCP server on relate-db; the tests that keep the CLI, the page and the MCP returning equal rows; the GitHub Actions that refresh the data twice a day; and the demo video. I also announced it on GMN's list, answered operators' questions there, and turned their feedback into changes on the live page. An AI coding assistant helped write code, tests and docs under my direction.
+
 ## Screenshots
 | # | Archivo | Que muestra |
 |---|---|---|
