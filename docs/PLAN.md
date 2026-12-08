@@ -340,6 +340,20 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - edge: a station new this month is `new`, not back
   - edge: a station with no detections the month before is not back
 
+### U23. Labels, navigation and the country's cameras after the launch
+- **Goal:** the page says what its labels mean ("lost a partner" names the partner that went silent, "confirms alone", "pending", "replaced at the same site?"), a breadcrumb and one row of station tabs replace the scattered link rows, the history lists the newest month first, the country page lists its cameras one by one, "who could turn" tells a well-paired camera it does not need to turn, the home page shows the first 15 lonely cameras, and every deploy versions every page file (D32, D33)
+- **Covers:** R10, R14, R15, R20, R27, R28 · F2, F6, F10
+- **Files:** `queries/station_history.cypher`, `site/model.js`, `site/app.js`, `site/text.js`, `site/index.html`, `site/style.css`, `site/views/history.js`, `site/views/country.js`, `site/views/turn.js`, `site/views/changes.js`, `site/views/map.js`, `load/export.py`, `.github/workflows/pages.yml`, `mcp/server.py`, `tests/test_history.py`, `tests/nav.test.mjs`, `tests/views.test.mjs`, `tests/test_export.py`
+- **Notes:** asked on GMN's list (#16581, answered in #16583); no new query: the country's cameras come from `cameras.cypher` and the largest group from `network.cypher`; the stored value `possibly_moved` keeps its name; a push reuses the last scheduled run's current-month store from the Actions cache
+- **Depends on:** U8, U18, U19
+- **Status:** done (2026-12-08)
+- **Tests:**
+  - happy: BR001W's history → October 2026 names BR000R, 10 meteors shared in September. Covers AE36.
+  - happy: `crumbs` and `stationTabs` for every route kind; only the current tab is marked
+  - happy: Spain's country page lists its cameras once each, confirming first by orbits, and keeps its 470 km closest group; Croatia's has none
+  - edge: a paired camera with two or more partners confirming alone does not need to turn; one with a single one still gets the list
+  - edge: the deployed copy carries one version token on every relative import, `index.html`'s style and script and `model.js`'s `VERSION`, and none on the vendored Relate build
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|

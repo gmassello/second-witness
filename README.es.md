@@ -28,6 +28,8 @@ Cada link abre un ejemplo real en la página publicada:
 | ¿Qué cambió desde el mes pasado? (coordinadores) | [Cambios](https://gmassello.github.io/second-witness/#/changes) |
 | ¿Qué tan frágil es mi país? (coordinadores) | [España](https://gmassello.github.io/second-witness/#/country/ES) |
 
+La página de un país lista todas sus cámaras, una fila por cámara con su estado, órbitas, parejas y cuántas confirman solas ([Croacia](https://gmassello.github.io/second-witness/#/country/HR)). En "Quién podría girar", una cámara con dos o más parejas que la confirman solas ve que no necesita girar.
+
 Una pareja **confirma sola** cuando algunos meteoros de tu cámara los vieron solo ellas dos: si esa pareja se apaga, esas órbitas se pierden. Con 2 parejas y 1 que confirma sola, tus órbitas dependen de esa.
 
 En la historia de 12 meses, **perdió una pareja** marca el mes en que una cámara que compartía meteoros con esta el mes anterior no confirmó ningún meteoro con ninguna cámara, y la nombra con los meteoros que compartían ([BR001W](https://gmassello.github.io/second-witness/#/history/station/BR001W) en octubre de 2026). Una pareja que solo dejó de emparejarse con esta cámara pero sigue confirmando con otras no cuenta; una cámara que se queda sin ninguna pareja se marca **sin pareja**.

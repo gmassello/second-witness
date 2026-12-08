@@ -161,6 +161,9 @@ Every interactive component has a visible `:focus-visible` style: `outline: 2px 
 | Link | `--accent`, underline offset 2px | underline thickness 2px | ring | — | — | — |
 | Status badge | `--badge-bg` bg, `--badge` text, `--radius-pill`, padding `2px 8px`, `--fs-xs` 500 | — | — | — | — | — |
 | Header / nav | `--surface`, bottom 1px `--line`, height of at least 56px, title `--fs-body` 600 | — | — | — | — | — |
+| Breadcrumb (`nav.crumbs`) | an `<ol>` in `--fs-sm` `--muted`, items joined by a `›` in `--muted`; links `--accent`; the current page as `<span aria-current="page">` in `--text` | link underline 2px | ring | — | — | — |
+| Station tabs (`nav.station-tabs`) | a row of links over a 1px `--line` bottom border, `8px 12px`, `--fs-sm` `--muted`, wraps on a phone | `--text` | ring | — | — | — |
+| Station tab, current | `aria-current="page"`, `--accent` text 600, 2px `--accent` bottom border | — | ring | — | — | — |
 | Search results list | `--surface`, 1px `--line`, `--radius`, rows `6px 10px` | row `--surface-2` | row ring | — | "…" row in `--muted` | "no match" row in `--muted` |
 | Ranked list (`.lonely`, partners) | rows separated by 1px `--line`; code in mono, figure in `--muted` with tabular numbers | — | — | — | — | — |
 | Table | header `--surface-2`, cells `6px 8px`, row border `--line` | row `--surface-2` | — | — | — | — |
@@ -173,10 +176,11 @@ There is no `docs/UX.md`. The screens are the routes of `site/model.js` `route()
 
 | Screen (route) | Components |
 |---|---|
-| Header (every screen) | title and tagline, search, three segmented toggles: language (globe icon, then EN and ES as text), theme (sun and moon, icon only), register (speech bubble + Plain, `</>` + Technical; the text hides under 420px) |
+| Header (every screen) | title and tagline, links to the whole network, my cameras (only when some are followed) and what changed, search, three segmented toggles: language (globe icon, then EN and ES as text), theme (sun and moon, icon only), register (speech bubble + Plain, `</>` + Technical; the text hides under 420px) |
 | Home (`#/`) | header/nav, the stripe band (once), a card with the Display counter (islands), a ranked list of lonely cameras with status badges, a note, search |
-| Station (`#/station/<CODE>`) | card with H1 and code in mono, ranked partner list, status badge, cause note, links to the map, could turn, talk to and history |
-| Country (`#/country/<CC>`) | card, table of stations, badges |
+| Every screen but home | breadcrumb (whole network › country › station › page) above the content; a station's screens (station, could turn, map, talk to, history, chain) also share the station tabs |
+| Station (`#/station/<CODE>`) | card with H1 and code in mono, ranked partner list, status badge, cause note, the notes for "confirms alone" and "pending" |
+| Country (`#/country/<CC>`) | card, the counts and a table of every camera (state, change badge, orbits, partners, confirm alone), badges |
 | Could turn (`#/turn/<CODE>`) | card, ranked list with figures |
 | Talk to (`#/talk/<CODE>`) | card, ranked list, the message textarea (text input style, mono), secondary "copy" button |
 | Changes (`#/changes`) | card, table |

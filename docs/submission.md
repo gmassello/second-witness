@@ -13,7 +13,7 @@ A meteor only gets an orbit when two cameras in different places saw it. The Glo
 
 **What connects to what.** Two stations are linked when both appear in the same trajectory of GMN's public monthly file. That graph of who actually saw the same meteor, not a map of fields of view, says what breaks: a station's take-down, the partner a camera depends on, the cameras running every night with nobody to confirm them, and, from GMN's 100 km fields of view, who could pair by turning, marked as an estimate.
 
-**How to use it.** Open https://gmassello.github.io/second-witness/, pick your country and camera or type its code. Its page says in one sentence how it is doing and the next step; Follow keeps it on your home page, and a link carries your list to another device. Coordinators get what changed since last month (who stopped, who came back), a country report and a 12-month history. English or Spanish, light or dark, plain or technical. No account: the page is static files and runs in the browser.
+**How to use it.** Open https://gmassello.github.io/second-witness/, pick your country and camera or type its code. Its page says in one sentence how it is doing and the next step; Follow keeps it on your home page, and a link carries your list to another device. Coordinators get what changed since last month (who stopped, who came back), a country report that lists every camera, and a 12-month history that names the partner a camera lost. A breadcrumb and one row of tabs per station move between the answers. English or Spanish, light or dark, plain or technical. No account: the page is static files and runs in the browser.
 
 **How it uses Relate.** One month of pairs is a single-file `.rl` store committed to the repo; twelve months are a release asset that `relate --load <url>` opens without cloning. Relate 1.2.0 has no graph algorithms, so the loader computes islands, cut points and "could pair" once a month and stores them; every answer is then live Cypher (`allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to). The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the `relate` CLI, the page (Relate's WebAssembly build) and an MCP server on `relate-db` with nine read-only tools for a coding agent.
 
@@ -43,11 +43,12 @@ https://youtu.be/iUrVa4ZNjDc (1:49, public, English captions)
 | # | Archivo | Que muestra |
 |---|---|---|
 | 1 | `docs/screenshots/1-home.png` | Home: your camera picker, what it is and for whom, the questions with live examples, the network's islands and the cameras running with no partner |
-| 2 | `docs/screenshots/2-station-es001g.png` | A camera's page: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
+| 2 | `docs/screenshots/2-station-es001g.png` | A camera's page, with the breadcrumb and the station tabs: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
 | 3 | `docs/screenshots/3-turn-au0047.png` | AU0047, months with no orbit: five cameras it could pair with by turning, each with the turn and the shared sky, marked as an estimate |
 | 4 | `docs/screenshots/4-take-down-hu000b.png` | HU000B: the take-down of a station many orbits rest on |
 | 5 | `docs/screenshots/5-map-es001g.png` | ES001G's partners on the map with 100 km fields of view, distance and bearing |
 | 6 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped, came back, and what their partners lost |
+| 7 | `docs/screenshots/7-country-hr.png` | Croatia's country page: the counts and every camera one by one with its state, orbits, partners and how many confirm alone |
 
 ## Criteria coverage
 | Criterion | Weight | Paragraph |

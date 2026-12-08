@@ -75,6 +75,7 @@ Initial state: the owner of ES000C opens `#/station/ES000C` from a bookmark.
 Initial state: the owner of ES001G, who asked on the list whether turning north is worth it (D18), opens "who could turn".
 1. The view lists installed cameras nearby, each with both cameras' current aim, the turn in degrees and the overlap in km², marked as an estimate; the first is ES0019 (turn 167°, 102,572 km²).
 2. For ES000C, which runs alone, at least one camera is listed the same way.
+3. For HR002X, paired with 52 partners that confirm it alone, the view says it does not need to turn.
 
 | Criterion | How it is proven |
 |---|---|
@@ -151,6 +152,7 @@ Initial state: October 2026; the owner picks their camera and a German one.
 
 ### F2. Where is the network fragile — R8, R10, R12, R15, R21 (coordinator)
 1. Spain's report: its island with Portugal, the nearest other island about 470 km away, 94% of its orbits on two stations.
+2. Every camera of the country is listed once, confirming first by orbits; a country inside the large European group (Croatia) shows no closest-group pairs.
 
 | Criterion | How it is proven |
 |---|---|

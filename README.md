@@ -35,11 +35,13 @@ What each answer shows, from GMN's own data:
 - **What changed**: stations that stopped since last month and what their partners lost.
 - **Why a camera is lonely, and last night**: in the current month, a probable cause per camera running with no partner, late or dark (clock not synchronized, under half the night recorded, cloudy, upload failure, decommissioned, old calibration, or unknown), read from GMN's weblog and nightly summary with the night and file it came from; and the pairs of GMN's latest daily file, with the UTC range it spans and the pairs that are new against last month.
 - **Confirms alone**: a partner confirms alone when some of the camera's meteors were seen only by the two of them, so if that partner stops those orbits are lost. With 2 partners and 1 confirming alone, the camera's orbits depend on that one.
-- **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate.
-- **Who to talk to**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
+- **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate. A paired camera with two or more partners that confirm it alone is told it does not need to turn.
+- **Partners on the map**: station codes with a reason, and an optional English message for GMN's mailing list with numbers from the store only.
 - **Partners on the map**: for any station, an SVG map (no basemap) with a line to each partner, thicker with more shared meteors, the 100 km fields of view the store holds, and each partner's distance and bearing; cameras at one site are one point.
 - **12-month history**: nights, detections, orbits and partners per month. **Lost a partner** marks a month when a camera that shared meteors with this one the month before confirmed no meteor with any camera, and names it with the meteors they shared ([BR001W](https://gmassello.github.io/second-witness/#/history/station/BR001W) in October 2026). A partner that only stopped pairing with this camera but still pairs with others does not count; a camera left with no partner at all is marked **no partner**.
-- **Country report and witness chain**.
+- **Country report**: every camera of the country, one row each with its state, orbits, partners and how many confirm alone ([Croatia](https://gmassello.github.io/second-witness/#/country/HR)), above its groups, cut points, neighbours and changes; the closest camera of another group only for a country outside the large European group.
+- **Witness chain** between two stations.
+- **Labels say what they mean** on the page: "confirms alone", "pending" (started less than 3 nights ago) and "replaced at the same site?" (a code that stopped while a new one appeared at the same place, since a camera keeps its code when it moves within a country) each carry a one-line note.
 
 ## What GMN members said
 
