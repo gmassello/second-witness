@@ -1,12 +1,12 @@
 # Pending — Relate by Neo4j Hackathon close
 
 Deadline: **2026-12-11 18:00 -08:00** (2026-12-11 23:00 -03:00). Competition:
-<https://relate.devpost.com/> · Submission: not yet (not registered) · PR: none.
+<https://relate.devpost.com/> · Submission: [submitted](https://devpost.com/software/second-witness-erj8w2) 2026-12-08 · PR: none.
 
 Stages (from `/details/dates`; `/rules` agrees on the days, see `docs/HACKATHON.md` § Timeline): submissions until
 2026-12-11 18:00 -08:00, judging 2026-12-11 18:15 -08:00 → 2026-12-16 23:45 -08:00, winners 2026-12-17 18:00 -08:00.
 
-Code status in one line: no product code yet; `docs/BRIEF.md` describes Second Witness, and `research/` holds the measurements behind it (`research/metrics-202610.json`).
+Code status in one line: live at https://gmassello.github.io/second-witness/ since 2026-12-06, refreshed twice a day; U1 to U19 and U21 to U23 built, full suite green in CI.
 
 ---
 
