@@ -22,6 +22,7 @@ The owner's questions, and the flow that answers each today:
 | 8 | Which month am I looking at? | #16584 | R32 (U27): default month, month menu, `?m=` |
 | 9 | Was that camera my partner before? | #16585 | R33 (U26) |
 | 10 | Where is my country thin? (coordinator) | #16578 | R34 (U28) |
+| 11 | My camera can only turn a little | #16585 | R35 (U25) |
 
 ## Features
 
@@ -47,6 +48,7 @@ The owner's questions, and the flow that answers each today:
 | Default month and month menu | R32 (U27) | A1, A4 | done | Usefulness | yes |
 | Earlier partner on who could turn | R33 (U26) | A1 | done | Usefulness | yes |
 | Few partners first on a country's page | R34 (U28) | A4 | done | Usefulness | yes |
+| Partial turn on who could turn | R35 (U25) | A1 | done | Usefulness | yes |
 
 ## Happy paths
 
@@ -226,6 +228,16 @@ Initial state: October 2026; the UK coordinator who asked on the list about spar
 | Criterion | How it is proven |
 |---|---|
 | AE40 | `tests/views.test.mjs` "country: few partners first…"; checked in Chrome on the local page |
+
+### Partial turn — R35 (no flow in the BRIEF)
+Initial state: the published page in December 2026; the owner of US003K, whose camera is fixed to a wall (#16585), opens who could turn.
+1. Above the list: the best camera turning at most 45° and at most 90°.
+2. Each candidate whose full turn is over 45° adds "If it can only turn a little: N km² with 45°, M km² with 90°". On 2026-12-09, CAWEC3 (full turn 165°, 6,781 km²) kept 6,768 km² with 45°.
+3. Months built before the unit carry no capped values, and the line is left out.
+
+| Criterion | How it is proven |
+|---|---|
+| AE41 | `tests/test_graph.py` `test_ae41_a_capped_turn_shares_no_more_sky_than_the_full_turn`; `load/geometry.py` self-check; checked in Chrome on the local page with December's store |
 
 ### F12. Plan a new camera — R29 (deferred: U20 cut)
 Initial state: October 2026; an owner who wants a second camera at ES001G's site.

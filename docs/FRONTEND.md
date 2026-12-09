@@ -29,7 +29,7 @@ exported. How that data is produced is in [BACKEND.md](BACKEND.md); the visual t
    - loads the stats, then the default month's pairs (`defaultMonth`: the current month once it has 15 days, before that the latest closed month), in chunks of 700 rows with a pause between them;
    - rebuilds `LINK`.
 
-   Older months and countries' partners load lazily when a view needs them: the 12-month history and who could turn, which marks a candidate that was already a partner. Each step updates the
+   Older months and countries' partners load lazily when a view needs them: the 12-month history and who could turn, which marks a candidate that was already a partner and, when the month has them, shows the overlap with the turn capped at 45° and 90° and the best camera within each cap. Each step updates the
    loading line in words ("Loading who confirms whom in 2026-12…").
 3. When the data is in, the first `render()` paints the route and the picker fills. A missing
    `stats.json` shows `data_missing`; a WASM trap shows a reload card with the equivalent `relate`

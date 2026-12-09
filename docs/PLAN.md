@@ -402,6 +402,17 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: the United Kingdom in October 2026 → UK000B, UK001E, UK003V first. Covers AE40.
   - edge: cameras that upload nothing go last; a paired camera with one partner that confirms alone gets the turn link
 
+### U25. Partial turn on who could turn
+- **Goal:** each turn candidate carries the overlap with the turn capped at 45° and at 90°, and the page names the best candidate within each cap
+- **Covers:** R35
+- **Files:** `load/geometry.py`, `load/build.py`, `queries/could_turn.cypher`, `site/views/turn.js`, `site/text.js`, `mcp/server.py`, `tests/test_graph.py`
+- **Notes:** asked on GMN's list (#16585); the capped turn keeps the direction of the full turn; besides the top 5 by full overlap, the loader keeps the best candidate at 45° and at 90°; months built before this unit carry nulls and the page leaves the line out, so the October fixture was not rebuilt (an offline rebuild would read December's newer fields of view and move 401 rows)
+- **Depends on:** U6, U26
+- **Status:** done (2026-12-09)
+- **Tests:**
+  - happy: a lonely camera turning about 90° → km² at 45° ≤ at 90° ≤ full. Covers AE41.
+  - edge: `geometry.py` self-check on the synthetic squares; a turn under 45° keeps the full overlap at both caps
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -417,6 +428,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | done | U27 | default month and month menu (R32), asked on GMN's list (#16584); 2026-12-09 |
 | done | U26 | earlier partner on who could turn (R33), asked on GMN's list (#16585); 2026-12-09 |
 | done | U28 | few partners first on a country's page (R34), asked on GMN's list (#16578); 2026-12-09 |
+| done | U25 | partial turn on who could turn (R35), asked on GMN's list (#16585); 2026-12-09 |
 | cut | U20 | where to put a new camera (D10, D16): never started; R29 moved to Deferred in the BRIEF on 2026-12-08, and "Who could turn" (U6, U15) gives the same overlap for cameras already installed |
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |

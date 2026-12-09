@@ -32,7 +32,7 @@ Cada link abre un ejemplo real en la página publicada:
 | ¿Qué cambió desde el mes pasado? (coordinadores) | [Cambios](https://gmassello.github.io/second-witness/#/changes) |
 | ¿Qué tan frágil es mi país? (coordinadores) | [España](https://gmassello.github.io/second-witness/#/country/ES) |
 
-La página de un país lista todas sus cámaras, una fila por cámara con su estado, órbitas, parejas y cuántas confirman solas ([Croacia](https://gmassello.github.io/second-witness/#/country/HR)); "Pocas parejas primero" pone arriba las cámaras que funcionan con menos parejas, para ver dónde el país está flojo. En "Quién podría girar", una cámara con dos o más parejas que la confirman solas ve que no necesita girar, y una cámara que ya fue pareja en un mes anterior lo dice, con ese mes y sus meteoros compartidos.
+La página de un país lista todas sus cámaras, una fila por cámara con su estado, órbitas, parejas y cuántas confirman solas ([Croacia](https://gmassello.github.io/second-witness/#/country/HR)); "Pocas parejas primero" pone arriba las cámaras que funcionan con menos parejas, para ver dónde el país está flojo. En "Quién podría girar", una cámara con dos o más parejas que la confirman solas ve que no necesita girar, y una cámara que ya fue pareja en un mes anterior lo dice, con ese mes y sus meteoros compartidos. Para una cámara que solo puede girar un poco, cada candidata muestra también el cielo compartido con el giro limitado a 45° y a 90°, y la mejor cámara dentro de cada límite.
 
 Una pareja **confirma sola** cuando algunos meteoros de tu cámara los vieron solo ellas dos: si esa pareja se apaga, esas órbitas se pierden. Con 2 parejas y 1 que confirma sola, tus órbitas dependen de esa.
 

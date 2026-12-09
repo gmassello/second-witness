@@ -38,8 +38,8 @@ What the store holds:
 - **Nodes:** `Month`, `Country`, `Station` (position, site, 100 km FOV polygon).
 - **Per month:** `(Station)-[:STATS]->(Month)` (nights, detections, orbits, partners, island, cut_off,
   status, change, lost, upload, solo_partners, cause) and `(Country)-[:STATS]->(Month)`.
-- **Pairs:** `SHARED {month, meteors, two_station, sample_ids}`, `COULD_PAIR` (estimate, turn and
-  overlap), `NEAREST_ISLAND`, `SHARED_NIGHT` (last night, partial month only), and `LINK` (the newest
+- **Pairs:** `SHARED {month, meteors, two_station, sample_ids}`, `COULD_PAIR` (estimate, turn,
+  overlap, and `km2_45`/`km2_90`: the overlap with the turn capped at 45° and 90°, null in months built before 2026-12-09), `NEAREST_ISLAND`, `SHARED_NIGHT` (last night, partial month only), and `LINK` (the newest
   month's pairs, for the witness chain).
 
 Islands, cut points, could-pair and upload state are precomputed by the loader and stored as

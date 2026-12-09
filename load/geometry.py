@@ -6,6 +6,7 @@ from graph import haversine_km
 MIN_KM, MAX_KM = 5.0, 600.0
 GRID = 40
 KEEP = 5
+CAPS = (45, 90)
 KM_LAT = 110.574
 KM_LON = 111.320
 COORDS = re.compile(r"<Polygon>.*?<coordinates>(.*?)</coordinates>", re.S)
@@ -83,7 +84,9 @@ def turn(lonely, other, polys):
     own = to_local(polys[lonely["code"]], lat0, lon0)
     theirs = to_local(polys[other["code"]], lat0, lon0)
     delta = (bearing(*centroid(theirs)) - bearing(*centroid(own)) + 180) % 360 - 180
-    return round(delta), overlap_km2(rotate(own, delta), theirs)
+    shared = lambda d: overlap_km2(rotate(own, d), theirs)
+    full = shared(delta)
+    return round(delta), full, {cap: shared(max(-cap, min(cap, delta))) if abs(delta) > cap else full for cap in CAPS}
 
 
 def candidates(lonely, stations, skip=()):
@@ -121,12 +124,18 @@ def could_pair(stations, polys, dates, partners=None):
             continue
         rows = []
         for o, km in candidates(s, others, (partners or {}).get(s["code"], ())):
-            deg, km2 = turn(s, o, polys)
+            deg, km2, capped = turn(s, o, polys)
             if km2 > 0:
                 rows.append({"a": s["code"], "b": o["code"], "turn_deg": deg, "to_az": round(((s["az"] or 0) + deg) % 360, 1),
-                             "km": round(km), "km2": round(km2), "fov_date": min(dates[s["code"]], dates[o["code"]]),
+                             "km": round(km), "km2": round(km2), "km2_45": round(capped[45]), "km2_90": round(capped[90]),
+                             "fov_date": min(dates[s["code"]], dates[o["code"]]),
                              "aim_changed": bool(s.get("aim_newer") or o.get("aim_newer"))})
-        out += sorted(rows, key=lambda r: (-r["km2"], r["b"]))[:KEEP]
+        keep = sorted(rows, key=lambda r: (-r["km2"], r["b"]))[:KEEP]
+        for k in ("km2_45", "km2_90"):
+            best = min(rows, key=lambda r: (-r[k], r["b"]), default=None)
+            if best and best[k] > 0 and best not in keep:
+                keep.append(best)
+        out += keep
     return out
 
 
@@ -144,8 +153,9 @@ def self_check():
     assert overlap_km2(bow, bow) > 0
     lonely = {"code": "A", "lat": 0.0, "lon": 0.0}
     other = {"code": "B", "lat": 0.0, "lon": 2.0}
-    deg, km2 = turn(lonely, other, {"A": square(0, 1, 0.4), "B": square(1.2, 0, 0.5)})
+    deg, km2, capped = turn(lonely, other, {"A": square(0, 1, 0.4), "B": square(1.2, 0, 0.5)})
     assert deg == 90 and km2 > 0, (deg, km2)
+    assert capped[45] <= capped[90] == km2, capped
     print("ok")
 
 

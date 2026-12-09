@@ -50,7 +50,7 @@ STATS = ("UNWIND $stations[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}), (m
 SHARED = ("UNWIND $pairs[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
           "CREATE (a)-[:SHARED {{month: $meta.month, meteors: r.meteors, two_station: r.two_station, sample_ids: r.sample_ids}}]->(b)")
 COULD = ("UNWIND $could[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
-         "CREATE (a)-[:COULD_PAIR {{month: $meta.month, turn_deg: r.turn_deg, to_az: r.to_az, km: r.km, km2: r.km2, "
+         "CREATE (a)-[:COULD_PAIR {{month: $meta.month, turn_deg: r.turn_deg, to_az: r.to_az, km: r.km, km2: r.km2, km2_45: r.km2_45, km2_90: r.km2_90, "
          "estimate: true, fov_date: r.fov_date, aim_changed: r.aim_changed}}]->(b)")
 NEAREST = ("UNWIND $nearest AS r MATCH (a:Station {code: r.a}), (b:Station {code: r.b}) "
            "CREATE (a)-[:NEAREST_ISLAND {month: $meta.month, km: r.km}]->(b)")

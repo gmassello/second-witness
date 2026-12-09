@@ -79,7 +79,7 @@ class TestGraph(unittest.TestCase):
         return rows[0] if rows else None
 
     def could(self, code, month="202610"):
-        return cypher(self.store, f"MATCH (:Station {{code:'{code}'}})-[c:COULD_PAIR {{month:'{month}'}}]->(b:Station) RETURN b.code AS b, c.km2 AS km2, c.turn_deg AS turn, c.estimate AS estimate, c.aim_changed AS aim_changed, c.fov_date AS fov_date")
+        return cypher(self.store, f"MATCH (:Station {{code:'{code}'}})-[c:COULD_PAIR {{month:'{month}'}}]->(b:Station) RETURN b.code AS b, c.km2 AS km2, c.km2_45 AS km2_45, c.km2_90 AS km2_90, c.turn_deg AS turn, c.estimate AS estimate, c.aim_changed AS aim_changed, c.fov_date AS fov_date")
 
     def lonely_and_neighbour(self, neighbour_lon=-2.5, lonely_coords=None, lonely_poly=None, extra_coords=None):
         coords = {"ES0001": lonely_coords or entry(40.0, -3.0), "ES0002": entry(40.0, neighbour_lon, az=90.0),
@@ -197,6 +197,13 @@ class TestGraph(unittest.TestCase):
         self.assertGreater(rows[0]["km2"], 0)
         self.assertAlmostEqual(rows[0]["turn"], 90, delta=15)
         self.assertFalse(rows[0]["aim_changed"])
+
+    def test_ae41_a_capped_turn_shares_no_more_sky_than_the_full_turn(self):
+        self.lonely_and_neighbour()
+        r = self.could("ES0001")[0]
+        self.assertLessEqual(r["km2_45"], r["km2_90"])
+        self.assertLessEqual(r["km2_90"], r["km2"])
+        self.assertLess(r["km2_45"], r["km2"])
 
     def test_station_without_kml_has_no_could_pair_and_null_fov(self):
         self.lonely_and_neighbour()
