@@ -140,6 +140,8 @@ Second Witness reads GMN's static files directly and does not depend on GMN's Da
 
 ## Setup and run
 
+How the loader, the stores, the workflows and the MCP server work is in [docs/BACKEND.md](docs/BACKEND.md); the page, in [docs/FRONTEND.md](docs/FRONTEND.md); the map of every document, in [AGENTS.md](AGENTS.md).
+
 You need the `relate` CLI 1.2.0 and Python 3 (standard library only).
 
 ```bash

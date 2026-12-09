@@ -1,6 +1,6 @@
 # Second Witness — Architecture
 
-**Status:** planned (describes the intended design; the README describes what is built) · **Date:** 2026-11-23
+**Status:** design of origin, written before building (2026-11-23). The system as built is described in [README.md](../README.md), [BACKEND.md](BACKEND.md) and [FRONTEND.md](FRONTEND.md); where this file differs, those and the code win. · **Date:** 2026-11-23
 
 ## Summary
 One set of Cypher queries over one Relate store, used through three adapters — a static page running Relate's WebAssembly build, a small MCP server with named tools, and the `relate` CLI — fed by a loader that publishes closed months as GitHub Release assets and the current month daily on Pages; it accepts that the cut points, the islands and the "could pair" geometry are computed by the loader and stored in the graph, because Relate 1.2.0 has no graph algorithms and a pure-Cypher cut-point query ran for over 10 min (S4).

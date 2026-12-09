@@ -1,5 +1,7 @@
 # Use cases — Second Witness
 
+> **Historical.** The use cases and checks written to build the product. The current behaviour is in [README.md](../README.md), [BACKEND.md](BACKEND.md) and [FRONTEND.md](FRONTEND.md).
+
 Source: docs/BRIEF.md (R, F, AE cited by ID) and docs/PLAN.md (tiers from its Cut line).
 
 The primary user is the **camera owner**: the volunteer who runs one or a few GMN cameras, knows their station codes and asks about their own camera (BRIEF D10, D15, D18, D19, D27, D28). The BRIEF's A1 is the camera owner; the coordinator (A4), the judge (A2) and the coding agent (A3) are secondary here. The page cannot know who the visitor is: it is a static site with no accounts, and GMN publishes stations by code only, so an owner is whoever types their code.

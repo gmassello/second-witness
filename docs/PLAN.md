@@ -1,5 +1,7 @@
 # Second Witness — Plan
 
+> **Historical.** The plan used to build the product, unit by unit. It does not describe the current system: see [AGENTS.md](../AGENTS.md#where-the-documentation-is).
+
 Source: `docs/BRIEF.md`, `docs/ARCHITECTURE.md` · Deadline: 2026-12-11 18:00 -08:00 (2026-12-11 23:00 -03:00) · Hours left at writing: 435.1
 
 ## Summary
