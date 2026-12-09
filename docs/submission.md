@@ -48,7 +48,7 @@ Devpost tags: relate, cypher, python, javascript, webassembly, html5, css3, gith
 https://youtu.be/kr5djkqW6og (1:59, public, English captions)
 
 ## Statement (-)
-**Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser, the `relate-db` Python package for the MCP server, Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).
+**Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser (the page in production), the `relate-db` Python package for the MCP server and for scripts (Relate's Python client), Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).
 **Third-party tools and data:** Global Meteor Network data (CC BY 4.0; cite the site and Vida et al. 2020 and 2021); links to GMN's meteor map (GPL-3.0, linked, not copied); GitHub Pages and Actions; video music "Event Horizon" by The Grey Room / Density & Time (YouTube Audio Library, no attribution required); video narration is a synthetic macOS voice.
 **AI tools:** an AI coding assistant helped write code, tests and documentation under the author's direction; every published figure comes from a command in the repo and every unit has tests.
 **Reused code:** none of the author's earlier code; Relate's WebAssembly build is vendored in `site/vendor/relate-wasm` as published by Relate.
@@ -64,13 +64,13 @@ Single file
 store/gmn-202610.rl
 
 ### Why did you choose this mode?
-One month of GMN pairs fits in a single .rl file that git carries and the relate CLI opens or loads from a URL with no server; twelve months ship as a GitHub Release asset, and the page and MCP server query the same file format.
+One month of GMN pairs fits in a single .rl file that git carries and the relate CLI opens or loads from a URL with no server; twelve months ship as a GitHub Release asset; and the page in production (WebAssembly), the MCP server and Python scripts on relate-db query the same file format.
 
 ### I confirm my repo is public and Relate is running in my code
 Ticked by the author.
 
 ## Contribution (-)
-I built Second Witness alone, end to end: the idea, after reading what camera operators ask on the Global Meteor Network mailing list; the loader that turns GMN's public trajectory files into a single-file Relate store, with islands, cut points and "could pair" computed once a month; the sixteen shared Cypher queries; the static page that runs them in the browser through Relate's WebAssembly build; the MCP server on relate-db; the tests that keep the CLI, the page and the MCP returning equal rows; the GitHub Actions that refresh the data twice a day; and the demo video. I also announced it on GMN's list, answered operators' questions there, and turned their feedback into changes on the live page. An AI coding assistant helped write code, tests and docs under my direction.
+I built Second Witness alone, end to end: the idea, after reading what camera operators ask on the Global Meteor Network mailing list; the loader that turns GMN's public trajectory files into a single-file Relate store, with islands, cut points and "could pair" computed once a month; the sixteen shared Cypher queries; the static page that runs them in the browser through Relate's WebAssembly build; the MCP server on relate-db, and a Python script on the same client for the video's fourth case; the tests that keep the page, the CLI and the MCP returning equal rows; the GitHub Actions that refresh the data twice a day; and the demo video. I also announced it on GMN's list, answered operators' questions there, and turned their feedback into changes on the live page. An AI coding assistant helped write code, tests and docs under my direction.
 
 ## Screenshots
 | # | Archivo | Que muestra |
