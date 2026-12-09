@@ -300,7 +300,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Files:** `queries/verdict.cypher`, `queries/talk_to.cypher`, `site/model.js`, `site/app.js`, `site/views/talk.js`, `site/text.js`, `site/style.css`, `mcp/server.py`, `tests/views.test.mjs`, `tests/test_queries.py`, `tests/test_mcp.py`
 - **Notes:** the next step is chosen by one shared query, `queries/verdict.cypher`, so the page, the CLI and an MCP `next_step` tool say the same thing; "Talk to" is ordered in `talk_to.cypher`, not in the view; a camera with no partner that paired in an earlier month leads with that month and suggests its calibration before any turn (D29); the technical register keeps the numbers and adds the sentence, the plain one leads with it
 - **Depends on:** U7, U15
-- **Status:** done (2026-12-06)
+- **Status:** done (2026-12-06); 2026-12-09: the calibration advice only in a closed month, after US003K got it 9 days into December
 - **Tests:**
   - happy: ES001G → works, 2 partners, 1 confirms alone, talk to ES0013 (137 orbits); ES000C → runs with no partner, turning 43° could pair it with ES000Q, 27 km away, estimate; "Talk to" for ES000C lists ES000Q first. Covers AE32.
   - edge: a station with no partner and no camera that could turn → the sentence says so and suggests nothing

@@ -5,7 +5,8 @@ WITH x, tx, count(p) AS partners, collect(CASE WHEN s.two_station > 0 THEN {othe
 OPTIONAL MATCH (x)-[c:COULD_PAIR {month: $month}]->(b:Station)
 WITH x, tx, partners, solo, c, b ORDER BY c.km2 DESC, b.code
 WITH x, tx, partners, solo, collect(CASE WHEN b IS NULL THEN NULL ELSE {other: b.code, km: c.km, km2: c.km2, turn_deg: c.turn_deg} END)[0] AS turn
-OPTIONAL MATCH (x)-[h:STATS]->(hm:Month) WHERE hm.id < $month AND h.orbits > 0 AND tx.status = 'running_no_partner'
+OPTIONAL MATCH (cm:Month {id: $month})
+OPTIONAL MATCH (x)-[h:STATS]->(hm:Month) WHERE hm.id < $month AND h.orbits > 0 AND tx.status = 'running_no_partner' AND NOT coalesce(cm.partial, false)
 WITH x, tx, partners, solo, turn, h, hm ORDER BY hm.id DESC
 WITH x, tx, partners, solo, turn, collect(CASE WHEN hm IS NULL THEN NULL ELSE {month: hm.id, partners: h.partners} END)[0] AS before
 WITH x, coalesce(tx.status, 'no_upload') AS status, partners, coalesce(tx.solo_partners, 0) AS solo_partners, tx.cause AS cause, solo, turn, before

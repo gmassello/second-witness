@@ -43,7 +43,7 @@ URLs with the commit and run ([BACKEND.md](BACKEND.md#stores-and-publication)).
 | Hash | View |
 |---|---|
 | `#/` (anything unknown) | home: your camera, the network's islands, cut points, cameras with no partner |
-| `#/station/<code>` | a station: verdict, what the network loses if it stops, partners with trajectory IDs |
+| `#/station/<code>` | a station: verdict (the calibration advice only in a closed month), what the network loses if it stops, partners with trajectory IDs |
 | `#/turn/<code>`, `#/talk/<code>`, `#/map/<code>`, `#/history/station/<code>`, `#/chain/<a>/<b>` | the station tabs |
 | `#/country/<cc>`, `#/history/country/<cc>` | country report (its camera table has a "Few partners first" toggle that re-orders the rows in place) and its 12 months |
 | `#/changes`, `#/last-night` | what changed this month, last night's pairs |

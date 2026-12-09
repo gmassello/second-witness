@@ -197,7 +197,7 @@ Initial state: October 2026; the owner of ES001G and ES001H, on a browser that n
 | AE30 | `tests/page.test.mjs` "your camera box: a combo first in the intro that opens the station" |
 | AE31 | `tests/page.test.mjs` "my cameras: route, link, list from the store and from a link" |
 | AE32 | `tests/test_queries.py` `test_ae32_verdict_es001g_talks_to_es0013_and_es000c_turns_to_es000q`, `tests/views.test.mjs` "the station view carries the store verdict" |
-| AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` (12-month store), `tests/views.test.mjs` "a camera that paired before" |
+| AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` and `test_ae34_no_calibration_advice_in_a_partial_month` (12-month store), `tests/views.test.mjs` "a camera that paired before" |
 | the page never sends the codes anywhere | `screenshot` of the network panel with no request carrying a code |
 
 ### Default month and month menu — R32 (no flow in the BRIEF)

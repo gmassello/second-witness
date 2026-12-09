@@ -303,6 +303,16 @@ class TestQueries(unittest.TestCase):
         self.assertEqual((v["action"], v["other"], v["estimate"]), ("turn", "UK007J", True))
         self.assertIsNone(q("verdict", station="UK000B", month=MONTH)[0]["paired_before"])
 
+    @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
+    def test_ae34_no_calibration_advice_in_a_partial_month(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "partial.rl"
+            shutil.copy(STORE12, copy)
+            subprocess.run(["relate", "--database", str(copy), "MATCH (m:Month {id: '202610'}) SET m.partial = true"], capture_output=True, check=True)
+            v = run_file(QUERIES / "verdict.cypher", store=copy, station="UK000B", month=MONTH)[0]
+        self.assertIsNone(v["paired_before"])
+        self.assertEqual((v["action"], v["other"]), ("turn", "UK007J"))
+
     def test_cameras_lists_the_month_with_country_orbits(self):
         rows = {r["station"]: r for r in q("cameras", month=MONTH)}
         g = rows["ES001G"]
