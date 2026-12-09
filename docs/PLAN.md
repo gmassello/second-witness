@@ -391,6 +391,17 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: on the 12-month store, BR000R toward BR001W in October 2026 → 2026-09, 10 shared meteors. Covers AE39.
   - edge: a candidate that never shared a meteor → both fields null; the page-vs-CLI parity on the fixture still holds
 
+### U28. Few partners first on a country's page
+- **Goal:** a toggle orders a country's cameras by fewest partners, running cameras first, and the turn link follows the same rule as the loader
+- **Covers:** R34
+- **Files:** `site/model.js`, `site/views/country.js`, `site/text.js`, `tests/views.test.mjs`
+- **Notes:** asked on GMN's list (#16578); `fewPartnersFirst` and `canTurn` are pure in `model.js`, and `canTurn` matches `geometry.lonely_cameras`; the toggle re-orders the rows in place, so the focus stays on it
+- **Depends on:** U23
+- **Status:** done (2026-12-09)
+- **Tests:**
+  - happy: the United Kingdom in October 2026 → UK000B, UK001E, UK003V first. Covers AE40.
+  - edge: cameras that upload nothing go last; a paired camera with one partner that confirms alone gets the turn link
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -405,6 +416,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | should | U22 | the GMN list's UK000B (D29): the change view shows who came back, not only who stopped; about 3 h, after U18 |
 | done | U27 | default month and month menu (R32), asked on GMN's list (#16584); 2026-12-09 |
 | done | U26 | earlier partner on who could turn (R33), asked on GMN's list (#16585); 2026-12-09 |
+| done | U28 | few partners first on a country's page (R34), asked on GMN's list (#16578); 2026-12-09 |
 | cut | U20 | where to put a new camera (D10, D16): never started; R29 moved to Deferred in the BRIEF on 2026-12-08, and "Who could turn" (U6, U15) gives the same overlap for cameras already installed |
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |

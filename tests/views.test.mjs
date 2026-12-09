@@ -198,3 +198,19 @@ test('12 months: a station history on the page equals the CLI on the store', { s
     full.cleanup();
   }
 });
+
+test('country: few partners first puts running cameras by fewest partners, and the turn link follows the turn rule (AE40)', async () => {
+  const rows = [
+    { station: 'A', status: 'no_upload', partners: 0, solo_partners: 0, orbits: 0 },
+    { station: 'B', status: 'paired', partners: 3, solo_partners: 1, orbits: 40 },
+    { station: 'C', status: 'running_no_partner', partners: 0, solo_partners: 0, orbits: 0 },
+    { station: 'D', status: 'paired', partners: 1, solo_partners: 1, orbits: 5 },
+    { station: 'E', status: 'paired', partners: 1, solo_partners: 1, orbits: 9 },
+  ];
+  assert.deepEqual(model.fewPartnersFirst(rows).map((r) => r.station), ['C', 'E', 'D', 'B', 'A']);
+  assert.deepEqual(rows.filter(model.canTurn).map((r) => r.station), ['B', 'C', 'D', 'E']);
+  const uk = await country.data(app, model.route('#/country/UK'));
+  const first = model.fewPartnersFirst(uk.cameras)[0];
+  assert.equal(first.status, 'running_no_partner');
+  assert.deepEqual(model.fewPartnersFirst(uk.cameras).slice(0, 3).map((r) => r.station), ['UK000B', 'UK001E', 'UK003V']);
+});

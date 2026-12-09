@@ -21,6 +21,7 @@ The owner's questions, and the flow that answers each today:
 | 7 | I run several cameras | D15 | F11, R26, R27 (U17, U18) |
 | 8 | Which month am I looking at? | #16584 | R32 (U27): default month, month menu, `?m=` |
 | 9 | Was that camera my partner before? | #16585 | R33 (U26) |
+| 10 | Where is my country thin? (coordinator) | #16578 | R34 (U28) |
 
 ## Features
 
@@ -45,6 +46,7 @@ The owner's questions, and the flow that answers each today:
 | Plan a new camera | F12 · R29 (U20) | A1 | cut | Creativity | no |
 | Default month and month menu | R32 (U27) | A1, A4 | done | Usefulness | yes |
 | Earlier partner on who could turn | R33 (U26) | A1 | done | Usefulness | yes |
+| Few partners first on a country's page | R34 (U28) | A4 | done | Usefulness | yes |
 
 ## Happy paths
 
@@ -214,6 +216,16 @@ Initial state: the 12-month store; the owner of BR000R opens who could turn for 
 | Criterion | How it is proven |
 |---|---|
 | AE39 | `tests/test_queries.py` `test_ae39_a_turn_candidate_that_was_a_partner_says_when`; `cases/large-twelve-months-owners` `check_ae39_a_turn_candidate_that_was_a_partner_says_when` |
+
+### Few partners first — R34 (coordinator, no flow in the BRIEF)
+Initial state: October 2026; the UK coordinator who asked on the list about sparse areas (#16578) opens the United Kingdom.
+1. The camera table lists every camera by state and orbits.
+2. "Few partners first" puts first UK000B, UK001E and UK003V, running with no partner; the button reads pressed and keeps the focus.
+3. Each of them, and each paired camera resting on one partner that confirms alone, links to who could turn.
+
+| Criterion | How it is proven |
+|---|---|
+| AE40 | `tests/views.test.mjs` "country: few partners first…"; checked in Chrome on the local page |
 
 ### F12. Plan a new camera — R29 (deferred: U20 cut)
 Initial state: October 2026; an owner who wants a second camera at ES001G's site.

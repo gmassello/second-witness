@@ -232,6 +232,18 @@ export function countryCameras(rows, country) {
     .sort((a, b) => rank(a.status) - rank(b.status) || b.orbits - a.orbits || a.station.localeCompare(b.station));
 }
 
+const RUNNING = ['paired', 'pending', 'running_no_partner'];
+
+export function fewPartnersFirst(rows) {
+  const idle = (r) => (RUNNING.includes(r.status) ? 0 : 1);
+  return [...rows].sort((a, b) => idle(a) - idle(b) || a.partners - b.partners || a.solo_partners - b.solo_partners
+    || b.orbits - a.orbits || a.station.localeCompare(b.station));
+}
+
+export function canTurn(r) {
+  return r.status === 'running_no_partner' || (r.status === 'paired' && r.solo_partners === 1);
+}
+
 export function needsTurn(s) {
   return !(s.status === 'paired' && s.solo_partners >= 2);
 }

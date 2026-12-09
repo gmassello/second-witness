@@ -1,4 +1,4 @@
-import { cutoff, countryCameras } from '../model.js';
+import { cutoff, countryCameras, fewPartnersFirst, canTurn } from '../model.js';
 
 export async function data(app, r, month = app.month) {
   const [report] = await app.run('country', { country: r.code, month });
@@ -17,6 +17,17 @@ export function render(v, ui) {
   const c = v.report;
   const g = c.groups;
   const list = (items, row) => (items.length ? h('ul', {}, items.map(row)) : h('p', { class: 'muted' }, tr('none')));
+  const rows = new Map(v.cameras.map((r) => [r.station, h('tr', {},
+    h('th', { scope: 'row' }, stationLink(r.station)),
+    h('td', {}, ui.code(r.status), r.change ? [' ', h('strong', { class: 'badge' }, ui.code(r.change))] : null,
+      canTurn(r) ? [' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))] : null),
+    h('td', {}, num(r.orbits)), h('td', {}, num(r.partners)), h('td', {}, num(r.solo_partners)))]));
+  const tbody = h('tbody', {}, [...rows.values()]);
+  const fewFirst = (e) => {
+    const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(on));
+    tbody.append(...(on ? fewPartnersFirst(v.cameras) : v.cameras).map((r) => rows.get(r.station)));
+  };
   return h('div', { class: 'report' },
     h('section', { class: 'card head' },
       h('h1', {}, tr('country_title', { code: `${ui.countryName(c.country, c.name)} (${c.country})` })),
@@ -33,13 +44,10 @@ export function render(v, ui) {
         h('li', {}, tr('group_uploaded_zero', { n: num(g.uploaded_zero) })),
         h('li', {}, tr('group_no_upload', { n: num(g.no_upload) }))),
       c.single_partner.length ? h('p', { class: 'small' }, `${tr('single_partner_list')}: `, c.single_partner.flatMap((s, i) => [i ? ', ' : '', stationLink(s)])) : null,
+      h('p', {}, h('button', { type: 'button', class: 'small', id: 'few-first', 'aria-pressed': 'false', onclick: fewFirst }, tr('few_first'))),
       h('div', { class: 'tablewrap' }, h('table', {},
         h('thead', {}, h('tr', {}, ['camera', 'state', 'orbits', 'partners', 'solo'].map((k) => h('th', { scope: 'col' }, tr(`col_${k}`))))),
-        h('tbody', {}, v.cameras.map((r) => h('tr', {},
-          h('th', { scope: 'row' }, stationLink(r.station)),
-          h('td', {}, ui.code(r.status), r.change ? [' ', h('strong', { class: 'badge' }, ui.code(r.change))] : null,
-            r.status === 'running_no_partner' ? [' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))] : null),
-          h('td', {}, num(r.orbits)), h('td', {}, num(r.partners)), h('td', {}, num(r.solo_partners)))))))),
+        tbody))),
     h('div', { class: 'grid' },
       h('section', { class: 'card' },
         h('h2', {}, tr('islands_country', { n: num(c.islands.length) })),
