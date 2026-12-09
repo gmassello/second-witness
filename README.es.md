@@ -56,18 +56,19 @@ La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](http
 | Store `.rl` de un solo archivo | Un mes versionado en el repo (`store/gmn-202610.rl`) y doce meses como asset de un release |
 | `relate --load <url>` | Consultar el store directo desde GitHub o Pages, sin clonar |
 | Build WebAssembly de Relate | La página corre el mismo Cypher en el navegador (`site/vendor/relate-wasm`) |
-| Paquete Python `relate-db` | El servidor MCP: nueve tools de solo lectura para un agente |
+| Paquete Python `relate-db` | El servidor MCP (nueve tools de solo lectura para un agente) y cualquier script: `relate.connect(ruta, read_only=True).execute(consulta, parámetros)` |
 | Cypher | `allShortestPaths` para la cadena de testigos, `CALL { … UNION ALL … }` para ordenar con quién hablar, `OPTIONAL MATCH` y parámetros en dieciséis consultas compartidas |
 
 Las mismas consultas de `queries/*.cypher` corren en la CLI, en la página y en el MCP, y los tests comprueban que devuelvan las mismas filas. El modelo del grafo, qué se precalcula y qué no puede saber el grafo están en [How it uses Relate](README.md#how-it-uses-relate) (en inglés).
 
-**Un store, tres formas de preguntar.** El video de demo cuenta tres preguntas reales de la lista de GMN, cada una respondida por una superficie distinta de Relate con las mismas consultas:
+**Un store, cuatro formas de preguntar.** Solo la página está en producción: los operadores de GMN la usan en https://gmassello.github.io/second-witness/, donde Relate corre como WebAssembly. El servidor MCP, la CLI y el cliente Python son corridas reales sobre el mismo store con las mismas consultas, no servicios desplegados. El video de demo cuenta cuatro preguntas reales de la lista de GMN, una por superficie:
 
-| Superficie | Quién preguntó | Pregunta | Qué devolvió |
-|---|---|---|---|
-| Servidor MCP (`relate-db`), usado por un agente | Un operador de Brasil | ¿Cómo funciona la marca "perdió una pareja"? | `station_history` de BR001W: en octubre de 2026 perdió a BR000R, con los 10 meteoros que compartían en septiembre ([corrida grabada](docs/agent-run.md#second-run-br001w)) |
-| CLI `relate` | Un coordinador del Reino Unido | ¿Qué cámaras de zonas poco cubiertas podrían usarlo? | `lonely_cameras.cypher` con `country='"UK"'`: las 15 cámaras británicas que corrieron en octubre sin pareja |
-| Relate WebAssembly, en la página | Un operador de España | ¿Vale la pena girar mi cámara al norte? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 parejas y 1 la confirma sola, así que con quién hablar y quién podría girar |
+| Superficie | Estado | Quién preguntó | Pregunta | Qué devolvió |
+|---|---|---|---|---|
+| Servidor MCP (`relate-db`), usado por un agente | Corrida real, grabada | Un operador de Brasil | ¿Cómo funciona la marca "perdió una pareja"? | `station_history` de BR001W: en octubre de 2026 perdió a BR000R, con los 10 meteoros que compartían en septiembre ([corrida grabada](docs/agent-run.md#second-run-br001w)) |
+| Relate WebAssembly, en la página | En producción, la usan los operadores | Un operador de España | ¿Vale la pena girar mi cámara al norte? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 parejas y 1 la confirma sola, así que con quién hablar y quién podría girar |
+| CLI `relate` | Corrida real | Un coordinador del Reino Unido | ¿Qué cámaras de zonas poco cubiertas podrían usarlo? | `lonely_cameras.cypher` con `country='"UK"'`: las 15 cámaras británicas que corrieron en octubre sin pareja |
+| Cliente Python de Relate (`relate-db`), desde un script | Corrida real | El operador de UK000B, una de esas cámaras ([#16551](https://globalmeteornetwork.groups.io/g/main/message/16551)) | "Sigue descalibrada": ¿conviene girarla? | `verdict.cypher`, el próximo paso de la página, sobre el store de doce meses: 8 parejas en marzo de 2026 y ninguna desde entonces, así que revisar la calibración antes de girarla hacia UK007J |
 
 ## Probarlo
 

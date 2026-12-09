@@ -1,101 +1,94 @@
 {
   "base": "video/out/page-fitted.mp4",
-  "seconds": 110.6,
+  "seconds": 110.8,
   "cards": [
     {
-      "from": 17.4,
-      "to": 22.8,
+      "from": 16.1,
+      "to": 21.9,
       "number": "#16581",
       "who": "an operator in Brazil",
       "quote": "How does the 'lost a partner' tag work?"
     },
     {
-      "from": 38.9,
-      "to": 43.9,
-      "number": "#16578",
-      "who": "a UK coordinator",
-      "quote": "Cameras in sparsely covered areas might benefit from repointing.",
-      "quoted": false
-    },
-    {
-      "from": 51.9,
-      "to": 57.1,
+      "from": 37.7,
+      "to": 43.7,
       "number": "#16512",
       "who": "an operator in Spain (ES001G)",
       "quote": "Thinking of turning his camera north: is it worth the effort?",
       "quoted": false
     },
     {
-      "from": 66.8,
-      "to": 71.8,
-      "number": "#16516",
-      "who": "a neighbour, setting up ES001N aimed at ES001G",
-      "quote": "Nice to put a name to local stations."
+      "from": 52.5,
+      "to": 57.6,
+      "number": "#16578",
+      "who": "a UK coordinator",
+      "quote": "Cameras in sparsely covered areas might benefit from repointing.",
+      "quoted": false
     },
     {
-      "from": 95.7,
-      "to": 104.7,
+      "number": "#16551",
+      "who": "the operator of UK000B",
+      "quote": "is still out of calibration",
+      "from": 65.5,
+      "to": 71.2
+    },
+    {
+      "from": 101.2,
+      "to": 110.2,
       "number": "#16575 · #16576",
       "who": "two operators, launch day",
       "quote": "an excellent tool · looks cool as well"
     }
   ],
   "arch": {
-    "from": 72.1,
-    "to": 87.6
+    "from": 79.2,
+    "to": 94.7
   },
   "insert": {
     "src": "video/out/actions.mp4",
-    "from": 87.6,
-    "to": 95.2
+    "from": 94.7,
+    "to": 100.8
   },
   "focus": [
     {
-      "from": 52.9,
-      "to": 58.5,
+      "from": 38.7,
+      "to": 44.3,
       "x": 620,
       "y": 560,
       "scale": 1.7
     },
     {
-      "from": 58.9,
-      "to": 65.9,
+      "from": 44.7,
+      "to": 51.7,
       "x": 600,
       "y": 740,
       "scale": 1.75
     },
     {
-      "from": 67.0,
-      "to": 71.9,
-      "x": 640,
-      "y": 700,
-      "scale": 1.75
-    },
-    {
-      "from": 95.9,
-      "to": 104.9,
+      "from": 101.4,
+      "to": 110.4,
       "x": 900,
       "y": 560,
       "scale": 1.08
     }
   ],
   "pulses": [
-    17.0,
-    38.5,
-    51.5,
-    66.4
+    15.7,
+    37.3,
+    52.1,
+    65.1
   ],
   "badges": [
     {
-      "from": 57.9,
-      "to": 66.1,
-      "text": "Relate · WebAssembly · in your browser"
+      "from": 44.1,
+      "to": 52.0,
+      "text": "Relate · WebAssembly · in production"
     }
   ],
   "terminals": [
     {
-      "from": 23.0,
-      "to": 38.4,
+      "from": 22.0,
+      "to": 37.2,
       "delay": 0.8,
       "answerAt": 4.6,
       "badge": "MCP server · an agent asks",
@@ -116,14 +109,14 @@
         4.6,
         4.9,
         5.2,
-        10.6
+        10.4
       ]
     },
     {
-      "from": 44.1,
-      "to": 51.4,
-      "delay": 0.5,
-      "answerAt": 3.4,
+      "from": 52.5,
+      "to": 65.0,
+      "delay": 5.9,
+      "answerAt": 8.8,
       "badge": "relate CLI · a terminal",
       "title": "queries/lonely_cameras.cypher",
       "command": "relate --database store/gmn-202610.rl --param country='\"UK\"' --param month='\"202610\"' \"$(cat queries/lonely_cameras.cypher)\"",
@@ -137,6 +130,22 @@
       ],
       "answer": [
         "15 UK cameras ran in October with no partner"
+      ]
+    },
+    {
+      "from": 65.5,
+      "to": 79.1,
+      "delay": 6.4,
+      "answerAt": 9.6,
+      "badge": "Relate Python client · a script",
+      "title": "relate.connect(...).execute(verdict.cypher)",
+      "command": "python3 -c 'import relate; db = relate.connect(\"store/gmn.rl\", read_only=True); [print(dict(r)) for r in db.execute(open(\"queries/verdict.cypher\").read(), {\"station\": \"UK000B\", \"month\": \"202610\"})]'",
+      "lines": [
+        "{'station': 'UK000B', 'status': 'running_no_partner', 'action': 'turn', 'other': 'UK007J',",
+        " 'turn_deg': 166, 'km': 205, 'paired_before': '202603', 'partners_before': 8}"
+      ],
+      "answer": [
+        "8 partners in March 2026, none since: check its calibration before turning it"
       ]
     }
   ]

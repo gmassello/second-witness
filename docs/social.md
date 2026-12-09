@@ -17,7 +17,7 @@ So I built Second Witness for the Relate by Neo4j Hackathon, and it is in produc
 
 Under the hood: one single-file Relate graph store, and the same 16 Cypher queries running in the browser (WebAssembly), in the relate CLI and in an MCP server for AI agents.
 
-▶️ Demo (2 min): https://youtu.be/t0qG6K5DvQY
+▶️ Demo (2 min): https://youtu.be/kr5djkqW6og
 🌍 Try it: https://gmassello.github.io/second-witness/
 💻 Code (MIT): https://github.com/gmassello/second-witness
 
@@ -42,7 +42,7 @@ Por eso construí Second Witness para el Relate by Neo4j Hackathon, y está en p
 
 Por dentro: un único archivo de grafo Relate, y las mismas 16 consultas Cypher corriendo en el navegador (WebAssembly), en el CLI de relate y en un servidor MCP para agentes de IA.
 
-▶️ Demo (2 min): https://youtu.be/t0qG6K5DvQY
+▶️ Demo (2 min): https://youtu.be/kr5djkqW6og
 🌍 Probala: https://gmassello.github.io/second-witness/
 💻 Código (MIT): https://github.com/gmassello/second-witness
 

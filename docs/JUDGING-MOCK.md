@@ -2,7 +2,7 @@
 
 Weighted score: 4.0/5
 
-Evidence read: `docs/submission.md` (as published on Devpost, https://devpost.com/software/second-witness-erj8w2), the demo video https://youtu.be/t0qG6K5DvQY (`video/narration.tsv`), the live page https://gmassello.github.io/second-witness/, `README.md`. No deck: the event does not ask for one. Judges are Neo4j (the Relate team), reading the Devpost entry, the repo and the video.
+Evidence read: `docs/submission.md` (as published on Devpost, https://devpost.com/software/second-witness-erj8w2), the demo video https://youtu.be/kr5djkqW6og (`video/narration.tsv`), the live page https://gmassello.github.io/second-witness/, `README.md`. No deck: the event does not ask for one. Judges are Neo4j (the Relate team), reading the Devpost entry, the repo and the video.
 
 ## Criteria
 | Criterion | Weight | Score | Evidence | What is missing and where |

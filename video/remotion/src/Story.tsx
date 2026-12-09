@@ -155,17 +155,19 @@ const Architecture = () => {
         <Arrow x1={400} y1={300} x2={520} y2={300} at={0.9} />
         <Arrow x1={900} y1={300} x2={1020} y2={300} at={1.9} />
         <Arrow x1={1250} y1={370} x2={1250} y2={470} at={3.0} />
-        <Arrow x1={1250} y1={600} x2={560} y2={720} at={4.2} />
-        <Arrow x1={1250} y1={600} x2={1000} y2={720} at={4.7} />
-        <Arrow x1={1250} y1={600} x2={1460} y2={720} at={5.2} />
+        <Arrow x1={1250} y1={600} x2={270} y2={720} at={4.2} />
+        <Arrow x1={1250} y1={600} x2={760} y2={720} at={4.6} />
+        <Arrow x1={1250} y1={600} x2={1220} y2={720} at={5.0} />
+        <Arrow x1={1250} y1={600} x2={1650} y2={720} at={5.4} />
       </svg>
       <Node x={60} y={240} w={340} label="GMN public files" sub="monthly + daily trajectories" at={0.3} color={MUTED} />
       <Node x={520} y={240} w={380} label="Loader" sub="islands, cut points, could-pair" at={1.3} />
       <Node x={1020} y={240} w={460} label="gmn.rl" sub="one Relate file · 12 months" at={2.3} color={TRAIL} />
       <Node x={1000} y={470} w={500} label="queries/*.cypher" sub="16 queries · the only place that decides" at={3.4} color={TRAIL} />
-      <Node x={290} y={720} w={540} label="Browser" sub="Relate WebAssembly, in memory" at={4.6} />
-      <Node x={870} y={720} w={360} label="relate CLI" sub="relate --load <url>" at={5.1} />
-      <Node x={1270} y={720} w={420} label="MCP server" sub="relate-db · tools for agents" at={5.6} />
+      <Node x={60} y={720} w={420} label="MCP server" sub="relate-db · tools for agents" at={4.6} />
+      <Node x={520} y={720} w={480} label="Browser · in production" sub="Relate WebAssembly, in memory" at={5.0} color={TRAIL} />
+      <Node x={1040} y={720} w={360} label="relate CLI" sub="relate --load <url>" at={5.4} />
+      <Node x={1440} y={720} w={420} label="Python script" sub="relate-db · relate.connect()" at={5.8} />
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 70, textAlign: "center", fontFamily: MONO, fontSize: 26, color: MUTED, opacity: ease(frame, 6.6 * fps, 7.2 * fps) }}>
         allShortestPaths for the witness chain · CALL {"{"} … UNION ALL … {"}"} to rank whom to talk to
       </div>

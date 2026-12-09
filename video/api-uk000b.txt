@@ -1,0 +1,1 @@
+{'station': 'UK000B', 'status': 'running_no_partner', 'partners': 0, 'solo_partners': 0, 'cause': None, 'action': 'turn', 'other': 'UK007J', 'n': 7279, 'km': 205, 'turn_deg': 166, 'estimate': True, 'paired_before': '202603', 'partners_before': 8}

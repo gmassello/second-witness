@@ -84,26 +84,38 @@ Every number below comes from the shared queries on the committed October 2026 s
 | Single-file `.rl` store | One month committed (`store/gmn-202610.rl`), twelve months as a release asset |
 | `relate --load <url>` | Query the store straight from GitHub or Pages, without cloning |
 | Relate WebAssembly build | The page runs the same Cypher in the browser (`site/vendor/relate-wasm`) |
-| `relate-db` Python package | The MCP server: nine read-only tools for a coding agent |
+| `relate-db` Python package | The MCP server (nine read-only tools for a coding agent), and any script: `relate.connect(path, read_only=True).execute(query, params)` |
 | Cypher | `allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to, `OPTIONAL MATCH` and parameters across sixteen shared queries |
 
 **Mode: single-file `.rl` store.** One month of GMN pairs fits in a file that git can carry (the October 2026 fixture, `store/gmn-202610.rl`, 15.1 MB) and that the `relate` CLI opens or loads from a URL with no server and no account. Twelve months (37.6 MB) are published as a GitHub Release asset, so git history does not grow every month ([ADR-0007](docs/adr/0007-closed-months-as-release-assets.md)). A directory store would not travel as one download, and an in-memory store would not be a store a judge can inspect.
 
 **What the graph models.** `(:Station)-[:SHARED {month, meteors, two_station, sample_ids}]->(:Station)`: two stations share a meteor when both appear in the same trajectory of GMN's monthly file. `(:Station)-[:STATS]->(:Month)` holds each station's month: nights uploaded, detections, orbits, partners, its island, the stations it cuts off, its status and what it lost. `COULD_PAIR`, `NEAREST_ISLAND`, `(:Country)-[:STATS]->(:Month)` and `LINK` (the newest month's pairs, for the chain) complete it. The full model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**What is precomputed and what is live.** Islands, cut points, same-site groups, moved codes and "could pair" come from graph algorithms best run once rather than on every question, so the loader computes them once per month and stores them as relationships in the Relate store ([ADR-0004](docs/adr/0004-loader-computes-islands-cut-points-and-geometry.md)). Every answer is then live Cypher: the take-down, the chain (`allShortestPaths`), the history and the reports. The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the `relate` CLI, the page (Relate's WebAssembly build in the browser) and an MCP server (`relate-db`).
+**What is precomputed and what is live.** Islands, cut points, same-site groups, moved codes and "could pair" come from graph algorithms best run once rather than on every question, so the loader computes them once per month and stores them as relationships in the Relate store ([ADR-0004](docs/adr/0004-loader-computes-islands-cut-points-and-geometry.md)). Every answer is then live Cypher: the take-down, the chain (`allShortestPaths`), the history and the reports. The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the page (Relate's WebAssembly build in the browser), the `relate` CLI and an MCP server built on Relate's Python client (`relate-db`), which a script can also call directly.
 
-**One store, three ways to ask.** The demo video tells three real questions from GMN's mailing list, each answered through a different Relate surface with the same `queries/*.cypher`:
+**One store, four ways to ask.** Only the page is in production: GMN operators use it at https://gmassello.github.io/second-witness/, where Relate runs as WebAssembly. The MCP server, the CLI and the Python client are real runs on the same store with the same `queries/*.cypher`, not deployed services. The demo video tells four real questions from GMN's mailing list, one per surface:
 
-| Surface | Who asked | Question | What it returned |
-|---|---|---|---|
-| MCP server (`relate-db`), called by an agent | An operator in Brazil | How does the "lost a partner" mark work? | `station_history` for BR001W: in October 2026 it lost BR000R, with the 10 meteors they shared in September ([recorded run](docs/agent-run.md#second-run-br001w)) |
-| `relate` CLI | A UK coordinator | Which cameras in sparse areas could use it? | `lonely_cameras.cypher` with `country='"UK"'`: the UK cameras that ran in October with no partner (the row below) |
-| Relate WebAssembly, in the page | An operator in Spain | Is turning my camera north worth it? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 partners, 1 confirms it alone, so who to talk to and who could turn |
+| Surface | Status | Who asked | Question | What it returned |
+|---|---|---|---|---|
+| MCP server (`relate-db`), called by an agent | Real run, recorded | An operator in Brazil | How does the "lost a partner" mark work? | `station_history` for BR001W: in October 2026 it lost BR000R, with the 10 meteors they shared in September ([recorded run](docs/agent-run.md#second-run-br001w)) |
+| Relate WebAssembly, in the page | In production, used by operators | An operator in Spain | Is turning my camera north worth it? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): 2 partners, 1 confirms it alone, so who to talk to and who could turn |
+| `relate` CLI | Real run | A UK coordinator | Which cameras in sparse areas could use it? | `lonely_cameras.cypher` with `country='"UK"'`: the UK cameras that ran in October with no partner (the row below) |
+| Relate's Python client (`relate-db`), from a script | Real run | The operator of UK000B, one of those cameras ([#16551](https://globalmeteornetwork.groups.io/g/main/message/16551)) | It "is still out of calibration": should it turn? | `verdict.cypher`, the page's next step, on the twelve-month store: 8 partners in March 2026 and none since, so check its calibration before turning it toward UK007J |
 
 ```bash
 cp store/gmn-202610.rl /tmp/q.rl && relate --database /tmp/q.rl --max-rows 0 --param country='"UK"' --param month='"202610"' "$(cat queries/lonely_cameras.cypher)"
 ```
+
+The Python client, with `.venv` from [Setup and run](#setup-and-run) and a copy of the twelve-month `gmn.rl` (release asset, below):
+
+```python
+import relate
+db = relate.connect("/tmp/sw12.rl", read_only=True)
+for row in db.execute(open("queries/verdict.cypher").read(), {"station": "UK000B", "month": "202610"}):
+    print(dict(row))
+```
+
+It prints `'action': 'turn', 'other': 'UK007J'` with `'paired_before': '202603', 'partners_before': 8`; the page reads that pair as "check its calibration with GMN before turning it".
 
 ```mermaid
 flowchart LR
@@ -115,6 +127,7 @@ flowchart LR
   queries[queries/*.cypher] --> cli[relate CLI]
   queries --> page[page: Relate WASM]
   queries --> mcp[MCP server: relate-db]
+  queries --> py[Python script: relate-db]
   fixture --> cli
   release --> cli
   data --> page
