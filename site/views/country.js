@@ -19,7 +19,7 @@ export function render(v, ui) {
   const list = (items, row) => (items.length ? h('ul', {}, items.map(row)) : h('p', { class: 'muted' }, tr('none')));
   return h('div', { class: 'report' },
     h('section', { class: 'card head' },
-      h('h1', {}, tr('country_title', { code: `${c.name} (${c.country})` })),
+      h('h1', {}, tr('country_title', { code: `${ui.countryName(c.country, c.name)} (${c.country})` })),
       ui.monthLine(v),
       h('p', { class: 'big' }, tr('country_share', { share: pct(c.two_station_share), orbits: num(c.orbits) })),
       h('p', {}, tr('country_three', { n: num(c.three_station_orbits) })),

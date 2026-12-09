@@ -229,7 +229,7 @@ function station(v) {
 }
 
 const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView, map: mapView };
-const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine };
+const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine, countryName };
 
 function notFound(v) {
   setTimeout(() => document.getElementById('search').focus());

@@ -197,5 +197,6 @@ pestana al frente.
 | 6 | Link compartido pelado | **cerrado** | `og:` 7, `rel=icon` 1, `theme-color`, `og.png` 1200x630 |
 | 7 | Google Fonts bloquea el render | **cerrado** | pedidos de fuentes: solo `second-witness/fonts/inter-latin.woff2` y `jetbrains-mono-latin.woff2` (79 KB); `document.fonts.check('16px Inter')` true |
 
-Nuevo, no corregido: en espanol el `h1` del pais dice "País Spain (ES)", con el nombre en ingles
-(viene del dato, no de la traduccion); ahora tambien se ve en el titulo de la pestana.
+Nuevo: en espanol el `h1` del pais decia "País Spain (ES)", con el nombre en ingles del dato.
+**Cerrado**: `site/views/country.js` usa `countryName()` (`Intl.DisplayNames` en el idioma elegido,
+el mismo del selector y del breadcrumb); los 49 codigos de pais del store tienen nombre en espanol.
