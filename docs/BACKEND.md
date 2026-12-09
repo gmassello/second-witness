@@ -22,7 +22,11 @@ split this way is in the [ADRs](adr/). Commands are in [AGENTS.md](../AGENTS.md#
    downloaded again; a forced refresh sends the saved ETag, and a `.404` marker stops retrying a file
    GMN does not have. Downloads go to `.part` and are renamed when complete.
 2. The month is parsed. A missing trajectory file or a changed layout in a used column stops the run
-   **before anything is written** (`stopped before writing: …`); a renamed unused column only warns.
+   **before anything is written** (`stopped before writing: …`); a renamed unused column only warns. A data row
+   with the wrong number of fields is kept by its tail when it is within five fields of the layout, starts
+   with a trajectory ID and ends with N codes after the count N (its velocity uncertainty becomes unknown);
+   otherwise it is skipped and counted. The run stops only when more than 5% of the rows are skipped
+   (GMN's December 2026 file carries 519 broken rows, almost all from the night of December 3).
 3. `graph.annotate`, the FOV fetch and `geometry.could_pair` enrich the month; `--partial` also reads
    last night's pairs and a probable cause for each camera with no partner or a late upload.
 4. The loader writes into a temporary copy (`<store>.tmp.rl`) through the `relate` CLI, in batches of

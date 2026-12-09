@@ -23,6 +23,9 @@ COL_VGEO_SIGMA = 16
 SAMPLE_IDS = 3
 WORKERS = 4
 SUFFIX = re.compile(r"_\d+$")
+STATION = re.compile(r"[A-Z]{2}[0-9A-Z]{4}")
+TRAJ_ID = re.compile(r"\d{14}_\w+")
+MAX_SKIPPED = 0.05
 NAMES = json.loads((Path(__file__).resolve().parent / "columns.json").read_text())
 USED = {0: "Unique trajectory identifier", 2: "Beginning UTC Time", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
 
@@ -223,8 +226,20 @@ def check_header(path, names):
             print(f"warning: {path}: column {i} is '{got}', expected '{want}'", file=sys.stderr)
 
 
+def salvage(c):
+    if abs(len(c) - COLUMNS) > 5 or not TRAJ_ID.fullmatch(c[0].strip()):
+        return None
+    try:
+        n = int(c[-2])
+    except ValueError:
+        return None
+    stations = tuple(sorted({SUFFIX.sub("", s.strip()) for s in c[-1].split(",") if s.strip()}))
+    return stations if n >= 2 and len(stations) == n and all(STATION.fullmatch(s) for s in stations) else None
+
+
 def read_trajectories(path):
     out, head, checked = [], [], False
+    rows, skipped, salvaged, first_bad = 0, 0, 0, None
     with open(path, encoding="utf-8") as f:
         for line in f:
             if line.startswith("#"):
@@ -235,11 +250,23 @@ def read_trajectories(path):
             if not checked:
                 check_header(path, header_names(head))
                 checked = True
-            c = line.split(";")
-            if len(c) != COLUMNS:
-                raise LayoutError(f"{path}: {len(c)} columns, expected {COLUMNS}")
-            stations = tuple(sorted({SUFFIX.sub("", s.strip()) for s in c[COL_STATIONS].split(",") if s.strip()}))
-            out.append((c[0].strip(), stations, parse_float(c[COL_VGEO_SIGMA])))
+            rows += 1
+            c = line.rstrip("\r\n").split(";")
+            if len(c) == COLUMNS:
+                stations = tuple(sorted({SUFFIX.sub("", s.strip()) for s in c[COL_STATIONS].split(",") if s.strip()}))
+                out.append((c[0].strip(), stations, parse_float(c[COL_VGEO_SIGMA])))
+                continue
+            first_bad = first_bad or len(c)
+            stations = salvage(c)
+            if stations:
+                salvaged += 1
+                out.append((c[0].strip(), stations, None))
+            else:
+                skipped += 1
+    if skipped > MAX_SKIPPED * rows:
+        raise LayoutError(f"{path}: {skipped} of {rows} rows malformed (first: {first_bad} columns, expected {COLUMNS})")
+    if skipped or salvaged:
+        print(f"warning: {path}: {skipped} malformed rows skipped, {salvaged} salvaged", file=sys.stderr)
     return out
 
 

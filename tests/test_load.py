@@ -207,6 +207,33 @@ class TestLoad(unittest.TestCase):
             p.write_text("".join(header(generated=gen)) + ";".join(row) + "\n\r")
             self.assertEqual(gmn.read_trajectories(p), [("20261001000000_a", ("ES0001", "ES0002"), 0.5)])
 
+    def test_broken_rows_are_salvaged_by_their_tail_or_skipped(self):
+        sys.path.insert(0, str(ROOT / "load"))
+        import contextlib
+        import io
+        import gmn
+
+        def row(tid, stations, columns=86):
+            fields = [" nan"] * columns
+            fields[0], fields[16], fields[-2], fields[-1] = tid, " 0.5", f" {len(stations)}", " " + ",".join(stations)
+            return ";".join(fields) + "\n\r"
+
+        good = [row(f"20261201000000_{i}", ["ES0001", "ES0002"]) for i in range(100)]
+        short = row("20261203000000_s", ["AU0002", "AU001B", "AU001V"], columns=85)
+        split = row("20261203000000_x", ["ES0001", "ES0002"])
+        joined = row("20261203000000_j", ["ES0001", "ES0002"]).rstrip("\n\r") + ";" + row("20261203000000_k", ["ES0003", "ES0004"])
+        p = self.tmp / "broken.txt"
+        p.write_text("".join(header()) + "".join(good) + short + split[:300] + "\n\r" + split[300:] + joined)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            trajs = gmn.read_trajectories(p)
+        self.assertIn(("20261203000000_s", ("AU0002", "AU001B", "AU001V"), None), trajs)
+        self.assertEqual(len(trajs), 101)
+        self.assertIn("3 malformed rows skipped, 1 salvaged", err.getvalue())
+        p.write_text("".join(header()) + "".join(good[:10]) + split[:300] + "\n\r")
+        with self.assertRaises(gmn.LayoutError):
+            gmn.read_trajectories(p)
+
     def test_a_renamed_unused_column_only_warns(self):
         names = NAMES[:40] + ["Renamed col"] + NAMES[41:]
         write_month(self.src, "202610", [("20261001000000_a", ["ES0001", "ES0002"])], names=names)
