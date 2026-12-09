@@ -181,3 +181,21 @@ red lenta es lo primero que demora. Bajo impacto hoy.
 | 4 | `og:` y favicon | `site/index.html` | El link ya circula por la lista y redes |
 | 5 | Mensajes de carga legibles | `site/text.js` | 9-13 s de espera con nombres de archivo |
 | 6 | Fuentes autohospedadas | `site/index.html`, `site/style.css` | Solo pesa en redes lentas |
+
+## Revision 2026-12-08 (fixes)
+
+Medido de nuevo en el sitio publicado, build `4ce8bbe-48211484052`, con `localStorage` limpio y la
+pestana al frente.
+
+| # | Hallazgo | Estado | Medicion |
+|---|---|---|---|
+| 1 | El foco salta del campo del codigo mientras carga | **cerrado** | foco en `#camera` a 1041 ms; `focusin` solo `INPUT#camera`; al terminar la carga (14,4 s) `activeElement` sigue en `INPUT#camera` |
+| 2 | Idioma y registro mandan el foco a `main` | **cerrado** | Tecnico, Llano, EN, ES, Claro, Oscuro: `ok` en las 4 muestras (0/100/400/1000 ms) |
+| 3 | El titulo no cambia con la vista | **cerrado** | `#/station/ES001G` → "Estación ES001G · Second Witness"; `#/country/ES` → "País Spain (ES) · Second Witness"; inicio → "Second Witness" |
+| 4 | ES001G con otras cifras que el video | **cerrado** | README, README.es, `docs/submission.md` y Devpost dicen "in October 2026"; `verdict.cypher` en el fixture: ES001G `partners` 2, `solo_partners` 1 |
+| 5 | Mensajes de carga con nombres internos | **cerrado** | "Cargando la red…" → "Cargando el mes de cada cámara…" → "Cargando quién confirma a quién en 2026-12…" |
+| 6 | Link compartido pelado | **cerrado** | `og:` 7, `rel=icon` 1, `theme-color`, `og.png` 1200x630 |
+| 7 | Google Fonts bloquea el render | **cerrado** | pedidos de fuentes: solo `second-witness/fonts/inter-latin.woff2` y `jetbrains-mono-latin.woff2` (79 KB); `document.fonts.check('16px Inter')` true |
+
+Nuevo, no corregido: en espanol el `h1` del pais dice "País Spain (ES)", con el nombre en ingles
+(viene del dato, no de la traduccion); ahora tambien se ve en el titulo de la pestana.
