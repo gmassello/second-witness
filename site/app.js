@@ -260,6 +260,7 @@ const LONELY_FIRST = 15;
 let lastHash = null;
 async function render() {
   const moved = location.hash !== lastHash;
+  const first = lastHash === null;
   if (moved) { lastHash = location.hash; state.lonelyAll = false; }
   paintChrome();
   if (!state.app) return;
@@ -276,8 +277,10 @@ async function render() {
   pendingCamera = null;
   const body = r.trap ? trapped(r) : r.view === 'error' ? h('p', { role: 'alert' }, tr('error', { message: r.message })) : paint(r);
   main.replaceChildren(...[crumbNav(route), r.view === 'not_found' ? null : tabNav(route), body].filter(Boolean));
+  const heading = route.view === 'home' ? null : main.querySelector('h1');
+  if (heading) document.title = `${heading.textContent.trim()} · ${tr('title')}`;
   if (moved) window.scrollTo(0, 0);
-  main.focus({ preventScroll: true });
+  if (moved && !first) main.focus({ preventScroll: true });
 }
 
 let timer;
@@ -387,7 +390,7 @@ model.guard(() => model.load({
   wasmInput: { module_or_path: new URL('./vendor/relate-wasm/relate_bg.wasm', import.meta.url) },
   getJson: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); }),
   getText: (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); }),
-  progress: (step) => main.replaceChildren(h('p', { class: 'loading', role: 'status' }, tr('loading_step', { step }))),
+  progress: (step) => main.replaceChildren(h('p', { class: 'loading', role: 'status' }, tr(`loading_${step.split(' ')[0]}`, { arg: (step.split(' ')[1] || '').replace(/^(\d{4})(\d{2})$/, '$1-$2') }))),
 }), isWasmTrap).then((app) => {
   if (app.trap) { main.replaceChildren(trapped(app)); return; }
   state.app = app;

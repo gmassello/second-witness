@@ -30,7 +30,7 @@ Instructions for a coding agent. Every value here is exact; nothing outside this
 
 - The repo's stack, unchanged: static HTML, vanilla ES modules under `site/`, and plain CSS with custom properties in `site/style.css`.
 - No Tailwind, no component library, no build step.
-- Fonts are loaded from Google Fonts (`Inter` 400/500/600, `JetBrains Mono` 400/500), with system fallbacks.
+- Fonts are self-hosted in `site/fonts/` (the latin variable `.woff2` of `Inter` 400–600 and `JetBrains Mono` 400–500, as Google Fonts serves them), with system fallbacks; no request leaves the site for type.
 - Theme, language and register are stored in `localStorage` and read inside try/catch. The theme script runs inline in `<head>` before the CSS.
 - The default theme follows `prefers-color-scheme`.
 

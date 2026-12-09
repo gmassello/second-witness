@@ -210,6 +210,20 @@ test('header toggles: three icon groups, one pressed button per option, labels i
   for (const lang of ['en', 'es']) for (const k of ['lang_label', 'theme_label', 'register_label']) assert.notEqual(t(lang, k), k, `${lang} ${k}`);
 });
 
+test('shared link has a preview and an icon, fonts are self-hosted, loading steps are in words', () => {
+  const html = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(SITE, 'style.css'), 'utf8');
+  for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:card', 'theme-color', 'rel="icon"']) assert.ok(html.includes(tag), tag);
+  assert.ok(fs.existsSync(path.join(SITE, 'og.png')));
+  assert.ok(!/fonts\.googleapis|fonts\.gstatic/.test(html + css));
+  const fonts = [...css.matchAll(/url\((fonts\/[^)]+)\)/g)].map((m) => m[1]);
+  assert.equal(fonts.length, 2);
+  for (const f of fonts) assert.ok(fs.existsSync(path.join(SITE, f)), f);
+  for (const lang of ['en', 'es']) for (const k of ['loading_stats', 'loading_pairs', 'loading_partners']) {
+    assert.ok(t(lang, k) !== k && !/\b(stats|pairs)\b/.test(t(lang, k)), `${lang} ${k}`);
+  }
+});
+
 test('site style uses the design system: same token blocks, no stray colours, focus ring, reduced motion', () => {
   const css = fs.readFileSync(path.join(SITE, 'style.css'), 'utf8');
   const design = fs.readFileSync(path.join(SITE, '..', 'docs', 'DESIGN.md'), 'utf8');
