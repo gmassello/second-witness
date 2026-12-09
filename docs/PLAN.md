@@ -356,6 +356,18 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - edge: a paired camera with two or more partners confirming alone does not need to turn; one with a single one still gets the list
   - edge: the deployed copy carries one version token on every relative import, `index.html`'s style and script and `model.js`'s `VERSION`, and none on the vendored Relate build
 
+### U24. Language, keyboard and screen reader
+- **Goal:** the page keeps the focus where the user left it while it loads and on every toggle, names each view's browser tab, says in words what it is loading, names countries in the chosen language, and shares with a preview and an icon, with self-hosted fonts
+- **Covers:** R31
+- **Files:** `site/app.js`, `site/text.js`, `site/index.html`, `site/style.css`, `site/fonts/`, `site/og.png`, `site/views/country.js`, `tests/page.test.mjs`
+- **Notes:** from the measured review `revision-ux-second-witness.md` (2026-12-08); built outside the plan and recorded here; the focus fix is one condition in `render()`
+- **Depends on:** U21, U23
+- **Status:** done (2026-12-08: commits `4ce8bbe` and `7ae5f97`, measured again on the published build)
+- **Tests:**
+  - happy: on the published page, the camera code field focused in the first second keeps the focus when the data finishes loading; EN, ES, Plain and Technical keep it on the button; `#/station/ES001G` titles its tab "Station ES001G · Second Witness". Covers AE37 (measured in Chrome, not in the automated suite)
+  - happy: `index.html` has the link preview and the icon, no Google Fonts, every font file the stylesheet names exists, and the loading copy has no file names, in both languages
+  - edge: in Spanish the country page reads "País España (ES)", not the English name from the data
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -368,9 +380,11 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | must | U17 | the owner review: the first screen asks for the visitor's camera before the network; about 2 h |
 | should | U18 | an owner with several cameras (D15); about 4 h, after U17 |
 | should | U22 | the GMN list's UK000B (D29): the change view shows who came back, not only who stopped; about 3 h, after U18 |
-| should | U20 | where to put a new camera (D10, D16); about 8 h, built last and the first to drop; with 194 h left on 2026-12-03 the four units leave more than 150 h for video, submission and deck |
+| cut | U20 | where to put a new camera (D10, D16): never started; R29 moved to Deferred in the BRIEF on 2026-12-08, and "Who could turn" (U6, U15) gives the same overlap for cameras already installed |
 | done | U21 | design system applied outside the plan, recorded |
-| cut | — | every R1–R30 is covered |
+| done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |
+
+On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units.
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF
