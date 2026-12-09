@@ -35,7 +35,7 @@ jobs:
           path: research/raw
           key: gmn-monthly-${{ github.run_id }}
           restore-keys: gmn-monthly-
-      - name: Release the previous month from day 15, or a changed closed month
+      - name: Release the previous month from day 2, or a changed closed month
         env:
           GH_TOKEN: ${{ github.token }}
           TODAY: ${{ inputs.today }}

@@ -75,7 +75,7 @@ adding to it.
 |---|---|---|
 | `ci.yml` | push to main, pull request, manual | Installs the pinned Relate CLI (sha256 checked) and `relate-db`, downloads the release store, runs the full Python and Node suites. A gate; publishes nothing |
 | `pages.yml` | push to main, `23 6,18 * * *`, manual | Downloads the latest release, builds or reuses `gmn-latest.rl`, exports and stamps `site/`, checks the content, deploys to GitHub Pages and polls the published URL until it answers |
-| `monthly.yml` | daily `41 7 * * *`, manual (`today` input) | `build.py --monthly`: from day 15 releases the previous month; otherwise rebuilds the latest release if GMN changed a closed month's file; commits `data/months.json` |
+| `monthly.yml` | daily `41 7 * * *`, manual (`today` input) | `build.py --monthly`: from day 2 releases the previous month; otherwise rebuilds the latest release if GMN changed a closed month's file; commits `data/months.json` |
 | `uptime.yml` | `17 */6 * * *`, manual | `build.py --check-live`: page title, the stores' `MDBCLB01` header, the release, and data under 2 days old |
 
 If the partial build fails in `pages.yml`, the workflow warns and publishes the 12 closed months as

@@ -16,6 +16,7 @@ import graph
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "gmassello/second-witness"
+RELEASE_DAY = 2
 RELEASE_URL = f"https://github.com/{REPO}/releases/latest/download/gmn.rl"
 RL_MAGIC = b"MDBCLB01"
 TITLE = "<title>Second Witness</title>"
@@ -207,7 +208,7 @@ def plan_monthly(today, manifest, current):
     released = latest.get("months", [])
     recorded = latest.get("last_modified", {})
     stale = [x for x in released if x in recorded and current.get(x) and current[x] != recorded[x]]
-    if d >= 15 and (not released or target > released[-1]):
+    if d >= RELEASE_DAY and (not released or target > released[-1]):
         return target, stale
     if stale:
         return released[-1], stale
@@ -302,7 +303,7 @@ def main():
     ap.add_argument("--out", type=Path, default=ROOT / "store" / "gmn-latest.rl")
     ap.add_argument("--release", metavar="YYYYMM", help="upload the store as release store-YYYYMM")
     ap.add_argument("--manifest", type=Path, default=ROOT / "data" / "months.json")
-    ap.add_argument("--monthly", action="store_true", help="release the previous month from day 15, or rebuild the latest release if a closed month changed at GMN")
+    ap.add_argument("--monthly", action="store_true", help="release the previous month from day 2, or rebuild the latest release if a closed month changed at GMN")
     ap.add_argument("--today", help="YYYY-MM-DD for --monthly (default today, UTC)")
     ap.add_argument("--check-live", metavar="URL", help="check the published page, its stores and the release, and that the data is under 2 days old")
     ap.add_argument("--release-url", default=RELEASE_URL)

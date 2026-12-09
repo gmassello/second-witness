@@ -192,7 +192,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: push to main → the public URL serves the page whose title is "Second Witness"
   - happy: the scheduled run → the page shows the current month as partial with today's date, and `gmn-latest.rl` answers a take-down with `relate --load`
   - happy: a manual run of the monthly workflow for 202611 → a release `store-202611` exists and `data/months.json` names it
-  - edge: the monthly workflow before day 15 of the next month → it does not release the month
+  - edge: the monthly workflow on day 1 of the next month → it does not release the month (day 15 until 2026-12-09)
   - edge: a closed month in the window whose `Last-Modified` changed since the last release → the store is rebuilt and the latest release is replaced
   - edge: the daily job with an unchanged `ETag` → no download, the page keeps the same data
   - edge: the page opened on a phone width → no horizontal scroll

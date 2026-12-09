@@ -61,8 +61,8 @@ python3 -m unittest tests.test_readme   # every number in README.md against the 
 # with the latest release's gmn.rl, the current month from `python3 load/build.py --partial` (gmn-latest.rl, never committed) and a content check;
 # a push reuses the cached gmn-latest.rl when it holds the current UTC month; any run that had to query GMN (schedule, manual, or a push with no usable cache) saves it;
 # `python3 load/export.py --stamp <sha>-<run>` versions every code, style, data and query URL of the deployed copy, so a browser never mixes versions
-# monthly (U11): .github/workflows/monthly.yml runs `python3 load/build.py --monthly` daily: releases the previous month from day 15,
-# or rebuilds and replaces the latest release when a closed month's Last-Modified changed (ADR-0007); `gh workflow run monthly.yml -f today=2026-12-15`
+# monthly (U11): .github/workflows/monthly.yml runs `python3 load/build.py --monthly` daily: releases the previous month from day 2,
+# or rebuilds and replaces the latest release when a closed month's Last-Modified changed (ADR-0007); `gh workflow run monthly.yml -f today=2026-12-02`
 # CI and uptime (U12): .github/workflows/ci.yml runs the full suite on every push; .github/workflows/uptime.yml checks the public site every 6 h
 python3 load/build.py --check-live https://gmassello.github.io/second-witness/   # page, gmn.rl, gmn-latest.rl, release; as_of and Month.generated under 2 days
 gh workflow run uptime.yml

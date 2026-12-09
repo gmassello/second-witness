@@ -80,11 +80,11 @@ class TestMonthly(unittest.TestCase):
                                                        "last_modified": {"202609": "A", "202610": "B"}}]}
     same = {"202609": "A", "202610": "B"}
 
-    def test_before_day_15_the_previous_month_is_not_released(self):
-        self.assertIsNone(build.plan_monthly("2026-12-14", self.manifest, self.same))
+    def test_on_day_1_the_previous_month_is_not_released(self):
+        self.assertIsNone(build.plan_monthly("2026-12-01", self.manifest, self.same))
 
-    def test_from_day_15_the_previous_month_is_released(self):
-        self.assertEqual(build.plan_monthly("2026-12-15", self.manifest, self.same), ("202611", []))
+    def test_from_day_2_the_previous_month_is_released(self):
+        self.assertEqual(build.plan_monthly("2026-12-02", self.manifest, self.same), ("202611", []))
 
     def test_a_released_month_is_not_released_again(self):
         self.assertIsNone(build.plan_monthly("2026-11-20", self.manifest, self.same))
