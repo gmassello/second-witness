@@ -36,7 +36,7 @@ What each answer shows, from GMN's own data:
 
 - **Take a station down**: the orbits that lose their second witness, the three-station orbits that drop to two and get less precise, the stations cut off from their island, and each partner with the shared meteors, trajectory IDs and a link that opens the meteor map on that pair.
 - **Running with no partner**: cameras that uploaded detections all month and confirmed none. They still count for meteor flux; a missing partner can come from aim, calibration, mask or weather, and the data does not say which.
-- **What changed**: stations that stopped since last month and what their partners lost.
+- **What changed**: stations that stopped confirming since last month (some still upload, with no partner) and what their partners lost.
 - **Why a camera is lonely, and last night**: in the current month, a probable cause per camera running with no partner, late or dark (clock not synchronized, under half the night recorded, cloudy, upload failure, decommissioned, old calibration, or unknown), read from GMN's weblog and nightly summary with the night and file it came from; and the pairs of GMN's latest daily file, with the UTC range it spans and the pairs that are new against last month.
 - **Confirms alone**: a partner confirms alone when some of the camera's meteors were seen only by the two of them, so if that partner stops those orbits are lost. With 2 partners and 1 confirming alone, the camera's orbits depend on that one.
 - **Who could turn**: for a lonely camera, or one whose orbits rest on a single partner that confirms alone ("2 partners, 1 confirm alone"), nearby installed cameras that are not already its partners and that would share sky if it turned, from GMN's 100 km fields of view, marked as an estimate. A paired camera with two or more partners that confirm it alone is told it does not need to turn. A camera that was already a partner in an earlier month says so, with the latest month and its shared meteors (BR000R toward BR001W: 2026-09, 10). For a camera that can only turn a little, each candidate also shows the shared sky with the turn capped at 45° and at 90°, and the best camera within each cap.
@@ -74,8 +74,9 @@ Every number below comes from the shared queries on the committed October 2026 s
 | ES000C: nights uploaded | 31 |
 | ES000C: detections | 1,797 |
 | ES000C: orbits | 0 |
-| Stations that stopped since September | 46 |
-| NZ002C: shared meteors lost to stations that stopped | 408 |
+| Stations that stopped confirming since September | 46 |
+| …of them still uploading detections | 19 |
+| NZ002C: shared meteors lost to stations that stopped confirming | 408 |
 
 ## How it uses Relate
 

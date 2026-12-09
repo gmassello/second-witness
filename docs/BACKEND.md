@@ -38,7 +38,7 @@ What the store holds:
 - **Nodes:** `Month`, `Country`, `Station` (position, site, 100 km FOV polygon).
 - **Per month:** `(Station)-[:STATS]->(Month)` (nights, detections, orbits, partners, island, cut_off,
   status, change, lost, upload, solo_partners, cause) and `(Country)-[:STATS]->(Month)`.
-- **Pairs:** `SHARED {month, meteors, two_station, sample_ids}`, `COULD_PAIR` (estimate, turn,
+- **Pairs:** `SHARED {month, meteors, two_station, sample_ids}`, `STATS.change = stopped` means the station had partners the previous month and confirmed no meteor this month, whether or not it still uploads (its `status` says so); `COULD_PAIR` (estimate, turn,
   overlap, and `km2_45`/`km2_90`: the overlap with the turn capped at 45° and 90°, null in months built before 2026-12-09), `NEAREST_ISLAND`, `SHARED_NIGHT` (last night, partial month only), and `LINK` (the newest
   month's pairs, for the witness chain).
 

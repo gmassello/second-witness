@@ -46,7 +46,7 @@ URLs with the commit and run ([BACKEND.md](BACKEND.md#stores-and-publication)).
 | `#/station/<code>` | a station: verdict (the calibration advice only in a closed month), what the network loses if it stops, partners with trajectory IDs |
 | `#/turn/<code>`, `#/talk/<code>`, `#/map/<code>`, `#/history/station/<code>`, `#/chain/<a>/<b>` | the station tabs |
 | `#/country/<cc>`, `#/history/country/<cc>` | country report (its camera table has a "Few partners first" toggle that re-orders the rows in place) and its 12 months |
-| `#/changes`, `#/last-night` | what changed this month, last night's pairs |
+| `#/changes`, `#/last-night` | what changed this month ("stopped confirming" sits beside the camera's state, so one that still uploads reads "running, no partner · stopped confirming"), last night's pairs |
 | `#/mine/<codes>` | followed cameras, from storage or a shared link |
 
 Any route takes `?m=YYYYMM` for a month with pairs. The month line is a menu of those months; picking one

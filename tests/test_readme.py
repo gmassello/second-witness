@@ -21,10 +21,11 @@ CLAIMS = {
     "ES000C: nights uploaded": lambda: q("take_down", station="ES000C", month=MONTH)[0]["nights"],
     "ES000C: detections": lambda: q("take_down", station="ES000C", month=MONTH)[0]["detections"],
     "ES000C: orbits": lambda: q("take_down", station="ES000C", month=MONTH)[0]["orbits"],
-    "Stations that stopped since September": lambda: len([r for r in q("changes", month=MONTH) if r["change"] in ("stopped", "possibly_moved")]),
+    "Stations that stopped confirming since September": lambda: len([r for r in q("changes", month=MONTH) if r["change"] in ("stopped", "possibly_moved")]),
+    "…of them still uploading detections": lambda: len([r for r in q("changes", month=MONTH) if r["change"] in ("stopped", "possibly_moved") and r["status"] == "running_no_partner"]),
     "GMN cameras that uploaded data in October 2026": lambda: len([r for r in q("cameras", month=MONTH) if r["status"] != "no_upload"]),
     "Countries those cameras are in": lambda: len({r["country"] for r in q("cameras", month=MONTH) if r["status"] != "no_upload"}),
-    "NZ002C: shared meteors lost to stations that stopped": lambda: next(r for r in q("changes", month=MONTH) if r["station"] == "NZ002C")["lost"],
+    "NZ002C: shared meteors lost to stations that stopped confirming": lambda: next(r for r in q("changes", month=MONTH) if r["station"] == "NZ002C")["lost"],
 }
 
 
