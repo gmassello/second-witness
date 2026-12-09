@@ -188,6 +188,12 @@ class TestQueries(unittest.TestCase):
         self.assertTrue(all(r["month"] == "202609" and r["link"].startswith("https://tammojan.github.io/meteormap/?data=2026-09&") for r in rows if r["reason"] == "partner_stopped"))
 
     @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
+    def test_ae39_a_turn_candidate_that_was_a_partner_says_when(self):
+        rows = {r["other"]: r for r in run_file(QUERIES / "could_turn.cypher", store=STORE12, station="BR000R", month=MONTH)}
+        self.assertEqual((rows["BR001W"]["paired_month"], rows["BR001W"]["paired_meteors"]), ("202609", 10))
+        self.assertEqual((rows["BR000D"]["paired_month"], rows["BR000D"]["paired_meteors"]), (None, None))
+
+    @unittest.skipUnless(STORE12.exists(), "needs the 12-month store/gmn.rl")
     def test_ae35_twelve_stations_came_back_us000u_first(self):
         rows = run_file(QUERIES / "changes.cypher", store=STORE12, month=MONTH)
         back = sorted((r for r in rows if r["change"] == "returned"), key=lambda r: (-r["orbits"], r["station"]))

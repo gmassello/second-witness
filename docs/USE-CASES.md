@@ -17,8 +17,10 @@ The owner's questions, and the flow that answers each today:
 | 3 | Should I turn it, and which way? | D18 (ES001G) | F6, R14 |
 | 4 | Whom should I talk to? | D19 | F8, R17 |
 | 5 | What depends on my camera? | D13 | F1, R2 |
-| 6 | Where do I put a new camera? | D10, D16 | F12, R29 (U20, todo) |
-| 7 | I run several cameras | D15 | F11, R26, R27 (U17, U18, todo) |
+| 6 | Where do I put a new camera? | D10, D16 | F12, R29 (deferred: U20 cut) |
+| 7 | I run several cameras | D15 | F11, R26, R27 (U17, U18) |
+| 8 | Which month am I looking at? | #16584 | R32 (U27): default month, month menu, `?m=` |
+| 9 | Was that camera my partner before? | #16585 | R33 (U26) |
 
 ## Features
 
@@ -40,7 +42,9 @@ The owner's questions, and the flow that answers each today:
 | Your camera first | F11 · R26 (U17) | A1 | must | Usefulness | yes |
 | A plain verdict on my station, Talk to in overlap order | R28 (U19) | A1 | must | Clarity | yes |
 | My cameras, followed in this browser | F11 · R27 (U18) | A1 | should | Usefulness | yes |
-| Plan a new camera | F12 · R29 (U20) | A1 | should | Creativity | no |
+| Plan a new camera | F12 · R29 (U20) | A1 | cut | Creativity | no |
+| Default month and month menu | R32 (U27) | A1, A4 | done | Usefulness | yes |
+| Earlier partner on who could turn | R33 (U26) | A1 | done | Usefulness | yes |
 
 ## Happy paths
 
@@ -192,7 +196,26 @@ Initial state: October 2026; the owner of ES001G and ES001H, on a browser that n
 | AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` (12-month store), `tests/views.test.mjs` "a camera that paired before" |
 | the page never sends the codes anywhere | `screenshot` of the network panel with no request carrying a code |
 
-### F12. Plan a new camera — R29 (fails until U20)
+### Default month and month menu — R32 (no flow in the BRIEF)
+Initial state: the published page on 2026-12-09, with October 2026 closed and December 2026 partial (cut on day 9), as an operator asked on GMN's list (#16584).
+1. The page opens on October 2026, because December has under 15 days.
+2. The month line is a menu; December reads "2026-12 (9 days so far)".
+3. The owner picks a month: the link gains `?m=YYYYMM`, the view reloads that month and the focus stays on the menu.
+
+| Criterion | How it is proven |
+|---|---|
+| AE38 | `tests/nav.test.mjs` "month in the link", "default month" and "the partial month says how many days it has so far"; checked in Chrome on the local page |
+
+### Earlier partner on who could turn — R33 (no flow in the BRIEF)
+Initial state: the 12-month store; the owner of BR000R opens who could turn for October 2026 (as US003K's owner asked about CAWEC3, #16585).
+1. Each candidate keeps its turn and overlap, marked as an estimate.
+2. BR001W also reads "already partners in 2026-09 (10 shared meteors)"; BR000D, never a partner, has no such note.
+
+| Criterion | How it is proven |
+|---|---|
+| AE39 | `tests/test_queries.py` `test_ae39_a_turn_candidate_that_was_a_partner_says_when`; `cases/large-twelve-months-owners` `check_ae39_a_turn_candidate_that_was_a_partner_says_when` |
+
+### F12. Plan a new camera — R29 (deferred: U20 cut)
 Initial state: October 2026; an owner who wants a second camera at ES001G's site.
 1. The owner enters ES001G's position, azimuth 294.6° and elevation 36°.
 2. The page lists the installed cameras the new field would overlap, largest first; ES0019 shows 102,572 km², every row marked estimate.
@@ -200,7 +223,7 @@ Initial state: October 2026; an owner who wants a second camera at ES001G's site
 
 | Criterion | How it is proven |
 |---|---|
-| AE33 | `tests/plan.test.mjs` and `tests/test_geometry_parity.py` (U20), fails until U20 |
+| AE33 | not built: R29 is deferred and U20 cut (`docs/PLAN.md`) |
 | the template field is named on the page | `screenshot` |
 
 ## Test cases

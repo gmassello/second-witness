@@ -66,11 +66,18 @@ def check_october_rows_hold_in_the_twelve_month_store(store):
     expect((o.get("nights"), o.get("detections"), o.get("orbits")) == (31, 1797, 0), f"ES000C October {o}")
 
 
+def check_ae39_a_turn_candidate_that_was_a_partner_says_when(store):
+    rows = {r["other"]: r for r in run(store, "could_turn", station="BR000R", month="202610")}
+    got = (rows.get("BR001W", {}).get("paired_month"), rows.get("BR001W", {}).get("paired_meteors"))
+    expect(got == ("202609", 10), f"BR000R toward BR001W: {got}")
+
+
 CHECKS = [
     check_every_owner_history_spans_twelve_months,
     check_owner_partner_counts_agree_across_views,
     check_status_matches_shared_meteors_for_every_camera,
     check_october_rows_hold_in_the_twelve_month_store,
+    check_ae39_a_turn_candidate_that_was_a_partner_says_when,
 ]
 
 

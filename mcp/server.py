@@ -27,7 +27,7 @@ TOOLS = {
                        "description": "A country's month: its cameras split into groups that add up, two-station share, cut points, neighbour countries, nearest island, stopped and new cameras.",
                        "props": {"country": COUNTRY, "month": MONTH}, "required": ["country"], "map": {"country": "country"}, "month": True},
     "who_could_turn": {"query": "could_turn", "title": "Who could turn",
-                       "description": "For a camera with no partner, or a station with only one partner that confirms alone (solo_partners 1), installed cameras that are not already partners, 5-600 km away that would share sky if it turned, with both aims, the turn in degrees and the overlap in km2. An estimate from GMN's 100 km fields of view.",
+                       "description": "For a camera with no partner, or a station with only one partner that confirms alone (solo_partners 1), installed cameras that are not already partners, 5-600 km away that would share sky if it turned, with both aims, the turn in degrees and the overlap in km2. An estimate from GMN's 100 km fields of view. paired_month and paired_meteors: the latest earlier month in the store in which the two shared meteors, and how many (null if never).",
                        "props": {"station": STATION, "month": MONTH}, "required": ["station"], "map": {"station": "station"}, "month": True},
     "talk_to": {"query": "talk_to", "title": "Who to talk to",
                 "description": "Stations a station's owner could talk to, each with its reason: could pair by turning (estimate); only_partner, the only partner that confirms alone, with n its two-station orbits; or a partner from last month that stopped.",
