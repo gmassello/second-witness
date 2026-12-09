@@ -40,7 +40,7 @@ export async function load({ wasm, wasmInput, getJson, getText, pause = () => ne
     progress(`pairs ${month}`);
     await unwind(db, pairsText, 'pairs', await getJson(versioned(`data/pairs-${month}.json`)), pause);
   };
-  const latest = stats.pairs[stats.pairs.length - 1];
+  const latest = defaultMonth(stats.months, stats.pairs);
   await loadPairs(latest);
   const partnersText = await getText(versioned('cypher/partners.cypher'));
   const countries = new Set();
@@ -60,7 +60,9 @@ export async function load({ wasm, wasmInput, getJson, getText, pause = () => ne
     months,
     loadPairs,
     loadCountryPartners,
-    month: months[months.length - 1].id,
+    pairs: stats.pairs,
+    defaultMonth: latest,
+    month: latest,
     monthInfo: (id) => months.find((m) => m.id === id),
     async run(name, params) {
       queries[name] ??= await getText(versioned(`queries/${name}.cypher`));
@@ -132,6 +134,26 @@ export function filterCameras(rows, { country, status, change, fragile } = {}) {
 }
 
 export function route(hash) {
+  const [path, query = ''] = (hash || '').split('?');
+  const r = pathRoute(path);
+  const month = new URLSearchParams(query).get('m');
+  return /^\d{6}$/.test(month ?? '') ? { ...r, month } : r;
+}
+
+export function withMonth(href, month, dflt) {
+  const path = (href || '#/').split('?')[0];
+  return month && month !== dflt ? `${path}?m=${month}` : path;
+}
+
+export function defaultMonth(months, pairs) {
+  const info = (id) => months.find((m) => m.id === id);
+  const last = pairs[pairs.length - 1];
+  const m = info(last);
+  if (pairs.length > 1 && m?.partial && Number(cutoff(m).slice(8)) < 15) return pairs[pairs.length - 2];
+  return last;
+}
+
+function pathRoute(hash) {
   const [, kind, a, b] = (hash || '').replace(/^#\/?/, '/').split('/');
   const up = (x) => decodeURIComponent(x || '').trim().toUpperCase();
   if (['station', 'country', 'turn', 'talk'].includes(kind) && a) return { view: kind, code: up(a) };

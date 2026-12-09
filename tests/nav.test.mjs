@@ -44,3 +44,29 @@ test('turn: a paired camera with two or more partners confirming alone does not 
   assert.equal(model.needsTurn({ status: 'paired', solo_partners: 1 }), true);
   assert.equal(model.needsTurn({ status: 'running_no_partner', solo_partners: 0 }), true);
 });
+
+test('month in the link: the route keeps its view and reads ?m=YYYYMM (AE38)', () => {
+  assert.deepEqual(model.route('#/station/us003k?m=202611'), { view: 'station', code: 'US003K', month: '202611' });
+  assert.deepEqual(model.route('#/turn/US003K'), { view: 'turn', code: 'US003K' });
+  assert.deepEqual(model.route('#/?m=202610'), { view: 'home', month: '202610' });
+  assert.deepEqual(model.route('#/chain/DE0001/HU000B?m=202610'), { view: 'chain', code: 'DE0001', other: 'HU000B', month: '202610' });
+  assert.deepEqual(model.route('#/changes?m=2026'), { view: 'changes' });
+  assert.equal(model.withMonth('#/station/US003K', '202611', '202612'), '#/station/US003K?m=202611');
+  assert.equal(model.withMonth('#/station/US003K?m=202611', '202612', '202612'), '#/station/US003K');
+  assert.equal(model.withMonth('', '202611', '202612'), '#/?m=202611');
+});
+
+test('default month: a partial month under 15 days opens on the last closed month (AE38)', () => {
+  const months = [{ id: '202610', partial: false }, { id: '202612', partial: true, as_of: '2026-12-09' }];
+  assert.equal(model.defaultMonth(months, ['202610', '202612']), '202610');
+  assert.equal(model.defaultMonth([months[0], { ...months[1], as_of: '2026-12-15' }], ['202610', '202612']), '202612');
+  assert.equal(model.defaultMonth([months[1]], ['202612']), '202612');
+  assert.equal(model.defaultMonth([months[0]], ['202610']), '202610');
+});
+
+test('the partial month says how many days it has so far, in both languages', async () => {
+  const { t } = await import(path.join(SITE, 'text.js'));
+  assert.equal(t('en', 'partial_days', 'plain', { n: '9' }), '9 days so far');
+  assert.equal(t('en', 'partial_days', 'plain', { n: '1' }), '1 day so far');
+  assert.equal(t('es', 'partial_days', 'plain', { n: '9' }), '9 días hasta ahora');
+});

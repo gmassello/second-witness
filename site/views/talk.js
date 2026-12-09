@@ -16,7 +16,7 @@ export function message(station, rows, month, base) {
   });
   return [
     `Hello, this is about GMN station ${c}.`,
-    `In ${ym(month)} it uploaded ${fmt(station.nights)} nights with ${fmt(station.detections)} detections (${base}#/station/${c}).`,
+    `In ${ym(month)} it uploaded ${fmt(station.nights)} nights with ${fmt(station.detections)} detections (${base}#/station/${c}?m=${month}).`,
     'Stations worth talking to:',
     ...lines,
     'Would the owners of these stations compare notes?',

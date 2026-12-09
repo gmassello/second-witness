@@ -38,6 +38,7 @@ function h(tag, attrs = {}, ...children) {
     if (v === null || v === undefined || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'href' && String(v).startsWith('#/')) el.setAttribute(k, monthHref(v));
     else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
@@ -47,8 +48,22 @@ function h(tag, attrs = {}, ...children) {
 const stationLink = (c) => h('a', { href: `#/station/${c}`, class: 'code' }, c);
 const countryLink = (c) => h('a', { href: `#/country/${c}`, class: 'code' }, c);
 const credit = () => h('p', { class: 'credit' }, h('a', { href: model.GMN_URL, rel: 'noopener' }, tr('credit')));
-const monthLine = (v) => h('p', { class: 'muted' }, `${tr('month_label')}: ${v.month.id.slice(0, 4)}-${v.month.id.slice(4)}`,
-  v.month.partial ? ` (${tr('partial')})` : '', ' · ', tr('cutoff', { date: date(v.cutoff) }));
+const monthHref = (href) => (state.app ? model.withMonth(href, state.app.month, state.app.defaultMonth) : href);
+const monthName = (m) => `${m.id.slice(0, 4)}-${m.id.slice(4)}${m.partial ? ` (${tr('partial_days', { n: num(Number(model.cutoff(m).slice(8))) })})` : ''}`;
+
+function pickMonth(id) {
+  state.keepFocus = 'month-pick';
+  location.hash = model.withMonth(location.hash, id, state.app.defaultMonth);
+}
+
+function monthLine(v) {
+  const pairs = state.app?.pairs ?? [];
+  const pick = pairs.length > 1 && pairs.includes(v.month.id)
+    ? h('label', {}, `${tr('month_label')}: `, h('select', { id: 'month-pick', onchange: (e) => pickMonth(e.target.value) },
+      pairs.map((id) => h('option', { value: id, selected: id === v.month.id }, monthName(state.app.monthInfo(id))))))
+    : `${tr('month_label')}: ${monthName(v.month)}`;
+  return h('p', { class: 'muted' }, pick, ' · ', tr('cutoff', { date: date(v.cutoff) }));
+}
 
 function paintChrome() {
   root.lang = state.lang;
@@ -63,7 +78,8 @@ function paintChrome() {
   const followed = mineList();
   const navMine = document.getElementById('nav-mine');
   navMine.hidden = !followed.length;
-  navMine.href = model.mineHref(followed);
+  navMine.href = monthHref(model.mineHref(followed));
+  document.querySelectorAll('#site-nav a[data-t]').forEach((a) => a.setAttribute('href', monthHref(a.getAttribute('href'))));
   navMine.textContent = `${tr('mine_title')} (${num(followed.length)})`;
   document.getElementById('lang-group').setAttribute('aria-label', tr('lang_label'));
   document.getElementById('theme-group').setAttribute('aria-label', tr('theme_label'));
@@ -116,7 +132,7 @@ function mineRows(rows, onRemove) {
 
 function shareButton(codes) {
   const status = h('span', { class: 'muted small', role: 'status' });
-  const url = `${location.origin}${location.pathname}${model.mineHref(codes)}`;
+  const url = `${location.origin}${location.pathname}${monthHref(model.mineHref(codes))}`;
   return h('p', { class: 'small' }, h('a', { href: model.mineHref(codes) }, tr('mine_share')), ' ',
     h('button', { type: 'button', class: 'small', onclick: async () => { status.textContent = (await copy(url, navigator.clipboard)) ? tr('copied') : tr('copy_failed'); } }, tr('copy')), ' ', status);
 }
@@ -265,6 +281,12 @@ async function render() {
   paintChrome();
   if (!state.app) return;
   const route = model.route(location.hash);
+  const month = state.app.pairs.includes(route.month) ? route.month : state.app.defaultMonth;
+  if (month !== state.app.month) {
+    await state.app.loadPairs(month);
+    state.app.month = month;
+    fillCameras();
+  }
   const mod = modules[route.view];
   const r = await model.guard(() => (mod ? mod.data(state.app, route) : model.view(state.app, route, state.app.month, route.view === 'home' ? mineList() : [])), isWasmTrap)
     .catch((e) => ({ view: 'error', message: e.message }));
@@ -279,8 +301,13 @@ async function render() {
   main.replaceChildren(...[crumbNav(route), r.view === 'not_found' ? null : tabNav(route), body].filter(Boolean));
   const heading = route.view === 'home' ? null : main.querySelector('h1');
   if (heading) document.title = `${heading.textContent.trim()} · ${tr('title')}`;
-  if (moved) window.scrollTo(0, 0);
-  if (moved && !first) main.focus({ preventScroll: true });
+  const keep = state.keepFocus && document.getElementById(state.keepFocus);
+  state.keepFocus = null;
+  if (keep) keep.focus();
+  else {
+    if (moved) window.scrollTo(0, 0);
+    if (moved && !first) main.focus({ preventScroll: true });
+  }
 }
 
 let timer;
@@ -361,7 +388,7 @@ const openCamera = (text) => {
   const href = model.cameraHref(text);
   if (!href) return;
   pendingCamera = model.route(href).code;
-  location.hash = href;
+  location.hash = monthHref(href);
 };
 const cameraForm = $('camera-form');
 if (cameraForm) {

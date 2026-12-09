@@ -98,7 +98,7 @@ Every number below comes from the shared queries on the committed October 2026 s
 | Surface | Status | Who asked | Question | What it returned |
 |---|---|---|---|---|
 | MCP server (`relate-db`), called by an agent | Real run, recorded | An operator in Brazil | How does the "lost a partner" mark work? | `station_history` for BR001W: in October 2026 it lost BR000R, with the 10 meteors they shared in September ([recorded run](docs/agent-run.md#second-run-br001w)) |
-| Relate WebAssembly, in the page | In production, used by operators | An operator in Spain | Is turning my camera north worth it? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): in October 2026, 2 partners and 1 confirms it alone, so who to talk to and who could turn; the link opens the current month |
+| Relate WebAssembly, in the page | In production, used by operators | An operator in Spain | Is turning my camera north worth it? | [ES001G](https://gmassello.github.io/second-witness/#/station/ES001G): in October 2026, 2 partners and 1 confirms it alone, so who to talk to and who could turn; the link opens the latest month with enough data, and a menu picks another |
 | `relate` CLI | Real run | A UK coordinator | Which cameras in sparse areas could use it? | `lonely_cameras.cypher` with `country='"UK"'`: the UK cameras that ran in October with no partner (the row below) |
 | Relate's Python client (`relate-db`), from a script | Real run | The operator of UK000B, one of those cameras ([#16551](https://globalmeteornetwork.groups.io/g/main/message/16551)) | It "is still out of calibration": should it turn? | `verdict.cypher`, the page's next step, on the twelve-month store: 8 partners in March 2026 and none since, so check its calibration before turning it toward UK007J |
 
@@ -159,7 +159,7 @@ relate --database /tmp/sw.rl --param station='"HU000B"' --param month='"202610"'
 
 The first row says `orbits_lost` 899: if HU000B stopped, 899 October orbits would lose their second witness. Parameters are JSON, so the month goes quoted.
 
-**The page** is published at https://gmassello.github.io/second-witness/ and refreshed twice a day with the current month.
+**The page** is published at https://gmassello.github.io/second-witness/ and refreshed twice a day with the current month. While the current month has under 15 days the page opens on the latest closed month; the month menu picks any month with pairs, and the chosen month travels in the link (`?m=202609`).
 
 **Without cloning**, Relate loads the store from GitHub:
 

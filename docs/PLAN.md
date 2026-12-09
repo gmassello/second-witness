@@ -368,6 +368,18 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: `index.html` has the link preview and the icon, no Google Fonts, every font file the stylesheet names exists, and the loading copy has no file names, in both languages
   - edge: in Spanish the country page reads "País España (ES)", not the English name from the data
 
+### U27. Default month and month menu
+- **Goal:** the page opens on a month with enough data, a menu picks any month with pairs, the partial month says its days so far, and the month travels in the link
+- **Covers:** R32
+- **Files:** `site/model.js`, `site/app.js`, `site/text.js`, `site/views/talk.js`, `tests/nav.test.mjs`
+- **Notes:** asked on GMN's list (#16584); `defaultMonth` is pure and lives in `model.js`; every internal link built by the page carries `?m=` only when the month is not the default; the introduction message always carries it
+- **Depends on:** U23, U24
+- **Status:** done (2026-12-09)
+- **Tests:**
+  - happy: `route('#/station/us003k?m=202611')` keeps the view and reads the month; `withMonth` drops `?m=` for the default month. Covers AE38.
+  - happy: a partial month cut on day 9 opens on the latest closed month, one cut on day 15 opens on itself. Covers AE38.
+  - edge: a malformed `?m=` is ignored; "1 day so far" and "9 días hasta ahora" in both languages
+
 ## Cut line
 | Tier | Units | Why |
 |---|---|---|
@@ -380,6 +392,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | must | U17 | the owner review: the first screen asks for the visitor's camera before the network; about 2 h |
 | should | U18 | an owner with several cameras (D15); about 4 h, after U17 |
 | should | U22 | the GMN list's UK000B (D29): the change view shows who came back, not only who stopped; about 3 h, after U18 |
+| done | U27 | default month and month menu (R32), asked on GMN's list (#16584); 2026-12-09 |
 | cut | U20 | where to put a new camera (D10, D16): never started; R29 moved to Deferred in the BRIEF on 2026-12-08, and "Who could turn" (U6, U15) gives the same overlap for cameras already installed |
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |

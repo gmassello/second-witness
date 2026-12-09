@@ -26,7 +26,7 @@ exported. How that data is produced is in [BACKEND.md](BACKEND.md); the visual t
 2. `app.js` paints the chrome and a `role="status"` loading line, then `model.load()`:
    - fetches `data/stats.json`;
    - initialises the WASM build;
-   - loads the stats, then the newest month's pairs, in chunks of 700 rows with a pause between them;
+   - loads the stats, then the default month's pairs (`defaultMonth`: the current month once it has 15 days, before that the latest closed month), in chunks of 700 rows with a pause between them;
    - rebuilds `LINK`.
 
    Older months and countries' partners load lazily when a view needs them. Each step updates the
@@ -48,6 +48,10 @@ URLs with the commit and run ([BACKEND.md](BACKEND.md#stores-and-publication)).
 | `#/country/<cc>`, `#/history/country/<cc>` | country report and its 12 months |
 | `#/changes`, `#/last-night` | what changed this month, last night's pairs |
 | `#/mine/<codes>` | followed cameras, from storage or a shared link |
+
+Any route takes `?m=YYYYMM` for a month with pairs. The month line is a menu of those months; picking one
+rewrites the hash, `render()` loads that month's pairs if needed, and the focus stays on the menu. Links the
+page builds carry `?m=` only when the month is not the default; the introduction message always does.
 
 `render()` runs on every `hashchange` and on the language and register toggles:
 
