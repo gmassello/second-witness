@@ -2,7 +2,7 @@
 
 [English](README.md) · Español
 
-**[Abrir Second Witness →](https://gmassello.github.io/second-witness/)**
+**[Abrir Second Witness →](https://gmassello.github.io/second-witness/)** · **[Video de demo (2 min, en inglés) →](https://youtu.be/kr5djkqW6og)**
 
 Qué cámaras de meteoros de la [Global Meteor Network](https://globalmeteornetwork.org/) (GMN) trabajan solas, y en cuáles se apoya la red.
 

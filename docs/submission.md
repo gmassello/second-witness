@@ -92,7 +92,7 @@ I built Second Witness alone, end to end: the idea, after reading what camera op
 In gallery order, one per row of `## Screenshots`.
 
 1. MCP: an agent asks why BR001W lost a partner; the station_history tool names BR000R and the 10 meteors they shared
-2. In production, on Relate WebAssembly: ES001G's one-sentence verdict, what the network loses if it stops, partners with trajectory IDs as proof
+2. In production, on Relate WebAssembly: ES001G's verdict, what the network loses if it stops, partners with trajectory IDs as proof
 3. relate CLI: the 15 UK cameras that ran in October with no partner <!-- src: tests.test_readme row "UK cameras running with no partner" -->
 4. Relate's Python client: UK000B had 8 partners in March 2026 and none since, so check its calibration before turning it
 5. How Second Witness uses Relate: one store, 16 shared Cypher queries; the page in production, plus MCP, CLI and Python
