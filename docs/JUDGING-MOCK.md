@@ -1,6 +1,6 @@
-# Mock judging — 2026-12-09 (third pass)
+# Mock judging — 2026-12-09 (fourth pass)
 
-Weighted score: 4.4/5 (previous pass: 4.4; first pass on 2026-12-09: 4.2)
+Weighted score: 4.6/5 (previous pass: 4.4; first pass on 2026-12-09: 4.2)
 
 Evidence read:
 - `docs/submission.md`, as published on Devpost after the rewrite (https://devpost.com/software/second-witness-erj8w2; description down from about 1,500 to 628 words), with the new 13-image gallery in the order of the video and Try it out showing the GitHub repo once;
@@ -14,7 +14,7 @@ No deck: the event does not ask for one. The judges are Neo4j (the Relate team),
 ## Criteria
 | Criterion | Weight | Previous | Score | Evidence | What is missing and where |
 |---|---|---|---|---|---|
-| Creativity | 20% | 4 | 4 | `docs/submission.md:18` (the graph is who actually saw the same meteor, not a map of where cameras point); `docs/submission.md:10` (Inspiration: nobody saw the cameras as a network); video 0:00–0:09 and gallery image 1 (two cameras, one orbit) | Fixed after this pass: `docs/submission.md:12` now says GMN's status pages show each camera on its own and its coverage maps show where cameras point, and neither shows who confirms whom. The contrast is in words, not shown side by side |
+| Creativity | 20% | 4 | 5 | The idea is the axis and runs on the public page: `docs/submission.md:12` (GMN's status pages show each camera on its own, its coverage maps show where cameras point, neither shows who confirms whom); `docs/submission.md:18` (the graph is who actually saw the same meteor, not a map of where cameras point); `docs/submission.md:10` (Inspiration); video 0:00–0:09 and gallery image 1 (two cameras, one orbit); every camera's page on https://gmassello.github.io/second-witness/ answers from that graph | The contrast with GMN's own tools is in words, not shown side by side; acceptable |
 | Usefulness | 20% | 4 | 4 | Live page, in production; video 0:09–0:30 and gallery images 2–3 (live since Dec 6, 1,431 cameras, praise and requests from the list, the questions it answers); `docs/submission.md:20` (feedback turned into changes); `docs/submission.md:26` (the four list requests live within two days); gallery images 9, 10 and 13 show them on the live page (month menu, US003K's 45° and 90° turns, Few partners first); `docs/BRIEF.md:97-100` (R32–R35) | Adoption is still anecdotal: no count of who opened it, by design (static, no analytics). Nothing the text can add |
 | Completeness | 20% | 4 | 4 | Public surface where the judge gets a new answer for any of 1,431 cameras; store committed (`store/gmn-202610.rl`); `README.md:142` Setup and run with `# check:` blocks run by `tests/test_readme.py`; CI on every push | A run from a clean clone was not verified in this pass; the MCP and Python runs need a venv and `relate-db` → `hackathon-close` |
 | Clarity | 20% | 4 | 5 | Description cut to 628 words in short labelled paragraphs (`docs/submission.md:10-30`), the Relate story now on the first screen; video v5 1:59 with English captions, chapters and a step label per use case ("1/4 · Brazil · lost a partner" … "4/4 · UK000B"), so what is shown matches what is said; 13 captioned gallery images, all 1920×1080, in the order of the video and then the live page (`docs/submission.md:70-102`); README in English and Spanish with the video one click away (`README.md:5`); the page measured for keyboard and screen reader (`revision-ux-second-witness.md`) | Nothing material |
