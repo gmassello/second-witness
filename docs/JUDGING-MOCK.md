@@ -4,7 +4,7 @@ Weighted score: 4.2/5 (previous, 2026-12-08: 4.0)
 
 Evidence read:
 - `docs/submission.md`, as published on Devpost (https://devpost.com/software/second-witness-erj8w2);
-- the demo video v4, https://youtu.be/kr5djkqW6og (`video/narration.tsv`);
+- the demo video v5, https://youtu.be/BVPfpp1St1o (`video/narration.tsv`);
 - the live page, https://gmassello.github.io/second-witness/;
 - `README.md`;
 - `revision-ux-second-witness.md`.

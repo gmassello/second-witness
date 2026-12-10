@@ -1,7 +1,8 @@
 beat	gap	caption	speak
-0:00	0.3	Second Witness answers what camera owners ask on GMN's mailing list.	Second Witness answers what camera owners ask on G M N's mailing list.
-0:00	0.4	In October, 1,431 cameras in 46 countries uploaded to GMN.	In October, fourteen hundred thirty-one cameras in forty-six countries uploaded to G M N.
-0:00	0.4	All real: GMN's data, and messages from its operators.	All real: G M N's data, and messages from its operators.
+0:00	0.3	Second Witness is live since December 6, in production.
+0:00	0.3	In October, 1,431 cameras in 46 countries uploaded to GMN: it is built for their operators.	In October, fourteen hundred thirty-one cameras in forty-six countries uploaded to G M N: it is built for their operators.
+0:00	0.3	On GMN's mailing list they thanked it, and asked for more.	On G M N's mailing list they thanked it, and asked for more.
+0:00	0.3	It answers the questions they ask.
 0:57	1.0	An operator in Brazil asked how the lost a partner tag works.
 0:57	0.4	An agent asks the MCP server: station_history names BR000R, the partner that went silent, and the 10 meteors they shared.	An agent asks the M C P server: station history names B R zero zero zero R, the partner that went silent, and the ten meteors they shared.
 0:57	0.4	It also finds the three earlier times: January, February and July.
@@ -14,5 +15,4 @@ beat	gap	caption	speak
 1:20	1.0	Operators use the page: it runs 16 Cypher queries as WebAssembly on one Relate file, a year of the network.	Operators use the page: it runs sixteen Cypher queries as Web Assembly on one Relate file, a year of the network.
 1:20	0.4	Islands and cut points are computed once a month and stored in it as relationships.
 1:36	1.0	Twice a day, GitHub Actions rebuilds the month from GMN's new files.	Twice a day, GitHub Actions rebuilds the month from G M N's new files.
-1:44	1.0	Live since December 6, and operators already use it.	Live since December sixth, and operators already use it.
 1:44	0.4	Try it at gmassello.github.io/second-witness	Try it at g massello dot github dot io, slash second witness.

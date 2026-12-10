@@ -24,6 +24,22 @@ export type StoryProps = {
   terminals: Term[];
   arch: { from: number; to: number };
   insert: { src: string; from: number; to: number; startFrom?: number };
+  live?: Live;
+  steps?: { from: number; to: number; text: string }[];
+};
+export type Voice = { number: string; who: string; quote: string };
+export type Live = {
+  from: number;
+  to: number;
+  url: string;
+  since: string;
+  cameras: number;
+  countries: number;
+  month: string;
+  at: { count: number; voices: number; questions: number };
+  praise: Voice[];
+  asks: Voice[];
+  questions: string[];
 };
 
 const SANS = '"Inter", "Helvetica Neue", Helvetica, Arial, sans-serif';
@@ -175,6 +191,74 @@ const Architecture = () => {
   );
 };
 
+const Pill = ({ text, color = ACCENT }: { text: string; color?: string }) => (
+  <span style={{ display: "inline-block", background: color, color: "#06222a", fontFamily: SANS, fontWeight: 800, fontSize: 30, padding: "8px 18px", borderRadius: 10, letterSpacing: 2 }}>{text}</span>
+);
+
+const VoiceRow = ({ v, at, color }: { v: Voice; at: number; color: string }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = ease(frame, at * fps, (at + 0.45) * fps);
+  return (
+    <div style={{ opacity: k, transform: `translateX(${(1 - k) * -30}px)`, background: SURFACE, border: `1px solid ${LINE}`, borderLeft: `6px solid ${color}`, borderRadius: 12, padding: "14px 22px", marginBottom: 16 }}>
+      <div style={{ fontFamily: MONO, fontSize: 20, color: MUTED, marginBottom: 6 }}>{v.number} · {v.who}</div>
+      <div style={{ fontFamily: SANS, fontSize: 34, color: TEXT, lineHeight: 1.2 }}>{v.quote}</div>
+    </div>
+  );
+};
+
+const LiveScene = ({ l, len }: { l: Live; len: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const out = 1 - ease(frame, len - 0.4 * fps, len);
+  const head = ease(frame, 0, 0.6 * fps);
+  const count = Math.round(l.cameras * ease(frame, l.at.count * fps, (l.at.count + 0.9) * fps));
+  const countOn = ease(frame, l.at.count * fps, (l.at.count + 0.4) * fps) * (1 - ease(frame, (l.at.voices - 0.4) * fps, l.at.voices * fps));
+  const voicesOn = ease(frame, l.at.voices * fps, (l.at.voices + 0.4) * fps) * (1 - ease(frame, (l.at.questions - 0.4) * fps, l.at.questions * fps));
+  const qOn = ease(frame, l.at.questions * fps, (l.at.questions + 0.4) * fps);
+  const big = 1 - ease(frame, (l.at.count - 0.5) * fps, l.at.count * fps);
+  return (
+    <AbsoluteFill style={{ background: BG, opacity: out }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: interpolate(big, [0, 1], [50, 330]), textAlign: "center", opacity: head }}>
+        <Pill text="● LIVE · IN PRODUCTION" />
+        <div style={{ fontFamily: SANS, fontSize: interpolate(big, [0, 1], [54, 96]), fontWeight: 800, color: TEXT, marginTop: 22 }}>Second Witness</div>
+        <div style={{ fontFamily: MONO, fontSize: interpolate(big, [0, 1], [26, 38]), color: ACCENT, marginTop: 10 }}>{l.url} · since {l.since}</div>
+      </div>
+      <AbsoluteFill style={{ opacity: countOn, justifyContent: "center", alignItems: "center", paddingTop: 140 }}>
+        <div style={{ fontFamily: SANS, fontSize: 190, fontWeight: 800, color: TRAIL, lineHeight: 1 }}>{count.toLocaleString("en-US")}</div>
+        <div style={{ fontFamily: SANS, fontSize: 52, color: TEXT, marginTop: 18 }}>cameras in {l.countries} countries uploaded to GMN</div>
+        <div style={{ fontFamily: MONO, fontSize: 26, color: MUTED, marginTop: 14 }}>{l.month} · the operators it is built for</div>
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 90, right: 90, top: 270, display: "flex", gap: 60, opacity: voicesOn }}>
+        <div style={{ flex: 1.15 }}>
+          <div style={{ fontFamily: SANS, fontSize: 34, fontWeight: 700, color: ACCENT, marginBottom: 18 }}>They thanked it</div>
+          {l.praise.map((v, i) => <VoiceRow key={i} v={v} at={l.at.voices + 0.2 + i * 0.45} color={ACCENT} />)}
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontFamily: SANS, fontSize: 34, fontWeight: 700, color: TRAIL, marginBottom: 18 }}>…and asked for more</div>
+          {l.asks.map((v, i) => <VoiceRow key={i} v={v} at={l.at.voices + 2.2 + i * 0.45} color={TRAIL} />)}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 260, textAlign: "center", opacity: qOn }}>
+        <div style={{ fontFamily: SANS, fontSize: 40, fontWeight: 700, color: ACCENT, marginBottom: 26 }}>The questions it answers</div>
+        {l.questions.map((q, i) => (
+          <div key={i} style={{ opacity: ease(frame, (l.at.questions + 0.2 + i * 0.35) * fps, (l.at.questions + 0.6 + i * 0.35) * fps), fontFamily: SANS, fontSize: 50, color: TEXT, lineHeight: 1.55 }}>{q}</div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const StepLabel = ({ text, len }: { text: string; len: number }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ alignItems: "flex-end", justifyContent: "flex-end", padding: "0 40px 40px 0" }}>
+      <div style={{ opacity: fadeInOut(frame, fps, len), background: "rgba(17,19,22,0.94)", border: `2px solid ${TRAIL}`, color: TEXT, fontFamily: SANS, fontWeight: 700, fontSize: 30, padding: "10px 20px", borderRadius: 10 }}>{text}</div>
+    </AbsoluteFill>
+  );
+};
+
 const Camera = ({ p }: { p: StoryProps }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -228,6 +312,16 @@ export const Story = (p: StoryProps) => {
       <Sequence from={f(p.arch.from)} durationInFrames={f(p.arch.to - p.arch.from)}>
         <Architecture />
       </Sequence>
+      {p.live ? (
+        <Sequence from={f(p.live.from)} durationInFrames={f(p.live.to - p.live.from)}>
+          <LiveScene l={p.live} len={f(p.live.to - p.live.from)} />
+        </Sequence>
+      ) : null}
+      {(p.steps ?? []).map((st, i) => (
+        <Sequence key={"s" + i} from={f(st.from)} durationInFrames={f(st.to - st.from)}>
+          <StepLabel text={st.text} len={f(st.to - st.from)} />
+        </Sequence>
+      ))}
       <Sequence from={f(p.insert.from)} durationInFrames={f(p.insert.to - p.insert.from)}>
         <AbsoluteFill style={{ background: BG }}>
           <OffthreadVideo src={staticFile(p.insert.src)} startFrom={f(p.insert.startFrom ?? 0)} muted style={{ width: "100%", height: "100%", objectFit: "contain" }} />

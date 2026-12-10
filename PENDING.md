@@ -20,7 +20,7 @@ Code status in one line: live at https://gmassello.github.io/second-witness/ sin
 | Gallery card | https://relate.devpost.com/project-gallery (published at the deadline) | pending | |
 | Upstream PR | #<n> | | |
 | Second checkout | `~/<path>` branch `<branch>` | | |
-| Video | https://youtu.be/kr5djkqW6og (`kr5djkqW6og`, v4, 1:59, public, English captions, chapters; MCP, page in production, CLI, Python client; v2 `t0qG6K5DvQY` and v1 `iUrVa4ZNjDc` private) | ok | 2026-12-08 |
+| Video | https://youtu.be/BVPfpp1St1o (`BVPfpp1St1o`, v5, 1:59, public, English captions, chapters; opens with the page live since Dec 6, 1,431 cameras and operators' praise and requests (#16575, #16576, #16578, #16584, #16585), then MCP, page in production, CLI, Python client; v4 `kr5djkqW6og` now private; v2 `t0qG6K5DvQY` and v1 `iUrVa4ZNjDc` private) | ok | 2026-12-09 |
 | Deck | `docs/deck.pdf` sha256 `<hash>` | | |
 | Landing | <Pages URL> | | |
 

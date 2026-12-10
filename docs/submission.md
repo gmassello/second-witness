@@ -45,7 +45,7 @@ Devpost tags: relate, cypher, python, javascript, webassembly, html5, css3, gith
 - https://globalmeteornetwork.org/ (where the data comes from)
 
 ## Video (-)
-https://youtu.be/kr5djkqW6og (1:59, public, English captions)
+https://youtu.be/BVPfpp1St1o (1:59, public, English captions)
 
 ## Statement (-)
 **Relate capabilities:** single-file `.rl` store, `relate --load` from a URL, the Relate WebAssembly build in the browser (the page in production), the `relate-db` Python package for the MCP server and for scripts (Relate's Python client), Cypher (`allShortestPaths`, `CALL` subqueries with `UNION ALL`, `OPTIONAL MATCH`, parameters).

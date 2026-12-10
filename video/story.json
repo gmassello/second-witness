@@ -3,23 +3,23 @@
   "seconds": 110.8,
   "cards": [
     {
-      "from": 16.1,
-      "to": 21.9,
+      "from": 21.3,
+      "to": 27.1,
       "number": "#16581",
       "who": "an operator in Brazil",
       "quote": "How does the 'lost a partner' tag work?"
     },
     {
-      "from": 37.7,
-      "to": 43.7,
+      "from": 42.9,
+      "to": 48.9,
       "number": "#16512",
       "who": "an operator in Spain (ES001G)",
       "quote": "Thinking of turning his camera north: is it worth the effort?",
       "quoted": false
     },
     {
-      "from": 52.5,
-      "to": 57.6,
+      "from": 57.7,
+      "to": 62.8,
       "number": "#16578",
       "who": "a UK coordinator",
       "quote": "Cameras in sparsely covered areas might benefit from repointing.",
@@ -29,66 +29,52 @@
       "number": "#16551",
       "who": "the operator of UK000B",
       "quote": "is still out of calibration",
-      "from": 65.5,
-      "to": 71.2
-    },
-    {
-      "from": 101.2,
-      "to": 110.2,
-      "number": "#16575 · #16576",
-      "who": "two operators, launch day",
-      "quote": "an excellent tool · looks cool as well"
+      "from": 70.7,
+      "to": 76.4
     }
   ],
   "arch": {
-    "from": 79.2,
-    "to": 94.7
+    "from": 84.4,
+    "to": 99.9
   },
   "insert": {
     "src": "video/out/actions.mp4",
-    "from": 94.7,
-    "to": 100.8
+    "from": 99.9,
+    "to": 106.0
   },
   "focus": [
     {
-      "from": 38.7,
-      "to": 44.3,
+      "from": 43.9,
+      "to": 49.5,
       "x": 620,
       "y": 560,
       "scale": 1.7
     },
     {
-      "from": 44.7,
-      "to": 51.7,
+      "from": 49.9,
+      "to": 56.9,
       "x": 600,
       "y": 740,
       "scale": 1.75
-    },
-    {
-      "from": 101.4,
-      "to": 110.4,
-      "x": 900,
-      "y": 560,
-      "scale": 1.08
     }
   ],
   "pulses": [
-    15.7,
-    37.3,
-    52.1,
-    65.1
+    20.9,
+    42.5,
+    57.3,
+    70.3
   ],
   "badges": [
     {
-      "from": 44.1,
-      "to": 52.0,
+      "from": 49.3,
+      "to": 57.2,
       "text": "Relate · WebAssembly · in production"
     }
   ],
   "terminals": [
     {
-      "from": 22.0,
-      "to": 37.2,
+      "from": 27.2,
+      "to": 42.4,
       "delay": 0.8,
       "answerAt": 4.6,
       "badge": "MCP server · an agent asks",
@@ -113,8 +99,8 @@
       ]
     },
     {
-      "from": 52.5,
-      "to": 65.0,
+      "from": 57.7,
+      "to": 70.2,
       "delay": 5.9,
       "answerAt": 8.8,
       "badge": "relate CLI · a terminal",
@@ -133,8 +119,8 @@
       ]
     },
     {
-      "from": 65.5,
-      "to": 79.1,
+      "from": 70.7,
+      "to": 84.3,
       "delay": 6.4,
       "answerAt": 9.6,
       "badge": "Relate Python client · a script",
@@ -147,6 +133,88 @@
       "answer": [
         "8 partners in March 2026, none since: check its calibration before turning it"
       ]
+    }
+  ],
+  "live": {
+    "from": 0,
+    "to": 20.9,
+    "url": "gmassello.github.io/second-witness",
+    "since": "Dec 6, 2026",
+    "cameras": 1431,
+    "countries": 46,
+    "month": "October 2026",
+    "at": {
+      "count": 4.6,
+      "voices": 12.6,
+      "questions": 17.5
+    },
+    "praise": [
+      {
+        "number": "#16575",
+        "who": "an operator",
+        "quote": "“an excellent tool”"
+      },
+      {
+        "number": "#16576",
+        "who": "an operator",
+        "quote": "“looks cool as well”"
+      },
+      {
+        "number": "#16584",
+        "who": "NZ002X",
+        "quote": "“we are part of a network, not stand alone”"
+      },
+      {
+        "number": "#16585",
+        "who": "US003K",
+        "quote": "“thank you for a wonderful tool”"
+      }
+    ],
+    "asks": [
+      {
+        "number": "#16578",
+        "who": "a UK coordinator",
+        "quote": "cameras in sparsely covered areas"
+      },
+      {
+        "number": "#16584",
+        "who": "NZ002X",
+        "quote": "“Default dates is current month?”"
+      },
+      {
+        "number": "#16585",
+        "who": "US003K",
+        "quote": "“can I be a better partner?”"
+      }
+    ],
+    "questions": [
+      "Who confirms my camera's meteors?",
+      "Is my camera alone?",
+      "Should I turn it, and where?",
+      "What breaks if a camera goes dark?",
+      "Whom should I talk to?"
+    ]
+  },
+  "steps": [
+    {
+      "from": 20.9,
+      "to": 42.5,
+      "text": "1/4 · Brazil · lost a partner"
+    },
+    {
+      "from": 42.5,
+      "to": 57.3,
+      "text": "2/4 · Spain · turn it north?"
+    },
+    {
+      "from": 57.3,
+      "to": 70.3,
+      "text": "3/4 · UK · sparse areas"
+    },
+    {
+      "from": 70.3,
+      "to": 84.4,
+      "text": "4/4 · UK000B · out of calibration"
     }
   ]
 }
