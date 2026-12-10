@@ -71,34 +71,36 @@ I built Second Witness alone: the idea, from what camera operators ask on GMN's 
 ## Screenshots
 | # | Archivo | Que muestra |
 |---|---|---|
-| 1 | `docs/screenshots/10-mcp-br001w.png` | MCP: an agent calls `station_history` for BR001W and answers which partner it lost, from the recorded run |
-| 2 | `docs/screenshots/2-station-es001g.png` | In production: a camera's page on Relate WebAssembly, with the breadcrumb and the station tabs: one-sentence verdict, what the network loses if it stops, each partner with trajectory IDs as proof |
-| 3 | `docs/screenshots/11-cli-uk.png` | relate CLI: `lonely_cameras.cypher` for the UK, the 15 cameras that ran in October with no partner |
-| 4 | `docs/screenshots/12-api-uk000b.png` | Relate's Python client: a script runs `verdict.cypher` for UK000B, 8 partners in March 2026 and none since |
-| 5 | `docs/screenshots/9-architecture.png` | How Second Witness uses Relate: GMN files, the loader, one `.rl` store, sixteen shared queries, and the MCP server, the browser (in production), the CLI and a Python script that run them |
-| 6 | `docs/screenshots/8-relate-cli-mcp.png` | Relate running: ES001G on the page (Relate WebAssembly in the browser) beside the captured relate CLI and MCP server runs of `queries/take_down.cypher`, same rows |
-| 7 | `docs/screenshots/1-home.png` | Home: your camera picker, what it is and for whom, the questions with live examples, the network's islands and the cameras running with no partner |
-| 8 | `docs/screenshots/3-turn-au0047.png` | AU0047, months with no orbit: five cameras it could pair with by turning, each with the turn and the shared sky, marked as an estimate |
-| 9 | `docs/screenshots/4-take-down-hu000b.png` | HU000B: the take-down of a station many orbits rest on |
-| 10 | `docs/screenshots/5-map-es001g.png` | ES001G's partners on the map with 100 km fields of view, distance and bearing |
-| 11 | `docs/screenshots/6-changes.png` | What changed this month: stations that stopped confirming, came back, and what their partners lost |
-| 12 | `docs/screenshots/7-country-hr.png` | Croatia's country page: the counts and every camera one by one with its state, orbits, partners and how many confirm alone |
+| 1 | `docs/screenshots/01-intro.png` | Opening animation of the video: a meteor, two cameras, one orbit, and the title |
+| 2 | `docs/screenshots/02-live-voices.png` | Video, in production: what operators said (#16575, #16576, #16584, #16585) and asked (#16578, #16584, #16585) on GMN's list |
+| 3 | `docs/screenshots/03-live-questions.png` | Video, in production: the questions it answers |
+| 4 | `docs/screenshots/04-mcp-br001w.png` | Video, case 1/4: an agent calls `station_history` on the MCP server for BR001W, from the recorded run |
+| 5 | `docs/screenshots/05-page-es001g.png` | Video, case 2/4: ES001G on the page in production (Relate WebAssembly), with the operator's question |
+| 6 | `docs/screenshots/06-cli-uk.png` | Video, case 3/4: `lonely_cameras.cypher` on the relate CLI for the UK |
+| 7 | `docs/screenshots/07-python-uk000b.png` | Video, case 4/4: a script on Relate's Python client runs `verdict.cypher` for UK000B |
+| 8 | `docs/screenshots/08-architecture.png` | Video: how Second Witness uses Relate |
+| 9 | `docs/screenshots/09-home.png` | The live page: home with the camera picker and the month menu (R32) |
+| 10 | `docs/screenshots/10-turn-us003k.png` | The live page: who could turn for US003K, with the shared sky at a 45° or 90° turn (R35, asked in #16585) |
+| 11 | `docs/screenshots/11-take-down-hu000b.png` | The live page: HU000B in November 2026, what the network loses if it stops, partners with trajectory IDs |
+| 12 | `docs/screenshots/12-changes.png` | The live page: what changed this month |
+| 13 | `docs/screenshots/13-country-uk.png` | The live page: the UK with Few partners first (R34, asked in #16578) |
 
 ## Gallery captions (-)
-In gallery order, one per row of `## Screenshots`.
+In gallery order, one per row of `## Screenshots`; the first eight follow the video v5.
 
-1. MCP: an agent asks why BR001W lost a partner; the station_history tool names BR000R and the 10 meteors they shared
-2. In production, on Relate WebAssembly: ES001G's verdict, what the network loses if it stops, partners with trajectory IDs as proof
-3. relate CLI: the 15 UK cameras that ran in October with no partner <!-- src: tests.test_readme row "UK cameras running with no partner" -->
-4. Relate's Python client: UK000B had 8 partners in March 2026 and none since, so check its calibration before turning it
-5. How Second Witness uses Relate: one store, 16 shared Cypher queries; the page in production, plus MCP, CLI and Python
-6. Relate running: the page (WebAssembly), the relate CLI and the MCP server return the same rows for ES001G
-7. Home: pick your camera; the network's islands and the cameras running with no partner
-8. AU0047: cameras it could pair with by turning, marked as an estimate
-9. HU000B: 899 orbits would lose their second witness if it stopped <!-- src: tests.test_readme row "HU000B: two-station orbits lost if it stops" -->
-10. ES001G's partners on the map, with 100 km fields of view
-11. What changed this month: stations that stopped confirming, came back, and what their partners lost
-12. Croatia: every camera of the country, with its state, orbits and partners
+1. Two cameras, one orbit: a meteor needs a second witness. Second Witness shows who confirms each GMN camera
+2. Live since Dec 6, 2026: what GMN operators said and asked on the mailing list
+3. The questions it answers, for any of 1,431 cameras in 46 countries <!-- src: tests.test_readme row "GMN cameras that uploaded data in October 2026" -->
+4. 1/4 Brazil, MCP: an agent asks station_history; BR001W lost BR000R, with the 10 meteors they shared
+5. 2/4 Spain, the page in production on Relate WebAssembly: ES001G has 2 partners, and 1 confirms alone
+6. 3/4 UK, relate CLI: the 15 UK cameras that ran in October with no partner <!-- src: tests.test_readme row "UK cameras running with no partner" -->
+7. 4/4 UK000B, Relate's Python client: 8 partners in March 2026, none since: check calibration before turning
+8. How Second Witness uses Relate: one store, 16 shared Cypher queries; the page in production, plus MCP, CLI and Python
+9. Home: pick your camera or type its code, with a month menu; no account
+10. US003K is fixed to a wall: who could turn shows the shared sky with a turn of at most 45° or 90°, as asked on the list
+11. HU000B, November 2026: 523 orbits would lose their second witness if it stopped, with each partner's proof
+12. What changed this month: cameras that stopped confirming, and the ones that came back
+13. UK page with Few partners first: the cameras running alone, each with a link to who could turn
 
 ## Criteria coverage
 | Criterion | Weight | Paragraph |
