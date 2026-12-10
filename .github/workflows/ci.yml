@@ -32,9 +32,9 @@ jobs:
           "$HOME/.local/bin/relate" --version | grep -F v1.2.0
       - name: Install relate-db 1.2.0 for the MCP server
         run: python3 -m venv .venv && .venv/bin/pip install relate-db==1.2.0
-      - name: Twelve-month store from the latest release
+      - name: Twelve-month store ending in October, the month the tests describe
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern gmn.rl --dir store --clobber
+        run: gh release download store-202610 --repo "$GITHUB_REPOSITORY" --pattern gmn.rl --dir store --clobber
       - name: Test suite
         run: python3 -m unittest discover -s tests && node --test
