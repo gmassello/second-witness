@@ -16,7 +16,7 @@ Code status in one line: live at https://gmassello.github.io/second-witness/ sin
 |---|---|---|---|
 | Repo and CI | `gmassello/second-witness` @ `<sha>` | public, topics `relate` + `relate-neo4j-hackathon` | |
 | Site | https://gmassello.github.io/second-witness/ (Pages deploy twice a day, `gmn.rl` and `gmn-latest.rl` beside it) | ok | 2026-11-28 |
-| Submission | https://devpost.com/software/second-witness-erj8w2 (submitted; editable until 2026-12-11 23:00 -03:00) | ok | 2026-12-08 |
+| Submission | https://devpost.com/software/second-witness-erj8w2 (submitted; editable until 2026-12-11 23:00 -03:00; shorter description, contribution and video v5 on the project and the submission, 2026-12-09) | ok | 2026-12-09 |
 | Gallery card | https://relate.devpost.com/project-gallery (published at the deadline) | pending | |
 | Upstream PR | #<n> | | |
 | Second checkout | `~/<path>` branch `<branch>` | | |
