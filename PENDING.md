@@ -6,7 +6,7 @@ Deadline: **2026-12-11 18:00 -08:00** (2026-12-11 23:00 -03:00). Competition:
 Stages (from `/details/dates`; `/rules` agrees on the days, see `docs/HACKATHON.md` § Timeline): submissions until
 2026-12-11 18:00 -08:00, judging 2026-12-11 18:15 -08:00 → 2026-12-16 23:45 -08:00, winners 2026-12-17 18:00 -08:00.
 
-Code status in one line: live at https://gmassello.github.io/second-witness/ since 2026-12-06, refreshed twice a day; U1 to U19 and U21 to U23 built, full suite green in CI.
+Code status in one line: live at https://gmassello.github.io/second-witness/ since 2026-12-06, refreshed twice a day; U1 to U19 and U21 to U23 built, full suite green in CI (d9d038f, 2026-12-10).
 
 ---
 
@@ -14,8 +14,8 @@ Code status in one line: live at https://gmassello.github.io/second-witness/ sin
 
 | Surface | Where | Status | Verified |
 |---|---|---|---|
-| Repo and CI | `gmassello/second-witness` @ `6b7a4b5` (origin in sync) | public, MIT recognised by GitHub, topics `relate` + `relate-neo4j-hackathon`; **CI red since 97d51db** (first run after the store-202611 release): 2 failures and 1 error in `tests/test_queries.py` (UK000B's turn candidate is now UK0087, not UK007J; `KeyError: 'BR000D'`); Pages, Monthly release and Uptime green | 2026-12-10 |
-| Site | https://gmassello.github.io/second-witness/ (Pages deploy twice a day, `gmn.rl` and `gmn-latest.rl` beside it) | ok: `load/build.py --check-live` fresh, every local asset 200, serving 6b7a4b5 | 2026-12-10 |
+| Repo and CI | `gmassello/second-witness` @ `d9d038f` (origin in sync) | public, MIT recognised by GitHub, topics `relate` + `relate-neo4j-hackathon`; CI, Pages, Monthly release and Uptime green (CI green again at d9d038f: it tests against store-202610) | 2026-12-10 |
+| Site | https://gmassello.github.io/second-witness/ (Pages deploy twice a day, `gmn.rl` and `gmn-latest.rl` beside it) | ok: `load/build.py --check-live` fresh, serving d9d038f (`?v=d9d038f-48456566272`) | 2026-12-10 |
 | Submission | https://devpost.com/software/second-witness-erj8w2 (submitted; editable until 2026-12-11 23:00 -03:00; shorter description, contribution and video v5 on the project and the submission, 2026-12-09) | ok | 2026-12-09 |
 | Gallery card | https://relate.devpost.com/project-gallery (published at the deadline) | pending | |
 | Upstream PR | none: the event does not ask for one | n/a | |
@@ -43,7 +43,8 @@ Written by the skill that creates the resource. Shut down in `hackathon-retro`, 
 What does not work, and why. This is what keeps the form from promising too much, and in a
 competition where everyone overpromises, saying it is a differentiator.
 
-- **CI is red on main (2026-12-10)** — not on the judge's path (the page is green and fresh), but a judge who opens the repo sees a red badge and a clean clone fails `tests/test_queries.py` against the twelve-month store released as store-202611. Fix the three tests or the data they pin, in the second-witness session.
+- **October's turn candidates on the live page differ from video v5 (2026-12-10)** — each monthly release rebuilds all twelve months with the fields of view GMN serves that day, so in store-202611 UK000B's October turn is toward UK0087 (33°, 7,241 km²), while video v5, recorded on store-202610, shows UK007J (166°, 7,279 km²; now second at 7,230). Neither the Devpost text nor the captions name the candidate; on the judge's path only if a judge opens UK000B in October and compares with the video. Fallback: the README's October numbers and the tests pin store-202610.
+- ~~**CI is red on main**~~ — resolved 2026-12-10 in d9d038f: CI downloads store-202610, the twelve months the tests and README numbers describe, instead of the latest release.
 - ~~**Detections per night**~~ — resolved 2026-11-25: GMN's status page builds the stack image name from that field (`docs/BRIEF.md` § Assumptions).
 
 ## Don't break this when you come back
@@ -51,6 +52,7 @@ competition where everyone overpromises, saying it is a differentiator.
 The repo's traps, for whoever touches it three days from now (you, without context).
 
 - `<script>` deletes `<gitignored directory>`: running it loses <what>.
+- CI pins `store-202610` (`.github/workflows/ci.yml`): pointing it back at the latest release fails three October tests, because every monthly release recomputes October's turn candidates with that day's fields of view.
 
 ## Out of my control
 
