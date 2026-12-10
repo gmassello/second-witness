@@ -37,7 +37,6 @@ Devpost tags: relate, cypher, python, javascript, webassembly, html5, css3, gith
 ## Try it out (-)
 - https://gmassello.github.io/second-witness/
 - https://github.com/gmassello/second-witness
-- https://github.com/gmassello/second-witness/releases/download/store-202610/gmn.rl (twelve months; `relate --load <url>`)
 - https://globalmeteornetwork.org/ (where the data comes from)
 
 ## Video (-)
