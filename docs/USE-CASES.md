@@ -49,6 +49,7 @@ The owner's questions, and the flow that answers each today:
 | Earlier partner on who could turn | R33 (U26) | A1 | done | Usefulness | yes |
 | Few partners first on a country's page | R34 (U28) | A4 | done | Usefulness | yes |
 | Partial turn on who could turn | R35 (U25) | A1 | done | Usefulness | yes |
+| Language, keyboard and screen reader | R31 (U24) | A1, A4 | done | Clarity | yes |
 
 ## Happy paths
 
@@ -142,6 +143,7 @@ Initial state: the 12-month store ending in October 2026; the owner of ES000C op
 |---|---|
 | AE21 | `tests/test_history.py` `test_ae21_es000c_october_row`; `cases/large-twelve-months-owners` `check_october_rows_hold_in_the_twelve_month_store` |
 | AE22 | `tests/test_history.py` `test_ae22_spain_twelve_months_and_october_share` |
+| AE36 | `tests/test_history.py` `test_ae36_br001w_names_the_partner_it_lost_in_october` |
 
 ### F9. Witness chain — R19, R3
 Initial state: October 2026; the owner picks their camera and a German one.
@@ -190,19 +192,19 @@ Initial state: October 2026; the owner of ES001G and ES001H, on a browser that n
 2. The view opens with one sentence: it works, 2 partners, 1 confirms alone; talk to ES0013, the only one that confirms its meteors on its own (137 orbits).
 3. The owner presses "Follow" on ES001G and ES001H; the first screen now lists both above the network.
 4. The owner copies `#/mine/ES001G,ES001H` and opens it on a phone: the same two cameras, nothing to sign in to.
-5. On the 12-month store, the owner of UK000B opens it: it had 8 partners in March 2026 and none since; check its calibration with GMN before turning toward UK007J, an estimate (D29).
+5. On the 12-month store `store-202610`, the owner of UK000B opens it: it had 8 partners in March 2026 and none since; check its calibration with GMN before turning toward UK007J, an estimate (D29).
 
 | Criterion | How it is proven |
 |---|---|
 | AE30 | `tests/page.test.mjs` "your camera box: a combo first in the intro that opens the station" |
 | AE31 | `tests/page.test.mjs` "my cameras: route, link, list from the store and from a link" |
 | AE32 | `tests/test_queries.py` `test_ae32_verdict_es001g_talks_to_es0013_and_es000c_turns_to_es000q`, `tests/views.test.mjs` "the station view carries the store verdict" |
-| AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` and `test_ae34_no_calibration_advice_in_a_partial_month` (12-month store), `tests/views.test.mjs` "a camera that paired before" |
+| AE34 | `tests/test_queries.py` `test_ae34_uk000b_paired_in_march_and_turn_is_only_an_estimate` and `test_ae34_no_calibration_advice_in_a_partial_month` (`store-202610`, the release CI downloads), `tests/views.test.mjs` "a camera that paired before" |
 | the page never sends the codes anywhere | `screenshot` of the network panel with no request carrying a code |
 
 ### Default month and month menu — R32 (no flow in the BRIEF)
 Initial state: the published page on 2026-12-09, with October 2026 closed and December 2026 partial (cut on day 9), as an operator asked on GMN's list (#16584).
-1. The page opens on October 2026, because December has under 15 days.
+1. The page opens on November 2026, the latest closed month (released from day 2 since 2026-12-09), because December has under 15 days.
 2. The month line is a menu; December reads "2026-12 (9 days so far)".
 3. The owner picks a month: the link gains `?m=YYYYMM`, the view reloads that month and the focus stays on the menu.
 
@@ -238,6 +240,16 @@ Initial state: the published page in December 2026; the owner of US003K, whose c
 | Criterion | How it is proven |
 |---|---|
 | AE41 | `tests/test_graph.py` `test_ae41_a_capped_turn_shares_no_more_sky_than_the_full_turn`; `load/geometry.py` self-check; checked in Chrome on the local page with December's store |
+
+### Language, keyboard and screen reader — R31 (no flow in the BRIEF)
+Initial state: the published page on a clean load, measured in `revision-ux-second-witness.md` (2026-12-08).
+1. The owner focuses the camera code field in the first second; when the data finishes loading, the focus is still there.
+2. EN, ES, Plain and Technical change the copy and keep the focus on the pressed button; `html lang` follows the language.
+3. `#/station/ES001G` titles the tab "Station ES001G · Second Witness" (Spanish: "Estación ES001G · Second Witness").
+
+| Criterion | How it is proven |
+|---|---|
+| AE37 | measured in Chrome on the published page (U24), not in the automated suite; `tests/page.test.mjs` checks the focus ring and the self-hosted fonts |
 
 ### F12. Plan a new camera — R29 (deferred: U20 cut)
 Initial state: October 2026; an owner who wants a second camera at ES001G's site.

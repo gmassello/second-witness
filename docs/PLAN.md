@@ -183,7 +183,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - error: a number in the README that differs from the test's result → the test fails naming it
 
 ### U11. Deploy to GitHub Pages
-- **Goal:** `site/` is published on GitHub Pages at a public URL that opens without a login, and the URL is in `PENDING.md`; the same workflow runs daily on a schedule, loads the current month with `--partial` and publishes the page data and `gmn-latest.rl` without committing them, starting from the latest release's `gmn.rl`, which it also publishes unchanged as Pages' `gmn.rl` for `relate --load` (S8); a monthly workflow (day 15) runs `build.py <previous month>` with `permissions: contents: write`, creates the release and commits `data/months.json`
+- **Goal:** `site/` is published on GitHub Pages at a public URL that opens without a login, and the URL is in `PENDING.md`; the same workflow runs daily on a schedule, loads the current month with `--partial` and publishes the page data and `gmn-latest.rl` without committing them, starting from the latest release's `gmn.rl`, which it also publishes unchanged as Pages' `gmn.rl` for `relate --load` (S8); a monthly workflow (from day 2, and again whenever GMN revises a released month) runs `build.py <previous month>` with `permissions: contents: write`, creates the release and commits `data/months.json`
 - **Covers:** R5 · F3
 - **Files:** `.github/workflows/pages.yml`, `.github/workflows/monthly.yml`, `PENDING.md`
 - **Depends on:** U5
@@ -203,7 +203,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 - **Covers:** —
 - **Files:** `.github/workflows/ci.yml`, `.github/workflows/uptime.yml`, `load/gmn.py`, `load/build.py` (`Month.generated` from the file's `# Summary generated on` line)
 - **Depends on:** — (CI); U11 (uptime)
-- **Status:** done (2026-11-28: also `tests/test_deploy.py`, `CLAUDE.md`, `docs/ARCHITECTURE.md` and `PENDING.md`; the live check is `python3 load/build.py --check-live`, one function `build.live_problems`, which also checks Pages' `gmn-latest.rl` and that the newest month is the partial one)
+- **Status:** done (2026-11-28: also `tests/test_deploy.py`, `CLAUDE.md`, `docs/ARCHITECTURE.md` and `PENDING.md`; the live check is `python3 load/build.py --check-live`, one function `build.live_problems`, which also checks Pages' `gmn-latest.rl` and that the newest month is the partial one); 2026-12-10: CI downloads `store-202610`, not the latest release, because `store-202611` rebuilt October's turn candidates with newer fields of view and three October tests failed
 - **Tests:**
   - happy: push to main → CI green; manual run of uptime → green
   - error: the page serves a 404 page or the store URL answers without the `.rl` bundle → uptime red
@@ -305,7 +305,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: ES001G → works, 2 partners, 1 confirms alone, talk to ES0013 (137 orbits); ES000C → runs with no partner, turning 43° could pair it with ES000Q, 27 km away, estimate; "Talk to" for ES000C lists ES000Q first. Covers AE32.
   - edge: a station with no partner and no camera that could turn → the sentence says so and suggests nothing
   - edge: a dark or late station → the sentence leads with that and its probable cause
-  - happy: on the 12 months ending October 2026, UK000B → it had 8 partners in March 2026 and none since, check its calibration with GMN first, the turn toward UK007J only as an estimate. Covers AE34.
+  - happy: on the 12 months ending October 2026 as released in `store-202610`, UK000B → it had 8 partners in March 2026 and none since, check its calibration with GMN first, the turn toward UK007J only as an estimate. Covers AE34.
 
 ### U20. Plan a new camera
 - **Goal:** a view where the owner enters a position and an aim and sees the installed cameras whose 100 km field the new one would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate
@@ -433,7 +433,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |
 
-On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units.
+On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units. On 2026-12-10 with 47 h left the delivery is in (video v5, submission, close audit) and no unit is added; only fixes to what is live.
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF
