@@ -1,9 +1,9 @@
-# Mock judging — 2026-12-09 (second pass)
+# Mock judging — 2026-12-09 (third pass)
 
-Weighted score: 4.4/5 (previous, earlier on 2026-12-09: 4.2)
+Weighted score: 4.4/5 (previous pass: 4.4; first pass on 2026-12-09: 4.2)
 
 Evidence read:
-- `docs/submission.md`, as published on Devpost after the rewrite (https://devpost.com/software/second-witness-erj8w2; description down from about 1,500 to 628 words);
+- `docs/submission.md`, as published on Devpost after the rewrite (https://devpost.com/software/second-witness-erj8w2; description down from about 1,500 to 628 words), with the new 13-image gallery in the order of the video and Try it out showing the GitHub repo once;
 - the demo video v5, https://youtu.be/BVPfpp1St1o (`video/narration.tsv`, `video/story.json`);
 - the live page, https://gmassello.github.io/second-witness/;
 - `README.md`;
@@ -14,11 +14,11 @@ No deck: the event does not ask for one. The judges are Neo4j (the Relate team),
 ## Criteria
 | Criterion | Weight | Previous | Score | Evidence | What is missing and where |
 |---|---|---|---|---|---|
-| Creativity | 20% | 4 | 4 | `docs/submission.md:18` (the graph is who actually saw the same meteor); `docs/submission.md:10` (Inspiration: nobody saw the cameras as a network); video 0:00–0:09 (two cameras, one orbit) | Fixed after this pass: `docs/submission.md:18` now says "not a map of where cameras point". Still no sentence naming what operators use today (GMN's status pages, coverage maps) and why this view is new |
-| Usefulness | 20% | 4 | 4 | Live page, in production; video 0:09–0:30 (live since Dec 6, 1,431 cameras, praise #16575/#16576/#16584/#16585 and requests #16578/#16584/#16585, the questions it answers); `docs/submission.md:20` (feedback turned into changes); `docs/BRIEF.md:97-100` (R32–R35, the four list requests built the same day as U25–U28) | Fixed after this pass: `docs/submission.md:26` ("Asked on the list, live within two days") now says the four requests are live, also on Devpost. Adoption is still anecdotal: no count of who opened it, by design (static, no analytics) |
+| Creativity | 20% | 4 | 4 | `docs/submission.md:18` (the graph is who actually saw the same meteor, not a map of where cameras point); `docs/submission.md:10` (Inspiration: nobody saw the cameras as a network); video 0:00–0:09 and gallery image 1 (two cameras, one orbit) | Fixed after this pass: `docs/submission.md:12` now says GMN's status pages show each camera on its own and its coverage maps show where cameras point, and neither shows who confirms whom. The contrast is in words, not shown side by side |
+| Usefulness | 20% | 4 | 4 | Live page, in production; video 0:09–0:30 and gallery images 2–3 (live since Dec 6, 1,431 cameras, praise and requests from the list, the questions it answers); `docs/submission.md:20` (feedback turned into changes); `docs/submission.md:26` (the four list requests live within two days); gallery images 9, 10 and 13 show them on the live page (month menu, US003K's 45° and 90° turns, Few partners first); `docs/BRIEF.md:97-100` (R32–R35) | Adoption is still anecdotal: no count of who opened it, by design (static, no analytics). Nothing the text can add |
 | Completeness | 20% | 4 | 4 | Public surface where the judge gets a new answer for any of 1,431 cameras; store committed (`store/gmn-202610.rl`); `README.md:142` Setup and run with `# check:` blocks run by `tests/test_readme.py`; CI on every push | A run from a clean clone was not verified in this pass; the MCP and Python runs need a venv and `relate-db` → `hackathon-close` |
-| Clarity | 20% | 4 | 5 | Description cut to 628 words in short labelled paragraphs (`docs/submission.md:10-30`), the Relate story now on the first screen; video v5 1:59 with English captions, chapters and a step label per use case ("1/4 · Brazil · lost a partner" … "4/4 · UK000B"), so what is shown matches what is said; 12 captioned gallery images; README in English and Spanish with the video one click away (`README.md:5`); the page measured for keyboard and screen reader (`revision-ux-second-witness.md`) | Nothing material; the previous gap (an 8,300-character description) is closed |
-| Effective use of connected context | 20% | 5 | 5 | It is the axis of the entry. `docs/submission.md:18`: one single-file store, islands and cut points stored as relationships, `allShortestPaths`, `CALL { … UNION ALL … }`, 16 queries with equal rows on WebAssembly, the CLI, MCP and the Python client, agent runs linked; `docs/submission.md:47` (`relate --load` from a URL). Video: agent calling `station_history` 0:30, the page in production 0:51, the CLI 1:06, the Python client 1:19, the architecture 1:33. Parity tests `tests/page.test.mjs:39` and `tests/test_mcp.py:74` | `relate --load <url>` left the description and stays only in the Statement and Try it out; acceptable |
+| Clarity | 20% | 4 | 5 | Description cut to 628 words in short labelled paragraphs (`docs/submission.md:10-30`), the Relate story now on the first screen; video v5 1:59 with English captions, chapters and a step label per use case ("1/4 · Brazil · lost a partner" … "4/4 · UK000B"), so what is shown matches what is said; 13 captioned gallery images, all 1920×1080, in the order of the video and then the live page (`docs/submission.md:70-102`); README in English and Spanish with the video one click away (`README.md:5`); the page measured for keyboard and screen reader (`revision-ux-second-witness.md`) | Nothing material |
+| Effective use of connected context | 20% | 5 | 5 | It is the axis of the entry. `docs/submission.md:18`: one single-file store, islands and cut points stored as relationships, `allShortestPaths`, `CALL { … UNION ALL … }`, 16 queries with equal rows on WebAssembly, the CLI, MCP and the Python client, agent runs linked; `docs/submission.md:46` (`relate --load` from a URL); gallery images 4–8 follow the four surfaces and the architecture. Video: agent calling `station_history` 0:30, the page in production 0:51, the CLI 1:06, the Python client 1:19, the architecture 1:33. Parity tests `tests/page.test.mjs:39` and `tests/test_mcp.py:74` | `relate --load <url>` now appears only in the Statement, since the store download left Try it out; acceptable |
 
 ## No evidence
 None: every criterion has at least a shown, cited piece of evidence.
@@ -33,7 +33,7 @@ None: every criterion has at least a shown, cited piece of evidence.
 4. Can I run it from the README alone?
    `README.md:142` (Setup and run); its `# check:` blocks run in `tests/test_readme.py`, and CI runs the full suite on every push (`.github/workflows/ci.yml`).
 5. Why a single-file store and not a directory or in memory?
-   One month fits a file git carries; twelve months ship as a release asset that `relate --load <url>` opens without cloning (`docs/adr/0007-closed-months-as-release-assets.md`, `docs/submission.md:47`).
+   One month fits a file git carries; twelve months ship as a release asset that `relate --load <url>` opens without cloning (`docs/adr/0007-closed-months-as-release-assets.md`, `docs/submission.md:46`).
 6. How do you know the page, the CLI and the MCP give the same answers?
    Tests compare their rows: `tests/page.test.mjs:39` (every query on WASM equals the CLI) and `tests/test_mcp.py:74` (every tool equals the CLI).
 7. Is the Python client or the MCP server a deployed API?
