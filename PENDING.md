@@ -6,7 +6,7 @@ Deadline: **2026-12-11 18:00 -08:00** (2026-12-11 23:00 -03:00). Competition:
 Stages (from `/details/dates`; `/rules` agrees on the days, see `docs/HACKATHON.md` § Timeline): submissions until
 2026-12-11 18:00 -08:00, judging 2026-12-11 18:15 -08:00 → 2026-12-16 23:45 -08:00, winners 2026-12-17 18:00 -08:00.
 
-Code status in one line: live at https://gmassello.github.io/second-witness/ since 2026-12-06, refreshed twice a day; U1 to U19 and U21 to U23 built, full suite green in CI (d9d038f, 2026-12-10).
+Code status in one line: live at https://gmassello.github.io/second-witness/ since 2026-12-06, refreshed twice a day; U1 to U28 built (U20, plan a new camera, on 2026-12-10 after #16589), full suite green in CI.
 
 ---
 

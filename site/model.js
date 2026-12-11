@@ -136,13 +136,28 @@ export function filterCameras(rows, { country, status, change, fragile } = {}) {
 export function route(hash) {
   const [path, query = ''] = (hash || '').split('?');
   const r = pathRoute(path);
-  const month = new URLSearchParams(query).get('m');
+  const q = new URLSearchParams(query);
+  const month = q.get('m');
+  if (r.view === 'plan') for (const k of PLAN_KEYS) if (q.get(k) !== null && q.get(k) !== '' && Number.isFinite(Number(q.get(k)))) r[k] = Number(q.get(k));
   return /^\d{6}$/.test(month ?? '') ? { ...r, month } : r;
 }
 
+export const PLAN_KEYS = ['lat', 'lon', 'az', 'alt'];
+
+export function planHref(v) {
+  const q = new URLSearchParams();
+  for (const k of PLAN_KEYS) if (v[k] !== null && v[k] !== undefined && v[k] !== '' && Number.isFinite(Number(v[k]))) q.set(k, String(Number(v[k])));
+  const s = q.toString();
+  return s ? `#/plan?${s}` : '#/plan';
+}
+
 export function withMonth(href, month, dflt) {
-  const path = (href || '#/').split('?')[0];
-  return month && month !== dflt ? `${path}?m=${month}` : path;
+  const [path, query = ''] = (href || '#/').split('?');
+  const q = new URLSearchParams(query);
+  q.delete('m');
+  if (month && month !== dflt) q.set('m', month);
+  const s = q.toString();
+  return s ? `${path}?${s}` : path;
 }
 
 export function defaultMonth(months, pairs) {
@@ -159,6 +174,7 @@ function pathRoute(hash) {
   if (['station', 'country', 'turn', 'talk'].includes(kind) && a) return { view: kind, code: up(a) };
   if (kind === 'mine') return { view: 'mine', codes: parseCodes(a) };
   if (kind === 'changes') return { view: 'changes' };
+  if (kind === 'plan') return { view: 'plan' };
   if (kind === 'last-night') return { view: 'last_night' };
   if (kind === 'map' && a) return { view: 'map', code: up(a) };
   if (kind === 'chain') return { view: 'chain', code: up(a), other: up(b) };
@@ -221,7 +237,7 @@ export function crumbs(r) {
   }
   if (r.view === 'country') return [home, { country: r.code }];
   if (r.view === 'history') return [home, { country: r.code, href: `#/country/${r.code}` }, { key: 'tab_history' }];
-  return [home, { key: { changes: 'changes_title', last_night: 'last_night_title', mine: 'mine_title', chain: 'tab_chain' }[r.view] }];
+  return [home, { key: { changes: 'changes_title', last_night: 'last_night_title', mine: 'mine_title', chain: 'tab_chain', plan: 'plan_title' }[r.view] }];
 }
 
 const STATE_ORDER = ['paired', 'pending', 'running_no_partner', 'uploaded_zero', 'no_upload'];

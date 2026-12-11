@@ -31,8 +31,11 @@ Cada link abre un ejemplo real en la página publicada:
 | ¿Cómo le fue en los últimos 12 meses? | [ES001G](https://gmassello.github.io/second-witness/#/history/station/ES001G) |
 | ¿Qué cambió desde el mes pasado? (coordinadores) | [Cambios](https://gmassello.github.io/second-witness/#/changes) |
 | ¿Qué tan frágil es mi país? (coordinadores) | [España](https://gmassello.github.io/second-witness/#/country/ES) |
+| ¿Serviría una cámara nueva acá? | [Indiana](https://gmassello.github.io/second-witness/#/plan?lat=40.4&lon=-86.9) |
 
 La página de un país lista todas sus cámaras, una fila por cámara con su estado, órbitas, parejas y cuántas confirman solas ([Croacia](https://gmassello.github.io/second-witness/#/country/HR)); "Pocas parejas primero" pone arriba las cámaras que funcionan con menos parejas, para ver dónde el país está flojo. En "Quién podría girar", una cámara con dos o más parejas que la confirman solas ve que no necesita girar, y una cámara que ya fue pareja en un mes anterior lo dice, con ese mes y sus meteoros compartidos. Para una cámara que solo puede girar un poco, cada candidata muestra también el cielo compartido con el giro limitado a 45° y a 90°, y la mejor cámara dentro de cada límite.
+
+**Planear una cámara nueva**: ponés una posición y, si querés, un acimut y una elevación; la página lista las cámaras instaladas a 5–600 km cuyo campo a 100 km compartiría cielo con la nueva, de mayor a menor, con los km² y sus órbitas del mes, cada una marcada como estimación. El campo nuevo se toma de la cámara más cercana con elevación parecida, girado y movido, y la página la nombra. Sin acimut sugiere hasta cinco direcciones cada 15°. Lo pidieron en la lista de GMN ([#16589](https://globalmeteornetwork.groups.io/g/main/message/16589)); la posición queda solo en el link.
 
 Una pareja **confirma sola** cuando algunos meteoros de tu cámara los vieron solo ellas dos: si esa pareja se apaga, esas órbitas se pierden. Con 2 parejas y 1 que confirma sola, tus órbitas dependen de esa.
 
@@ -48,6 +51,7 @@ La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](http
 2. La página de tu cámara dice en una frase cómo está y el próximo paso: hablar con la pareja de la que depende, revisar la calibración, o un giro estimado hacia una cámara que podría confirmar sus meteoros.
 3. Con **Seguir** queda en la página de inicio, solo en este navegador. El link de la lista (`#/mine/<códigos>`) lleva tus cámaras a otro dispositivo.
 4. Arriba se cambia el idioma (inglés, español), el tema (claro, oscuro) y el detalle (llano, técnico). Cada vista tiene su propio link para compartir. Debajo de la cabecera, un camino (Toda la red › España › ES001G › Mapa) lleva hacia atrás, y las páginas de una estación comparten una fila de pestañas: resumen, quién podría girar, mapa, con quién hablar, historia de 12 meses y cadena.
+5. Para ubicar una cámara nueva, **Nueva cámara**, arriba, pide una posición y, si querés, una orientación, y lista las cámaras instaladas que compartirían su cielo; sin orientación sugiere direcciones.
 
 ## Cómo usa Relate
 

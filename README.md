@@ -31,6 +31,7 @@ Questions it answers. Each link opens a real example on the live page:
 | How has it done over 12 months? | [ES001G](https://gmassello.github.io/second-witness/#/history/station/ES001G) |
 | What changed since last month? (coordinators) | [Changes](https://gmassello.github.io/second-witness/#/changes) |
 | How fragile is my country? (coordinators) | [Spain](https://gmassello.github.io/second-witness/#/country/ES) |
+| Would a new camera here make a difference? | [Indiana](https://gmassello.github.io/second-witness/#/plan?lat=40.4&lon=-86.9) |
 
 What each answer shows, from GMN's own data:
 
@@ -44,6 +45,7 @@ What each answer shows, from GMN's own data:
 - **Partners on the map**: for any station, an SVG map (no basemap) with a line to each partner, thicker with more shared meteors, the 100 km fields of view the store holds, and each partner's distance and bearing; cameras at one site are one point.
 - **12-month history**: nights, detections, orbits and partners per month. **Lost a partner** marks a month when a camera that shared meteors with this one the month before confirmed no meteor with any camera, and names it with the meteors they shared ([BR001W](https://gmassello.github.io/second-witness/#/history/station/BR001W) in October 2026). A partner that only stopped pairing with this camera but still pairs with others does not count; a camera left with no partner at all is marked **no partner**.
 - **Country report**: every camera of the country, one row each with its state, orbits, partners and how many confirm alone ([Croatia](https://gmassello.github.io/second-witness/#/country/HR)); "Few partners first" puts first the running cameras with the fewest partners, to see where the country is thin, above its groups, cut points, neighbours and changes; the closest camera of another group only for a country outside the large European group.
+- **Plan a new camera**: enter a position and, optionally, an azimuth and an elevation; the page lists the installed cameras 5–600 km away whose 100 km field the new one would overlap, largest first, with the km² and their orbits this month, each marked as an estimate. The new field is borrowed from the nearest camera with a similar elevation, turned and moved, and the page names it. With no azimuth it suggests up to five headings every 15°. Asked on GMN's list ([#16589](https://globalmeteornetwork.groups.io/g/main/message/16589)); the position stays in the link.
 - **Witness chain** between two stations.
 - **Labels say what they mean** on the page: "confirms alone", "pending" (started less than 3 nights ago) and "replaced at the same site?" (a code that stopped while a new one appeared at the same place, since a camera keeps its code when it moves within a country) each carry a one-line note.
 
@@ -57,6 +59,7 @@ The page was announced on GMN's mailing list on 2026-12-06 ([#16574](https://glo
 2. Your camera's page says in one sentence how it is doing and the next step: talk to the partner it depends on, check calibration, or an estimated turn toward a camera that could confirm its meteors.
 3. Press **Follow** to keep it on the home page, in this browser only. **Link to this list** gives a `#/mine/<codes>` link that carries your cameras to another device.
 4. The header switches language (English, Spanish), theme (light, dark) and detail (plain, technical). Every view has its own link to share. Under the header, a path (Whole network › Spain › ES001G › Map) takes you back up, and a station's pages share one row of tabs: summary, who could turn, map, who to talk to, 12-month history and chain.
+5. To place a new camera, **New camera** in the header takes a position and, optionally, an aim, and lists the installed cameras that would share its sky; with no aim it suggests headings.
 
 ## Numbers in this README
 

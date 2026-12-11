@@ -17,7 +17,7 @@ The owner's questions, and the flow that answers each today:
 | 3 | Should I turn it, and which way? | D18 (ES001G) | F6, R14 |
 | 4 | Whom should I talk to? | D19 | F8, R17 |
 | 5 | What depends on my camera? | D13 | F1, R2 |
-| 6 | Where do I put a new camera? | D10, D16 | F12, R29 (deferred: U20 cut) |
+| 6 | Where do I put a new camera? | D10, D16, D34 | F12, R29 (U20, asked on the list in #16589) |
 | 7 | I run several cameras | D15 | F11, R26, R27 (U17, U18) |
 | 8 | Which month am I looking at? | #16584 | R32 (U27): default month, month menu, `?m=` |
 | 9 | Was that camera my partner before? | #16585 | R33 (U26) |
@@ -44,7 +44,7 @@ The owner's questions, and the flow that answers each today:
 | Your camera first | F11 · R26 (U17) | A1 | must | Usefulness | yes |
 | A plain verdict on my station, Talk to in overlap order | R28 (U19) | A1 | must | Clarity | yes |
 | My cameras, followed in this browser | F11 · R27 (U18) | A1 | should | Usefulness | yes |
-| Plan a new camera | F12 · R29 (U20) | A1 | cut | Creativity | no |
+| Plan a new camera | F12 · R29 (U20) | A1 | done | Creativity | no |
 | Default month and month menu | R32 (U27) | A1, A4 | done | Usefulness | yes |
 | Earlier partner on who could turn | R33 (U26) | A1 | done | Usefulness | yes |
 | Few partners first on a country's page | R34 (U28) | A4 | done | Usefulness | yes |
@@ -251,15 +251,16 @@ Initial state: the published page on a clean load, measured in `revision-ux-seco
 |---|---|
 | AE37 | measured in Chrome on the published page (U24), not in the automated suite; `tests/page.test.mjs` checks the focus ring and the self-hosted fonts |
 
-### F12. Plan a new camera — R29 (deferred: U20 cut)
+### F12. Plan a new camera — R29
 Initial state: October 2026; an owner who wants a second camera at ES001G's site.
 1. The owner enters ES001G's position, azimuth 294.6° and elevation 36°.
 2. The page lists the installed cameras the new field would overlap, largest first; ES0019 shows 102,572 km², every row marked estimate.
 3. The owner opens ES0019 and its "Talk to".
+4. With no azimuth, the page suggests up to five headings every 15°, best first; picking one fills the azimuth and lists the cameras (an operator asked for both on the list, #16589).
 
 | Criterion | How it is proven |
 |---|---|
-| AE33 | not built: R29 is deferred and U20 cut (`docs/PLAN.md`) |
+| AE33 | `tests/plan.test.mjs` "ES001G position aimed at 294.6 and 36 lists ES0019…" (within 1% of the fixture's "Who could turn" row); checked in Chrome on the local page |
 | the template field is named on the page | `screenshot` |
 
 ## Test cases

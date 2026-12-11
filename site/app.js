@@ -10,6 +10,7 @@ import { copy } from './views/talk.js';
 import * as historyView from './views/history.js';
 import * as lastNightView from './views/last_night.js';
 import * as mapView from './views/map.js';
+import * as planView from './views/plan.js';
 import { LANGS, REGISTERS, t, locale, verdictText } from './text.js';
 
 const root = document.documentElement;
@@ -67,7 +68,8 @@ function monthLine(v) {
 
 function paintChrome() {
   root.lang = state.lang;
-  document.title = tr('title');
+  const heading = model.route(location.hash).view === 'home' ? null : main.querySelector('h1');
+  document.title = heading ? `${heading.textContent.trim()} · ${tr('title')}` : tr('title');
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = tr(el.dataset.t); });
   const search = document.getElementById('search');
   search.placeholder = tr('search_placeholder');
@@ -206,7 +208,7 @@ function home(v) {
     outside.length ? [h('h3', {}, `${tr('not_in_pipeline_title')} (${num(outside.length)})`), h('p', { class: 'note' }, tr('not_in_pipeline_note')),
       h('ol', { class: 'lonely' }, outside.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })))))] : null,
   );
-  const more = h('p', { class: 'links' }, h('a', { href: '#/changes' }, tr('changes_link')), ' · ', h('a', { href: '#/last-night' }, tr('last_night_link')), ' · ', h('a', { href: '#/chain' }, tr('chain_link')));
+  const more = h('p', { class: 'links' }, h('a', { href: '#/changes' }, tr('changes_link')), ' · ', h('a', { href: '#/last-night' }, tr('last_night_link')), ' · ', h('a', { href: '#/chain' }, tr('chain_link')), ' · ', h('a', { href: '#/plan' }, tr('plan_link')));
   return h('div', {}, v.mine?.length ? mineCard(v.mine) : null, more, h('div', { class: 'grid' }, islands, lonely));
 }
 
@@ -244,8 +246,8 @@ function station(v) {
     h('div', { class: 'grid' }, down, partners));
 }
 
-const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView, map: mapView };
-const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine, countryName };
+const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView, map: mapView, plan: planView };
+const ui = { h, tr, num, pct, date, code, stationLink, countryLink, credit, monthLine, countryName, monthHref, keep: (id) => { state.keepFocus = id; } };
 
 function notFound(v) {
   setTimeout(() => document.getElementById('search').focus());
@@ -286,6 +288,7 @@ async function render() {
     await state.app.loadPairs(month);
     state.app.month = month;
     fillCameras();
+    paintChrome();
   }
   const mod = modules[route.view];
   const r = await model.guard(() => (mod ? mod.data(state.app, route) : model.view(state.app, route, state.app.month, route.view === 'home' ? mineList() : [])), isWasmTrap)

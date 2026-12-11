@@ -200,3 +200,117 @@ pestana al frente.
 Nuevo: en espanol el `h1` del pais decia "País Spain (ES)", con el nombre en ingles del dato.
 **Cerrado**: `site/views/country.js` usa `countryName()` (`Intl.DisplayNames` en el idioma elegido,
 el mismo del selector y del breadcrumb); los 49 codigos de pais del store tienen nombre en espanol.
+
+## Revision 2026-12-10 (lo nuevo: "Planear una cámara nueva" y su link en el menú)
+
+Probado en Chrome contra la página local sin commitear (`python3 -m http.server 8765 --directory site`,
+datos de octubre y diciembre de 2026), con `localStorage` limpio y la pestaña al frente
+(`visibilityState: visible`), en tema claro y oscuro, a 1352 px y, con iframe, a 390 y 320 px.
+Los hallazgos que salieron de interactuar se volvieron a medir sobre una carga limpia.
+
+La vista nueva está sana en lo básico: tiene un `h1`, título propio, campos con etiqueta,
+contraste sobrado y el error de posición se anuncia. Lo que falta es lo que pasa **después** de apretar.
+
+### Lo que ya está bien
+
+| Verificado | Medición |
+|---|---|
+| Un solo `h1` y título de pestaña por vista | `H1: Planear una cámara nueva`; título "Planear una cámara nueva · Second Witness" |
+| Cada campo tiene etiqueta | `plan-lat` → "Latitud (°, norte +)", `plan-lon`, `plan-az`, `plan-alt`: las cuatro con `labels[0]` |
+| Tamaño de los objetivos | campos 208–226 × 42 px, "Mostrar" 82 × 35 px: sobre el AA de 24 × 24 |
+| Contraste, tema oscuro | nota 5,86; texto chico 5,86; etiqueta "estimación" 10,67; links 10,46 |
+| Contraste, tema claro | nota 6,62; texto chico 6,62; etiqueta 6,38; links 5,84; borde del campo `rgb(138,143,152)` sobre blanco (≥ 3:1) |
+| Anillo de foco en los campos | `outline: solid 2px` |
+| Posición inválida | `lat=95` → `role="alert"` "Poné una latitud entre −90 y 90…", el foco sigue en "Mostrar" |
+| "Usar 315°" | el foco va al campo del acimut, el link conserva `?m=` y la lista aparece |
+| Distancia botón–resultado en angosto | 390 px: 285 px (0,41 pantallas); 320 px: 348 px (0,50): el primer resultado queda en la misma pantalla que "Mostrar" |
+| Sin scroll horizontal | `scrollWidth` 375 a 390 px y 305 a 320 px |
+| El link del menú conserva el mes | desde `#/station/US003K?m=202612`: `#/plan?m=202612` |
+
+### P1 — El resultado no se anuncia
+
+#### 1. Al apretar "Mostrar" con una posición válida, la lista aparece sin que nada lo diga
+
+```
+valid: { focus: "plan-show", rows: 5, live: 0 }
+```
+
+El foco se queda en "Mostrar" (bien) pero la página no tiene ninguna región `aria-live` ni
+`role="status"`: quien usa un lector de pantalla aprieta y no escucha nada, ni "5 cámaras" ni "ninguna
+cámara". WCAG 4.1.3.
+
+**Fix:** un `<p role="status">` arriba de la tarjeta de resultados con "5 cámaras compartirían cielo"
+o "Sugerencias de dirección: 5" (`site/views/plan.js`, una clave nueva en `site/text.js`).
+
+### P2 — Lo que confunde
+
+#### 2. "Mostrar" con los campos vacíos no hace nada
+
+```
+emptySubmit: { hash: "#/plan", alert: false, cards: 1 }
+```
+
+Sin latitud ni longitud, el botón no cambia el link, no muestra error ni mueve nada. Quien prueba el
+botón antes de llenar el formulario cree que está roto.
+
+**Fix:** en `site/views/plan.js`, si faltan latitud o longitud, mostrar el mismo `plan_invalid` con
+`role="alert"` en vez de no hacer nada; y `aria-invalid="true"` en el campo vacío (hoy `null`).
+
+#### 3. El link nuevo hace que el menú de arriba ocupe dos filas en el teléfono
+
+```
+390 px: con el link 2 filas, header 236 px; sin él 1 fila, 211 px
+320 px: con el link 2 filas, header 274 px; sin él 1 fila, 249 px
+inglés, 390 y 320: "Plan a new camera" baja a la segunda fila (top 109 contra 84)
+```
+
+25 px más de cabecera en **todas** las páginas, en los dos idiomas, y eso sin "Mis cámaras" a la
+vista (con una cámara seguida son cuatro links).
+
+**Fix:** una etiqueta corta para el menú, por ejemplo "Nueva cámara" / "New camera", con una clave
+propia (`nav_plan`) en `site/text.js` e `site/index.html`; el título de la vista queda largo.
+
+#### 4. Cambiar el tema borra el título de la pestaña (en todas las vistas)
+
+```
+#/plan:            "Planear una cámara nueva · Second Witness" → tema oscuro → "Second Witness"
+#/station/ES001G:  "Estación ES001G · Second Witness"         → tema claro  → "Second Witness"
+cambiar idioma:    "Station ES001G · Second Witness" (bien: vuelve a renderizar)
+```
+
+No es de lo nuevo, pero apareció midiendo: `paintChrome()` pone `document.title = tr('title')` y el
+botón de tema solo llama a `paintChrome()`, sin `render()`. Reabre el hallazgo 3 de la primera
+revisión para el tema.
+
+**Fix:** en `site/app.js`, que `paintChrome()` no toque el título fuera del inicio, o que el botón de
+tema vuelva a poner el título de la vista (el `h1` de `main`).
+
+### Lo que revisé y decidí no reportar
+
+- **Las etiquetas de los campos con signos (°, norte +).** Se leen como instrucción, no como ruido;
+  el pedido de explicar "acimut" en llano es de copy, y queda como propuesta aparte.
+- **"6782" sin separador de miles en español.** Es la regla de `Intl.NumberFormat('es')` para números
+  de cuatro cifras; desde 10.000 pone el punto.
+- **Tiempo de cálculo.** 24 direcciones en ~110 ms en el test; no se nota frente a la carga del mes.
+- **El formulario no usa `required`.** El acimut y la elevación son opcionales a propósito; la
+  validación de posición va por el `role="alert"` (hallazgo 2 pide extenderla al vacío).
+
+### Orden sugerido, por retorno sobre esfuerzo
+
+| | Cambio | Toca | Por qué |
+|---|---|---|---|
+| 1 | Etiqueta corta del menú ("Nueva cámara") | `site/index.html`, `site/text.js` | Dos líneas, saca 25 px de cabecera en todas las páginas |
+| 2 | "Mostrar" vacío muestra el error y marca el campo | `site/views/plan.js` | Tres líneas, el botón deja de parecer roto |
+| 3 | `role="status"` con la cantidad de resultados | `site/views/plan.js`, `site/text.js` | Lector de pantalla |
+| 4 | El tema no borra el título | `site/app.js` `paintChrome()` | Una condición; afecta todas las vistas |
+
+#### Fixes 2026-12-10
+
+Medido de nuevo en la página local con `localStorage` limpio y la pestaña al frente.
+
+| # | Hallazgo | Estado | Medición |
+|---|---|---|---|
+| 1 | El resultado no se anuncia | **cerrado** | `role="status"`: "5 cámaras compartirían cielo con ella" (con acimut) y "5 direcciones sugeridas" (sin acimut); el foco sigue en "Mostrar" |
+| 2 | "Mostrar" vacío no hace nada | **cerrado** | el link no cambia; `#plan-error` (`role="alert"`) dice "Poné una latitud entre −90 y 90…"; `aria-invalid="true"` en latitud y longitud; foco en latitud; al corregir, `aria-invalid` se va |
+| 3 | El menú en dos filas en el teléfono | **cerrado a 390, sigue en inglés a 320** | etiqueta "Nueva cámara" / "New camera" y `column-gap` de 8 px bajo 420 px: 390 px una fila en ES y EN (cabecera 211 px); 320 px una fila en ES (249 px) y dos en EN (274 px): "Whole network" 100 + "What changed" 96 + "New camera" 83 + 16 de separación = 295 px en 273 |
+| 4 | El tema borra el título | **cerrado** | `#/plan` y `#/station/ES001G`: el título queda igual después de cambiar el tema |

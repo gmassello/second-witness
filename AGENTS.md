@@ -68,4 +68,4 @@ python3 load/build.py --check-live https://gmassello.github.io/second-witness/  
 gh workflow run uptime.yml
 ```
 
-U1 to U19 and U21 to U23 are built; the other lines follow `docs/PLAN.md` and become real as each unit lands.
+U1 to U28 are built (U20, plan a new camera, on 2026-12-10); the other lines follow `docs/PLAN.md` and become real as each unit lands.

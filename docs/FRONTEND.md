@@ -9,7 +9,7 @@ exported. How that data is produced is in [BACKEND.md](BACKEND.md); the visual t
 
 | Path | Role |
 |---|---|
-| `site/index.html` | Shell: header with search and the three toggles, the camera picker, `<main id="main" tabindex="-1">`, link preview meta, inline theme script |
+| `site/index.html` | Shell: header with the site nav (Whole network, My cameras, What changed, New camera), search and the three toggles, the camera picker, `<main id="main" tabindex="-1">`, link preview meta, inline theme script |
 | `site/app.js` | Boot, router and render cycle, header and picker, home, station and "my cameras" views, storage |
 | `site/model.js` | Loads the WASM build and the data into an in-memory Relate database, runs the shared queries, routes, breadcrumbs, tabs, follow list |
 | `site/text.js` | All copy: English and Spanish tables with the same keys, plain/technical variants, the verdict sentence |
@@ -48,6 +48,7 @@ URLs with the commit and run ([BACKEND.md](BACKEND.md#stores-and-publication)).
 | `#/country/<cc>`, `#/history/country/<cc>` | country report (its camera table has a "Few partners first" toggle that re-orders the rows in place) and its 12 months |
 | `#/changes`, `#/last-night` | what changed this month ("stopped confirming" sits beside the camera's state, so one that still uploads reads "running, no partner · stopped confirming"), last night's pairs |
 | `#/mine/<codes>` | followed cameras, from storage or a shared link |
+| `#/plan?lat=&lon=&az=&alt=` | plan a new camera (R29): `site/geometry.js` ports `load/geometry.py`'s overlap to the browser and borrows the nearest field with a similar elevation as the new camera's shape; with no `az`, 24 headings ranked by total shared sky; the position lives only in the hash |
 
 Any route takes `?m=YYYYMM` for a month with pairs. The month line is a menu of those months; picking one
 rewrites the hash, `render()` loads that month's pairs if needed, and the focus stays on the menu. Links the

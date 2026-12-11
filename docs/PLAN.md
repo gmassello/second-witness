@@ -308,16 +308,18 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: on the 12 months ending October 2026 as released in `store-202610`, UK000B → it had 8 partners in March 2026 and none since, check its calibration with GMN first, the turn toward UK007J only as an estimate. Covers AE34.
 
 ### U20. Plan a new camera
-- **Goal:** a view where the owner enters a position and an aim and sees the installed cameras whose 100 km field the new one would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate
+- **Goal:** a view where the owner enters a position and an aim and sees the installed cameras whose 100 km field the new one would overlap, largest first, with the km² of each overlap and their meteors this month, marked as an estimate; with no aim, it suggests headings (asked on GMN's list, #16589)
 - **Covers:** R29 · F12
-- **Files:** `site/views/plan.js`, `site/geometry.js`, `site/model.js`, `site/app.js`, `site/text.js`, `tests/plan.test.mjs`, `tests/test_geometry_parity.py`
+- **Files:** `site/views/plan.js`, `site/geometry.js`, `site/model.js`, `site/app.js`, `site/text.js`, `site/style.css`, `queries/map_points.cypher`, `tests/plan.test.mjs`
 - **Notes:** the new camera has no field of its own, so its shape is a template: the 100 km field of the nearest installed camera with a similar elevation, moved to the entered position and rotated to the entered azimuth, said on the page; the overlap is computed in the browser because the input is the visitor's, with the same grid and local projection as `load/geometry.py`, and a parity test holds the two together; the entered position stays in the browser (BRIEF Safety)
 - **Depends on:** U16, U19
-- **Status:** todo
+- **Status:** done (2026-12-10: built after an operator asked for it on GMN's list (#16589); `map_points.cypher` returns each camera's aim, nights and orbits instead of a new query file; the parity with `load/geometry.py` is the AE33 test against the fixture's "Who could turn" row, within 1%; with no azimuth, 24 headings every 15° ranked by total shared sky, top five shown)
 - **Tests:**
   - happy: ES001G's position aimed at azimuth 294.6° and elevation 36° → ES0019 listed with 102,572 km², the same as "Who could turn" for ES001G, every row marked estimate. Covers AE33.
   - edge: a position with no installed camera within 600 km → "no camera in reach", nothing else
   - edge: a position across ±180° → overlaps on both sides are found
+  - happy: no azimuth → up to five headings, best first, each a multiple of 15° with at least one camera; picking one keeps the month and the focus
+  - error: a latitude over 90 → the page asks again
 
 ### U21. Design system applied
 - **Goal:** the page follows `docs/DESIGN.md`: its tokens verbatim, Inter and JetBrains Mono, cards, controls and focus ring, icon toggles for language, theme and register, the trail stripe on the home card, a landing counter on the island count and partner lines drawn as trails, both still under reduced motion
@@ -429,11 +431,11 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | done | U26 | earlier partner on who could turn (R33), asked on GMN's list (#16585); 2026-12-09 |
 | done | U28 | few partners first on a country's page (R34), asked on GMN's list (#16578); 2026-12-09 |
 | done | U25 | partial turn on who could turn (R35), asked on GMN's list (#16585); 2026-12-09 |
-| cut | U20 | where to put a new camera (D10, D16): never started; R29 moved to Deferred in the BRIEF on 2026-12-08, and "Who could turn" (U6, U15) gives the same overlap for cameras already installed |
+| done | U20 | where to put a new camera (D10, D16, D34): cut on 2026-12-08 because nobody had asked; an operator asked on GMN's list (#16589) on 2026-12-09, so it was built on 2026-12-10 |
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |
 
-On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units. On 2026-12-10 with 47 h left the delivery is in (video v5, submission, close audit) and no unit is added; only fixes to what is live.
+On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units. On 2026-12-10 with 47 h left the delivery is in (video v5, submission, close audit) and no unit is added; only fixes to what is live. The exception is U20, asked for on the list the day before (#16589): one view, no new query file and no new data file.
 
 ## Risks
 - Downloading 12 real months (59–118 MB of trajectories each; November 2025 is 87 MB) and an older month with a different layout — likelihood: baja (checked on 2026-11-23: November 2025 and May 2026 both have 86 columns) — mitigation: load month by month with the column check of U1 and cache downloads under `research/raw/` — fallback: a shorter window, stated in the README and BRIEF
@@ -444,5 +446,5 @@ On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes t
 - Relate WASM traps on a query in front of the camera — likelihood: baja — mitigation: the parity test runs every query on WASM in CI — fallback: the page shows the reload message and the CLI command
 
 ## Out of scope
-- Where to put a new camera; more than 12 months; other networks (EDMOND, FRIPON) — deferred by the BRIEF
+- More than 12 months; other networks (EDMOND, FRIPON) — deferred by the BRIEF
 - Orbit quality, meteor showers and any science on the meteors; changing anything in GMN or in a station; telling a cloudy night from a broken lens; storing operators' names or contacts or sending messages — outside this product (BRIEF)
