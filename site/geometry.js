@@ -73,10 +73,8 @@ export function template(pos, alt, cameras, fov) {
   return { station: best.c.station, az: best.c.az, alt: best.c.alt, km: Math.round(best.km), shape: toLocal(polygon(fov[best.c.station]), best.c.lat, best.c.lon) };
 }
 
-export function reach(pos, cameras, fov) {
-  return cameras.filter((c) => fov[c.station] && (c.nights > 0 || c.orbits > 0))
-    .map((c) => ({ ...c, km: haversineKm(pos, c) }))
-    .filter((c) => c.km >= MIN_KM && c.km <= MAX_KM)
+export function reach(pos, near, fov) {
+  return near.filter((c) => fov[c.station])
     .map((c) => ({ ...c, poly: toLocal(polygon(fov[c.station]), pos.lat, pos.lon) }));
 }
 

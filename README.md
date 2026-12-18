@@ -88,14 +88,17 @@ Every number below comes from the shared queries on the committed October 2026 s
 | Single-file `.rl` store | One month committed (`store/gmn-202610.rl`), twelve months as a release asset |
 | `relate --load <url>` | Query the store straight from GitHub or Pages, without cloning |
 | Relate WebAssembly build | The page runs the same Cypher in the browser (`site/vendor/relate-wasm`) |
-| `relate-db` Python package | The MCP server (nine read-only tools for a coding agent), and any script: `relate.connect(path, read_only=True).execute(query, params)` |
-| Cypher | `allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to, `OPTIONAL MATCH` and parameters across sixteen shared queries |
+| `relate-db` Python package | The MCP server (ten read-only tools for a coding agent), and any script: `relate.connect(path, read_only=True).execute(query, params)` |
+| Cypher | `allShortestPaths` for the witness chain, `CALL { … UNION ALL … }` to rank whom to talk to, `OPTIONAL MATCH` and parameters across eighteen shared queries |
+| `point.distance` | "Plan a new camera" finds the cameras 5–600 km from the position with Relate's spatial distance (`queries/near.cypher`) |
+| Full-text index | The search box: `db.index.fulltext.queryNodes` over station codes and country names, forgiving a misspelt country ("brazl" finds Brazil) |
+| `vector.similarity.cosine` | "Cameras that see the sky like this one": cosine of a 20-number signature per camera and month (showers and speeds, minus the network's mean) |
 
 **Mode: single-file `.rl` store.** One month of GMN pairs fits in a file that git can carry (the October 2026 fixture, `store/gmn-202610.rl`, 15.1 MB) and that the `relate` CLI opens or loads from a URL with no server and no account. Twelve months (37.6 MB) are published as a GitHub Release asset, so git history does not grow every month ([ADR-0007](docs/adr/0007-closed-months-as-release-assets.md)). A directory store would not travel as one download, and an in-memory store would not be a store a judge can inspect.
 
 **What the graph models.** `(:Station)-[:SHARED {month, meteors, two_station, sample_ids}]->(:Station)`: two stations share a meteor when both appear in the same trajectory of GMN's monthly file. `(:Station)-[:STATS]->(:Month)` holds each station's month: nights uploaded, detections, orbits, partners, its island, the stations it cuts off, its status and what it lost. `COULD_PAIR`, `NEAREST_ISLAND`, `(:Country)-[:STATS]->(:Month)` and `LINK` (the newest month's pairs, for the chain) complete it. The full model is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**What is precomputed and what is live.** Islands, cut points, same-site groups, moved codes and "could pair" come from graph algorithms best run once rather than on every question, so the loader computes them once per month and stores them as relationships in the Relate store ([ADR-0004](docs/adr/0004-loader-computes-islands-cut-points-and-geometry.md)). Every answer is then live Cypher: the take-down, the chain (`allShortestPaths`), the history and the reports. The same sixteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the page (Relate's WebAssembly build in the browser), the `relate` CLI and an MCP server built on Relate's Python client (`relate-db`), which a script can also call directly.
+**What is precomputed and what is live.** Islands, cut points, same-site groups, moved codes and "could pair" come from graph algorithms best run once rather than on every question, so the loader computes them once per month and stores them as relationships in the Relate store ([ADR-0004](docs/adr/0004-loader-computes-islands-cut-points-and-geometry.md)). Every answer is then live Cypher: the take-down, the chain (`allShortestPaths`), the history and the reports. The same eighteen `queries/*.cypher` files run in three places with equal rows, checked by tests: the page (Relate's WebAssembly build in the browser), the `relate` CLI and an MCP server built on Relate's Python client (`relate-db`), which a script can also call directly.
 
 **One store, four ways to ask.** Only the page is in production: GMN operators use it at https://gmassello.github.io/second-witness/, where Relate runs as WebAssembly. The MCP server, the CLI and the Python client are real runs on the same store with the same `queries/*.cypher`, not deployed services. The demo video tells four real questions from GMN's mailing list, one per surface:
 
@@ -196,7 +199,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 
 Then open `http://127.0.0.1:8000/#/station/HU000B`. Every station and country has its own link (`#/station/ES000C`, `#/country/ES`, `#/turn/ES000C`, `#/talk/NZ002C`, `#/chain/DE0001/HU000B`, `#/history/station/ES000C`, `#/changes`, and a list of your cameras as `#/mine/ES001G,ES001H`), in English or Spanish, light or dark, plain or technical.
 
-**The MCP server** for a coding agent (stdio, read-only, nine named tools: `take_down`, `next_step`, `what_changed`, `lonely_cameras`, `country_report`, `who_could_turn`, `talk_to`, `witness_chain`, `station_history`):
+**The MCP server** for a coding agent (stdio, read-only, ten named tools: `take_down`, `next_step`, `what_changed`, `lonely_cameras`, `country_report`, `who_could_turn`, `talk_to`, `witness_chain`, `station_history`, `similar_cameras`):
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install relate-db==1.2.0
@@ -223,7 +226,7 @@ python3 load/build.py --rebuild 202610
 - `store/gmn-202610.rl`: October 2026, committed, the store a judge can open offline.
 - `store-202610` [release asset](https://github.com/gmassello/second-witness/releases/tag/store-202610) `gmn.rl`: twelve months, November 2025 to October 2026; `data/months.json` lists it.
 - `site/data/`: the page's JSON, exported from the store by Cypher queries, never committed.
-- `queries/`: the sixteen questions, shared by the page, the MCP server and the CLI.
+- `queries/`: the eighteen questions, shared by the page, the MCP server and the CLI.
 - `docs/`: the product brief, plan, architecture and decisions.
 - `docs/IMPROVEMENTS.md`: what the hackathon's winners had in common and what to improve next.
 

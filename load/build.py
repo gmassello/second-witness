@@ -33,6 +33,7 @@ COUNTRY_STATS = ("UNWIND $country_stats AS r MERGE (c:Country {code: r.country})
                  "CREATE (c)-[:STATS {month: $meta.month, orbits: r.orbits, two_station_orbits: r.two_station_orbits, "
                  "three_station_orbits: r.three_station_orbits, two_station_share: r.two_station_share, running_no_partner: r.running_no_partner, islands: r.islands}]->(m)")
 LINK = [s.strip() for s in (ROOT / "site" / "cypher" / "link.cypher").read_text().split(";") if s.strip()]
+INDEXES = [s.strip() for s in (ROOT / "site" / "cypher" / "indexes.cypher").read_text().split(";") if s.strip()]
 DROP_SHARED = "MATCH (:Station)-[s:SHARED {month: $meta.month}]->(:Station) DELETE s"
 DROP_STATS = "MATCH (:Station)-[t:STATS]->(:Month {id: $meta.month}) DELETE t"
 DROP_COULD = "MATCH (:Station)-[c:COULD_PAIR {month: $meta.month}]->(:Station) DELETE c"
@@ -45,7 +46,7 @@ FOV = ("UNWIND $fov[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}) "
        "SET s.fov100 = r.poly, s.fov100_date = r.date")
 STATS = ("UNWIND $stations[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}), (m:Month {{id: $meta.month}}) "
          "CREATE (s)-[:STATS {{month: $meta.month, nights: r.nights, detections: r.detections, orbits: r.orbits, "
-         "two_station_orbits: r.two_station_orbits, three_station_orbits: r.three_station_orbits, partners: r.partners, az: r.az, alt: r.alt, last_upload: r.last_upload, "
+         "two_station_orbits: r.two_station_orbits, three_station_orbits: r.three_station_orbits, partners: r.partners, sig: r.sig, az: r.az, alt: r.alt, last_upload: r.last_upload, "
          "island: r.island, cut_off: r.cut_off, status: r.status, change: r.change, lost: r.lost, upload: r.upload, solo_partners: r.solo_partners, "
          "cause: r.cause, cause_night: r.cause_night, cause_url: r.cause_url}}]->(m)")
 SHARED = ("UNWIND $pairs[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
@@ -94,7 +95,7 @@ def write_month(store, month, data, partial=False, as_of=None):
     statements += batched(SHARED, len(data["pairs"]))
     statements += batched(COULD, len(data["could"]))
     statements += batched(NIGHT, len(data["night"]))
-    statements += [NEAREST, COUNTRY_STATS]
+    statements += [NEAREST, COUNTRY_STATS] + INDEXES
     keys = ("countries", "known", "stations", "pairs", "fov", "could", "nearest", "country_stats", "night")
     run(store, statements, {"meta": meta, **{k: data[k] for k in keys}})
 

@@ -23,6 +23,7 @@ TOOLS = {
     "station_history": ("station_history", {"station": "HU000B"}, {"station": "HU000B"}),
     "next_step": ("verdict", {"station": "ES001G"}, {"station": "ES001G", "month": "202610"}),
     "what_changed": ("changes", {}, {"month": "202610"}),
+    "similar_cameras": ("similar", {"station": "HU000B"}, {"station": "HU000B", "month": "202610"}),
 }
 
 

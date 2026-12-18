@@ -1,5 +1,5 @@
 import { cutoff, planHref } from '../model.js';
-import { template, reach, shared, headings } from '../geometry.js';
+import { template, reach, shared, headings, MIN_KM, MAX_KM } from '../geometry.js';
 
 const okLat = (x) => Number.isFinite(x) && Math.abs(x) <= 90;
 const okLon = (x) => Number.isFinite(x) && Math.abs(x) <= 180;
@@ -15,7 +15,7 @@ export async function data(app, r, month = app.month) {
   const fov = await app.loadFov();
   const tpl = template(pos, r.alt, cameras, fov);
   if (!tpl) return { ...base, tpl: null };
-  const others = reach(pos, cameras, fov);
+  const others = reach(pos, await app.run('near', { month, lat: pos.lat, lon: pos.lon, min_km: MIN_KM, max_km: MAX_KM }), fov);
   if (Number.isFinite(r.az)) return { ...base, tpl, az: ((r.az % 360) + 360) % 360, rows: shared(tpl, r.az, others) };
   return { ...base, tpl, suggestions: headings(tpl, others).slice(0, 5) };
 }

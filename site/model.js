@@ -32,6 +32,7 @@ export async function load({ wasm, wasmInput, getJson, getText, pause = () => ne
   const db = new wasm.RelateDb();
   progress('stats');
   await unwind(db, await getText(versioned('cypher/stats.cypher')), 'stats', stats, pause);
+  for (const stmt of statements(await getText(versioned('cypher/indexes.cypher')))) execute(db, stmt, {});
   const pairsText = await getText(versioned('cypher/pairs.cypher'));
   const loaded = new Set();
   const loadPairs = async (month) => {
@@ -191,7 +192,8 @@ export async function view(app, r, month = app.month, mine = []) {
     const s = rows[0];
     const partners = rows.filter((p) => p.partner).map((p) => ({ ...p, cutoff: date }));
     const [verdict] = await app.run('verdict', { station: r.code, month });
-    return { view: 'station', month: info, cutoff: date, station: s, partners, verdict };
+    const similar = await app.run('similar', { station: r.code, month });
+    return { view: 'station', month: info, cutoff: date, station: s, partners, verdict, similar };
   }
   if (r.view === 'mine') return { view: 'mine', month: info, cutoff: date, codes: r.codes, ...(await verdicts(app, r.codes, month)) };
   const [network] = await app.run('network', { month });

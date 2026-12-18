@@ -14,7 +14,7 @@ from test_load import FIXTURE, RAW_OCT, cypher
 ROOT = Path(__file__).resolve().parent.parent
 QUERIES = ROOT / "queries"
 NAMES = ["network", "lonely_cameras", "last_night", "partner_map", "map_points", "take_down", "country", "changes", "could_turn", "talk_to", "chain",
-         "station_history", "country_history", "search", "verdict", "cameras"]
+         "station_history", "country_history", "search", "verdict", "cameras", "near", "similar"]
 MONTH = "202610"
 SUFFIX = re.compile(r"_\d+$")
 STORE12 = ROOT / "store" / "gmn.rl"
@@ -94,6 +94,18 @@ class TestQueries(unittest.TestCase):
         self.assertGreater(len(stations), 5)
         self.assertTrue(all(c.startswith("BR") for c in stations), stations[:5])
         self.assertIn("BR", [r["code"] for r in rows if r["kind"] == "country"])
+
+    def test_search_forgives_a_misspelt_country_and_keeps_codes_exact(self):
+        self.assertIn("BR", [r["code"] for r in q("search", text="brazl") if r["kind"] == "country"])
+        self.assertEqual([r["code"] for r in q("search", text="hu000b")], ["HU000B"])
+        self.assertEqual(q("search", text="(x"), [])
+
+    def test_similar_lists_five_other_cameras_by_cosine(self):
+        rows = q("similar", station="HU000B", month=MONTH)
+        self.assertEqual(len(rows), 5)
+        self.assertNotIn("HU000B", [r["station"] for r in rows])
+        self.assertTrue(all(-1 <= r["score"] <= 1 for r in rows))
+        self.assertEqual([r["score"] for r in rows], sorted((r["score"] for r in rows), reverse=True))
 
     def test_search_by_country_name(self):
         rows = q("search", text="spa")

@@ -231,6 +231,10 @@ function station(v) {
     ))),
     credit(),
   );
+  const alike = v.similar?.length ? h('section', { class: 'card' },
+    h('h2', {}, tr('similar_title')),
+    h('p', { class: 'note' }, tr('similar_note')),
+    h('ol', {}, v.similar.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('similar_row', { score: num(r.score), orbits: num(r.orbits) })))))) : null;
   return h('div', {},
     h('section', { class: 'card head' },
       h('div', { class: 'title-row' }, h('h1', {}, tr('station_title', { code: s.station })), h('span', {}, followButton(s.station))),
@@ -243,7 +247,7 @@ function station(v) {
       s.status === 'running_no_partner' && (!s.cause || s.cause === 'unknown') ? h('p', { class: 'note' }, tr('lonely_note')) : null,
       s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
         s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null),
-    h('div', { class: 'grid' }, down, partners));
+    h('div', { class: 'grid' }, down, partners), alike);
 }
 
 const modules = { country: countryView, changes: changesView, turn: turnView, chain: chainView, talk: talkView, history: historyView, last_night: lastNightView, map: mapView, plan: planView };

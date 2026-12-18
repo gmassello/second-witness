@@ -26,8 +26,11 @@ SUFFIX = re.compile(r"_\d+$")
 STATION = re.compile(r"[A-Z]{2}[0-9A-Z]{4}")
 TRAJ_ID = re.compile(r"\d{14}_\w+")
 MAX_SKIPPED = 0.05
+SHOWERS = ("QUA", "LYR", "ETA", "SDA", "CAP", "PER", "KCG", "DRA", "ORI", "STA", "NTA", "LEO", "GEM", "URS")
+SPEEDS = (20, 40, 60)
+SIG_MIN = 20
 NAMES = json.loads((Path(__file__).resolve().parent / "columns.json").read_text())
-USED = {0: "Unique trajectory identifier", 2: "Beginning UTC Time", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
+USED = {0: "Unique trajectory identifier", 2: "Beginning UTC Time", 4: "IAU code", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
 
 
 DAILY_URL = f"{BASE}/data/traj_summary_data/daily/traj_summary_yesterday.txt"
@@ -270,6 +273,34 @@ def read_trajectories(path):
     return out
 
 
+def signature(codes, speeds):
+    shower = [0] * (len(SHOWERS) + 2)
+    for code in codes:
+        shower[0 if code == "..." else SHOWERS.index(code) + 1 if code in SHOWERS else -1] += 1
+    speed = [0] * (len(SPEEDS) + 1)
+    for v in speeds:
+        speed[sum(v >= s for s in SPEEDS)] += 1
+    share = lambda xs: [round(x / sum(xs), 3) if sum(xs) else 0.0 for x in xs]
+    return share(shower) + share(speed)
+
+
+def signatures(path):
+    codes, speeds = defaultdict(list), defaultdict(list)
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            c = line.split(";")
+            if line.startswith("#") or len(c) != COLUMNS:
+                continue
+            v = parse_float(c[15])
+            for s in {SUFFIX.sub("", x.strip()) for x in c[COL_STATIONS].split(",") if x.strip()}:
+                codes[s].append(c[4].strip())
+                if v is not None:
+                    speeds[s].append(v)
+    raw = {s: signature(codes[s], speeds[s]) for s in codes if len(codes[s]) >= SIG_MIN}
+    mean = [sum(col) / len(raw) for col in zip(*raw.values())] if raw else []
+    return {s: [round(x - m, 3) for x, m in zip(v, mean)] for s, v in raw.items()}
+
+
 def parse_float(s):
     try:
         v = float(s)
@@ -334,7 +365,7 @@ def month_end(month):
     return f"{month[:4]}-{month[4:]}-{calendar.monthrange(year, mon)[1]:02d}T23:59:59"
 
 
-def station_rows(trajs, per_night, last, coords, month):
+def station_rows(trajs, per_night, last, coords, month, sigs=None):
     orbits, two, three, partners = Counter(), Counter(), Counter(), defaultdict(set)
     for _, stations, _ in trajs:
         for s in stations:
@@ -361,6 +392,7 @@ def station_rows(trajs, per_night, last, coords, month):
             "nights": nights[code],
             "detections": detections[code],
             "orbits": orbits[code],
+            "sig": (sigs or {}).get(code),
             "two_station_orbits": two[code],
             "three_station_orbits": three[code],
             "partners": len(partners[code]),
@@ -387,7 +419,7 @@ def month_data(month, cache):
     coords_file = cache / "GMN_station_coordinates_public.json"
     coords = json.loads(coords_file.read_text()) if coords_file.exists() else {}
     per_night, last = read_index(month_dir)
-    stations = station_rows(trajs, per_night, last, coords, month)
+    stations = station_rows(trajs, per_night, last, coords, month, signatures(traj_file))
     cutoff = month_end(month)
     positions = {c: (e["lat"], e["lon"]) for c, h in coords.items() if (e := at_or_before(h, cutoff))}
     return {

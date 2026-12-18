@@ -404,6 +404,34 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: the United Kingdom in October 2026 → UK000B, UK001E, UK003V first. Covers AE40.
   - edge: cameras that upload nothing go last; a paired camera with one partner that confirms alone gets the turn link
 
+### U29. Spatial reach in Cypher
+- **Goal:** "Plan a new camera" finds the cameras 5–600 km from the position with Relate's `point.distance`, not the page's haversine
+- **Covers:** R29
+- **Files:** `queries/near.cypher`, `site/geometry.js`, `site/views/plan.js`, `tests/plan.test.mjs`, `tests/page.test.mjs`
+- **Notes:** after the retro (`docs/IMPROVEMENTS.md` item 3); the field overlap stays in `geometry.js`, since Relate has no polygon operations; `km` is rounded to 0.1 so WASM and the CLI give equal rows
+- **Status:** done (2026-12-18)
+- **Tests:**
+  - happy: from 47.5, 19.0 every row is 5–600 km and within 1 km of the haversine
+  - edge: AE33 (ES001G toward ES0019) keeps its km and km²
+
+### U30. Full-text search
+- **Goal:** the search box uses a Relate full-text index and forgives a misspelt country
+- **Files:** `site/cypher/indexes.cypher`, `load/build.py`, `site/model.js`, `queries/search.cypher`, `tests/test_queries.py`
+- **Notes:** prefix on codes and names, fuzzy only on country names of 4+ letters (fuzzy on codes matched any code two edits away); text other than letters, digits and spaces returns nothing
+- **Status:** done (2026-12-18)
+- **Tests:**
+  - happy: "brazl" → BR; "BR" still lists Brazilian stations (AE4)
+  - edge: "hu000b" → only HU000B; "(x" → no rows
+
+### U31. Cameras that see the sky like yours
+- **Goal:** a station's page and the MCP tool `similar_cameras` list the five cameras with the most similar month, by `vector.similarity.cosine`
+- **Files:** `load/gmn.py`, `load/build.py`, `queries/similar.cypher`, `site/model.js`, `site/app.js`, `site/text.js`, `mcp/server.py`, tests
+- **Notes:** the signature uses meteor showers only as a fingerprint of what a camera sees, not as shower science, which stays out of scope; exact cosine over every camera of the month (about 1,140), not the approximate vector index, so the page and the CLI give equal rows; adds about 240 KB gzipped to `stats.json`
+- **Status:** done (2026-12-18)
+- **Tests:**
+  - happy: HU000B → five other cameras, scores descending, all in [-1, 1]
+  - edge: shares add up per block; a station under 20 orbits has no signature and no rows
+
 ### U25. Partial turn on who could turn
 - **Goal:** each turn candidate carries the overlap with the turn capped at 45° and at 90°, and the page names the best candidate within each cap
 - **Covers:** R35
@@ -434,6 +462,9 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | done | U20 | where to put a new camera (D10, D16, D34): cut on 2026-12-08 because nobody had asked; an operator asked on GMN's list (#16589) on 2026-12-09, so it was built on 2026-12-10 |
 | done | U21 | design system applied outside the plan, recorded |
 | done | U24 | language, keyboard and screen reader (R31), built after the UX review of 2026-12-08 and recorded |
+| done | U29 | spatial reach in Cypher with `point.distance`, after the retro; 2026-12-18 |
+| done | U30 | full-text search, after the retro; 2026-12-18 |
+| done | U31 | cameras that see the sky like yours with `vector.similarity.cosine`, after the retro; 2026-12-18 |
 
 On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units. On 2026-12-10 with 47 h left the delivery is in (video v5, submission, close audit) and no unit is added; only fixes to what is live. The exception is U20, asked for on the list the day before (#16589): one view, no new query file and no new data file.
 

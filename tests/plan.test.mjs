@@ -62,7 +62,7 @@ test('overlaps are found across ±180°', () => {
   const fov = { T: square(-179.6, 0, 0.5), E: square(179.8, 0, 0.5) };
   const pos = { lat: 0, lon: 179.95 };
   const tpl = geo.template(pos, 40, cams, fov);
-  const rows = geo.shared(tpl, 90, geo.reach(pos, cams, fov));
+  const rows = geo.shared(tpl, 90, geo.reach(pos, cams.filter((c) => c.nights > 0).map((c) => ({ ...c, km: geo.haversineKm(pos, c) })), fov));
   assert.deepEqual(rows.map((r) => r.station), ['E']);
   assert.ok(rows[0].km2 > 0);
 });
@@ -74,4 +74,12 @@ test('the header nav links to plan a new camera on every page, in both languages
   const { t } = await import(path.join(SITE, 'text.js'));
   assert.equal(t('en', 'nav_plan'), 'New camera');
   assert.equal(t('es', 'nav_plan'), 'Nueva cámara');
+});
+
+test('near.cypher measures with Relate point.distance and agrees with the haversine within 1 km', async () => {
+  const pos = { lat: 47.5, lon: 19.0 };
+  const rows = await app.run('near', { month: MONTH, lat: pos.lat, lon: pos.lon, min_km: geo.MIN_KM, max_km: geo.MAX_KM });
+  assert.ok(rows.length > 50);
+  assert.ok(rows.every((r) => r.km >= geo.MIN_KM && r.km <= geo.MAX_KM && Math.abs(r.km - geo.haversineKm(pos, r)) < 1));
+  assert.deepEqual(rows.map((r) => r.km), [...rows.map((r) => r.km)].sort((a, b) => a - b));
 });

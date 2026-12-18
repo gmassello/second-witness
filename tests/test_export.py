@@ -33,6 +33,7 @@ def rebuild(data_dir, query, **params):
         statements += (CYPHER / "pairs.cypher").read_text().replace("$pairs", f"$pairs{i}")
     args += ["--param", f"latest={json.dumps(doc['pairs'][-1])}"]
     statements += (CYPHER / "link.cypher").read_text()
+    statements += (CYPHER / "indexes.cypher").read_text()
     for k, v in params.items():
         args += ["--param", f"{k}={json.dumps(v)}"]
     r = subprocess.run(args, input=statements + query, capture_output=True, text=True)

@@ -87,6 +87,16 @@ class TestLoad(unittest.TestCase):
             ("ES", "20261002", [["ES0001", "20261002_180000_000000", "20261002", 3], ["ES0003", "20261002_180000_000000", "20261002", 12]]),
         ])
 
+
+    def test_signature_shares_add_up_per_block(self):
+        sys.path.insert(0, str(ROOT / "load"))
+        import gmn
+        sig = gmn.signature(["...", "...", "GEM", "XYZ"], [15.0, 35.0, 70.0])
+        self.assertEqual(len(sig), len(gmn.SHOWERS) + 2 + len(gmn.SPEEDS) + 1)
+        self.assertEqual(sig[0], 0.5)
+        self.assertEqual(sig[gmn.SHOWERS.index("GEM") + 1], 0.25)
+        self.assertEqual(sig[len(gmn.SHOWERS) + 1], 0.25)
+        self.assertAlmostEqual(sum(sig[len(gmn.SHOWERS) + 2:]), 1.0, places=2)
     def tearDown(self):
         shutil.rmtree(self.tmp)
 

@@ -49,6 +49,8 @@ every answer is then live Cypher.
 Reloading a month first deletes that month's relationships, so a rebuild replaces it instead of
 adding to it.
 
+Each `STATS` also carries `sig`, a camera's signature for similar cameras: `gmn.signatures` reads the IAU code (column 4) and Vgeo of every orbit, takes the share of sporadic meteors, of 14 major showers and of other showers, and of four Vgeo bands, and subtracts the network's mean that month; stations with fewer than 20 orbits get none. The loader ends every month with `site/cypher/indexes.cypher`, the full-text index `search` on `Station.code` and `Country.code`/`name`, which the page also creates in WASM. Months built before 2026-12-18 were given `sig` and the index in place, without a rebuild.
+
 ## Stores and publication
 
 | Store | Where | Holds |
@@ -86,8 +88,8 @@ the latest store instead of failing the deploy.
 - stdio, one JSON-RPC message per line; protocol versions `2025-06-18`, `2025-03-26`, `2024-11-05`.
 - Opens the store with `relate.connect(path, read_only=True)`; default store is the tracked fixture,
   `--store store/gmn.rl` for 12 months.
-- Nine tools, each a named query: `lonely_cameras`, `take_down`, `country_report`, `who_could_turn`,
-  `talk_to`, `next_step`, `what_changed`, `witness_chain`, `station_history`. Each declares
+- Ten tools, each a named query: `lonely_cameras`, `take_down`, `country_report`, `who_could_turn`,
+  `talk_to`, `next_step`, `what_changed`, `witness_chain`, `station_history`, `similar_cameras`. Each declares
   `readOnlyHint` and an output schema, and its `description` explains what every field counts.
 - A result carries the query name, the parameters actually used (a missing month becomes the newest
   in the store) and the rows. An unknown station gets a message and up to three close codes.

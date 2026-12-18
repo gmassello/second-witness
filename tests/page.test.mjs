@@ -34,6 +34,9 @@ const CASES = [
   ['last_night', {}],
   ['partner_map', { station: 'ES001G', month: MONTH }],
   ['map_points', { month: MONTH }],
+  ['near', { month: MONTH, lat: 47.5, lon: 19.0, min_km: 5, max_km: 600 }],
+  ['similar', { station: 'HU000B', month: MONTH }],
+  ['search', { text: 'brazl' }],
 ];
 
 test('every query on WASM with the page data gives the CLI rows', async () => {

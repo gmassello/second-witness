@@ -60,8 +60,11 @@ La página se anunció en la lista de correo de GMN el 2026-12-06 ([#16574](http
 | Store `.rl` de un solo archivo | Un mes versionado en el repo (`store/gmn-202610.rl`) y doce meses como asset de un release |
 | `relate --load <url>` | Consultar el store directo desde GitHub o Pages, sin clonar |
 | Build WebAssembly de Relate | La página corre el mismo Cypher en el navegador (`site/vendor/relate-wasm`) |
-| Paquete Python `relate-db` | El servidor MCP (nueve tools de solo lectura para un agente) y cualquier script: `relate.connect(ruta, read_only=True).execute(consulta, parámetros)` |
-| Cypher | `allShortestPaths` para la cadena de testigos, `CALL { … UNION ALL … }` para ordenar con quién hablar, `OPTIONAL MATCH` y parámetros en dieciséis consultas compartidas |
+| Paquete Python `relate-db` | El servidor MCP (diez tools de solo lectura para un agente) y cualquier script: `relate.connect(ruta, read_only=True).execute(consulta, parámetros)` |
+| Cypher | `allShortestPaths` para la cadena de testigos, `CALL { … UNION ALL … }` para ordenar con quién hablar, `OPTIONAL MATCH` y parámetros en dieciocho consultas compartidas |
+| `point.distance` | "Plan a new camera" busca las cámaras a 5–600 km de la posición con la distancia espacial de Relate (`queries/near.cypher`) |
+| Índice de texto completo | El buscador: `db.index.fulltext.queryNodes` sobre códigos de estación y nombres de país, que perdona un país mal escrito ("brazl" encuentra Brasil) |
+| `vector.similarity.cosine` | "Cámaras que ven el cielo como esta": coseno de una firma de 20 números por cámara y mes (lluvias y velocidades, menos el promedio de la red) |
 
 Las mismas consultas de `queries/*.cypher` corren en la CLI, en la página y en el MCP, y los tests comprueban que devuelvan las mismas filas. El modelo del grafo, qué se precalcula y qué no puede saber el grafo están en [How it uses Relate](README.md#how-it-uses-relate) (en inglés).
 
