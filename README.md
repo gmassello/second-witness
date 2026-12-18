@@ -225,6 +225,7 @@ python3 load/build.py --rebuild 202610
 - `site/data/`: the page's JSON, exported from the store by Cypher queries, never committed.
 - `queries/`: the sixteen questions, shared by the page, the MCP server and the CLI.
 - `docs/`: the product brief, plan, architecture and decisions.
+- `docs/IMPROVEMENTS.md`: what the hackathon's winners had in common and what to improve next.
 
 Nothing personal is stored: GMN publishes stations by code only, and so does Second Witness.
 
