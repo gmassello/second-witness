@@ -28,7 +28,7 @@ split this way is in the [ADRs](adr/). Commands are in [AGENTS.md](../AGENTS.md#
    otherwise it is skipped and counted. The run stops only when more than 5% of the rows are skipped
    (GMN's December 2026 file carries 519 broken rows, almost all from the night of December 3).
 3. `graph.annotate`, the FOV fetch and `geometry.could_pair` enrich the month; `--partial` also reads
-   last night's pairs and a probable cause for each camera with no partner or a late upload.
+   last night's pairs and a probable cause for each camera with no partner, a late upload, or 3 or more trailing nights uploaded with 0 detections (`STATS.quiet_nights`, from GMN's index; the cause `no_detection` needs detections earlier in the month and, on each of those nights, a camera within 100 km with 10 or more detections in the index; it also reads `days_since_last_detection` from the observation summary; the verdict's action is then `detect`).
 4. The loader writes into a temporary copy (`<store>.tmp.rl`) through the `relate` CLI, in batches of
    1000 rows, rebuilds `LINK` from `site/cypher/link.cypher`, and only then replaces the store. A failed
    `relate` call stops the run with the store untouched.

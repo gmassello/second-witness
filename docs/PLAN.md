@@ -404,6 +404,15 @@ At the end of the plan a judge opens a public page with no account and sees the 
   - happy: the United Kingdom in October 2026 → UK000B, UK001E, UK003V first. Covers AE40.
   - edge: cameras that upload nothing go last; a paired camera with one partner that confirms alone gets the turn link
 
+### U32. A camera that uploads but stopped detecting
+- **Goal:** in the current month, a camera that detected earlier in the month and whose last 3+ uploaded nights had 0 detections, while on each of those nights a camera within 100 km had 10 or more, gets the cause `no_detection` and the verdict action `detect`, even if it paired earlier in the month
+- **Files:** `load/gmn.py`, `load/build.py`, `queries/take_down.cypher`, `queries/lonely_cameras.cypher`, `site/app.js`, `site/text.js`, `mcp/server.py`, `tests/test_cause.py`
+- **Notes:** from GMN's list, NZ007P (#16613–#16625): RMS failed on every image from a restart on Dec 5, the camera kept uploading and GMN's status page said "unknown"; `quiet_nights` is the trailing run of nights in GMN's index with 0 detections; on 2026-12-19 a looser first rule (any station in last night's daily file) flagged 93 cameras, mostly regional clouds in Croatia and Italy and cameras that never detect, and the strict rule flags 5 (UK000Y, UK0039, RO0010, CZ000K, RO000Y)
+- **Status:** done (2026-12-19)
+- **Tests:**
+  - happy: NZ007P's index 25, 0, 1, 5, 37, 0, 0, 0 → 3 quiet nights; with a neighbour seeing meteors → no_detection
+  - edge: nobody near → cloudy; 2 nights → not enough; a short night → partial_night
+
 ### U29. Spatial reach in Cypher
 - **Goal:** "Plan a new camera" finds the cameras 5–600 km from the position with Relate's `point.distance`, not the page's haversine
 - **Covers:** R29
@@ -465,6 +474,7 @@ At the end of the plan a judge opens a public page with no account and sees the 
 | done | U29 | spatial reach in Cypher with `point.distance`, after the retro; 2026-12-18 |
 | done | U30 | full-text search, after the retro; 2026-12-18 |
 | done | U31 | cameras that see the sky like yours with `vector.similarity.cosine`, after the retro; 2026-12-18 |
+| done | U32 | a camera that uploads but stopped detecting (NZ007P on GMN's list, #16613); 2026-12-19 |
 
 On 2026-12-09 with 71 h left, every must unit is done; the remaining time goes to the delivery (video, submission, close), not to new units. On 2026-12-10 with 47 h left the delivery is in (video v5, submission, close audit) and no unit is added; only fixes to what is live. The exception is U20, asked for on the list the day before (#16589): one view, no new query file and no new data file.
 

@@ -11,7 +11,8 @@ WITH x, tx, partners, solo, turn, h, hm ORDER BY hm.id DESC
 WITH x, tx, partners, solo, turn, collect(CASE WHEN hm IS NULL THEN NULL ELSE {month: hm.id, partners: h.partners} END)[0] AS before
 WITH x, coalesce(tx.status, 'no_upload') AS status, partners, coalesce(tx.solo_partners, 0) AS solo_partners, tx.cause AS cause, solo, turn, before
 WITH x, status, partners, solo_partners, cause, solo, turn, before,
-     CASE WHEN status IN ['no_upload', 'uploaded_zero'] THEN 'upload'
+     CASE WHEN cause = 'no_detection' THEN 'detect'
+          WHEN status IN ['no_upload', 'uploaded_zero'] THEN 'upload'
           WHEN solo_partners = 1 THEN 'talk'
           WHEN solo_partners = 0 AND turn IS NOT NULL THEN 'turn'
           ELSE 'none' END AS action

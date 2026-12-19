@@ -69,6 +69,30 @@ class TestCauseRule(unittest.TestCase):
         self.assertEqual(cause("Check calibration", summary())["cause"], "old_calibration")
         self.assertEqual(cause("All ok", summary(dropped_frame_rate="99"))["cause"], "unknown")
 
+    def test_quiet_nights_with_a_neighbour_seeing_meteors_is_no_detection_nz007p(self):
+        c = gmn.cause({"status": "All ok", "prefix": "ES0003_20261124_172553_955501"}, summary(), SUMMARY, "ES0003", True, False, quiet=3)
+        self.assertEqual(c["cause"], "no_detection")
+        self.assertEqual(gmn.cause({"status": "All ok", "prefix": "x"}, summary(days_since_last_detection="4.1"), SUMMARY, "ES0003", True, False)["cause"], "no_detection")
+
+    def test_quiet_nights_with_nobody_near_stay_cloudy_and_two_nights_are_not_enough(self):
+        self.assertEqual(gmn.cause({"status": "Cloudy weather", "prefix": "x"}, summary(), SUMMARY, "ES0003", False, False, quiet=5)["cause"], "cloudy")
+        self.assertEqual(gmn.cause({"status": "All ok", "prefix": "x"}, summary(), SUMMARY, "ES0003", True, False, quiet=2)["cause"], "unknown")
+        self.assertEqual(gmn.cause({"status": "All ok", "prefix": "x"}, summary(total_fits="500"), SUMMARY, "ES0003", True, False, quiet=5)["cause"], "partial_night")
+
+    def test_detected_keeps_only_nights_with_ten_or_more_detections(self):
+        self.assertEqual(gmn.NEAR_DETECTIONS, 10)
+        per_night = {("HR0024", "20261218"): 5, ("HR0025", "20261218"): 22, ("HR002V", "20261218"): 0}
+        self.assertEqual(gmn.detected_nights(per_night), {("HR0025", "20261218")})
+
+    def test_a_camera_that_never_detected_has_no_quiet_run(self):
+        row = gmn.station_rows([], {("UK001Q", f"202612{d:02d}"): 0 for d in range(1, 9)}, {}, {}, "202612")[0]
+        self.assertEqual((row["quiet_nights"], row["quiet_run"]), (0, []))
+
+    def test_quiet_nights_count_the_trailing_run_of_zero_detections(self):
+        per_night = {("NZ007P", f"202612{d:02d}"): n for d, n in zip(range(1, 9), (25, 0, 1, 5, 37, 0, 0, 0))}
+        row = gmn.station_rows([], per_night, {}, {}, "202612")[0]
+        self.assertEqual(row["quiet_nights"], 3)
+
     def test_cloudy_not_taken_when_the_camera_detected_meteors(self):
         self.assertNotEqual(cause("Cloudy weather", summary(detections_after_ml="12"))["cause"], "cloudy")
 

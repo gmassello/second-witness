@@ -46,7 +46,7 @@ FOV = ("UNWIND $fov[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}) "
        "SET s.fov100 = r.poly, s.fov100_date = r.date")
 STATS = ("UNWIND $stations[{i}..{j}] AS r MATCH (s:Station {{code: r.code}}), (m:Month {{id: $meta.month}}) "
          "CREATE (s)-[:STATS {{month: $meta.month, nights: r.nights, detections: r.detections, orbits: r.orbits, "
-         "two_station_orbits: r.two_station_orbits, three_station_orbits: r.three_station_orbits, partners: r.partners, sig: r.sig, az: r.az, alt: r.alt, last_upload: r.last_upload, "
+         "two_station_orbits: r.two_station_orbits, three_station_orbits: r.three_station_orbits, partners: r.partners, sig: r.sig, quiet_nights: r.quiet_nights, az: r.az, alt: r.alt, last_upload: r.last_upload, "
          "island: r.island, cut_off: r.cut_off, status: r.status, change: r.change, lost: r.lost, upload: r.upload, solo_partners: r.solo_partners, "
          "cause: r.cause, cause_night: r.cause_night, cause_url: r.cause_url}}]->(m)")
 SHARED = ("UNWIND $pairs[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Station {{code: r.b}}) "
@@ -61,6 +61,7 @@ NIGHT = ("UNWIND $night[{i}..{j}] AS r MATCH (a:Station {{code: r.a}}), (b:Stati
          "CREATE (a)-[:SHARED_NIGHT {{month: $meta.month, meteors: r.meteors, two_station: r.two_station, new: r.new}}]->(b)")
 CAUSE_UPLOADS = ("late", "dark", "silent")
 NEAR_KM = 100
+NO_DETECTION_NIGHTS = 3
 PREV = "MATCH (a:Station)-[s:SHARED {{month: '{month}'}}]->(b:Station) RETURN a.code AS a, b.code AS b, s.meteors AS meteors"
 
 
@@ -161,7 +162,7 @@ def last_night(month, data, store, cache, offline):
     statuses, pages = gmn.read_statuses(cache) if (cache / "status").exists() else ({}, set())
     stations = {s["code"]: s for s in d["stations"]}
     seen = [stations[c] for c in (night["stations"] if night else []) if c in stations and stations[c]["lat"] is not None]
-    todo = [s for s in d["stations"] if s["status"] == "running_no_partner" or s.get("upload") in CAUSE_UPLOADS]
+    todo = [s for s in d["stations"] if s["status"] == "running_no_partner" or s.get("upload") in CAUSE_UPLOADS or s.get("quiet_nights", 0) >= NO_DETECTION_NIGHTS]
     if not offline:
         gmn.fetch_summaries([p for s in todo if (p := statuses.get(s["code"], {}).get("prefix"))], cache)
     for s in todo:
@@ -169,7 +170,10 @@ def last_night(month, data, store, cache, offline):
         prefix = (entry or {}).get("prefix")
         summ = gmn.read_summary(cache, prefix)
         near = s["lat"] is not None and any(n["code"] != s["code"] and graph.haversine_km((s["lat"], s["lon"]), (n["lat"], n["lon"])) <= NEAR_KM for n in seen)
-        c = gmn.cause(entry, summ, gmn.summary_url(prefix) if summ else None, s["code"], near, (entry or {}).get("down"))
+        if s.get("quiet_nights", 0) >= NO_DETECTION_NIGHTS:
+            near = s["lat"] is not None and all(any(n["code"] != s["code"] and (n["code"], night) in d["detected"] and graph.haversine_km((s["lat"], s["lon"]), (n["lat"], n["lon"])) <= NEAR_KM
+                                                    for n in d["stations"] if n["lat"] is not None) for night in s["quiet_run"])
+        c = gmn.cause(entry, summ, gmn.summary_url(prefix) if summ else None, s["code"], near, (entry or {}).get("down"), s.get("quiet_nights", 0), NO_DETECTION_NIGHTS)
         s.update(cause=c["cause"], cause_night=c["night"], cause_url=c["url"])
 
 

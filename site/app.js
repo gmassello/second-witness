@@ -203,7 +203,7 @@ function home(v) {
     h('h2', {}, `${tr('lonely_title')} (${num(running.length)})`),
     h('p', { class: 'note' }, tr('lonely_note')),
     h('ol', { class: 'lonely' }, (state.lonelyAll ? running : running.slice(0, LONELY_FIRST)).map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })),
-      r.cause && r.cause !== 'unknown' ? [' ', h('strong', { class: 'badge', title: tr(`cause_${r.cause}`) }, code(`cause_${r.cause}`))] : null, ' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))))),
+      r.cause && r.cause !== 'unknown' ? [' ', h('strong', { class: 'badge', title: tr(`cause_${r.cause}`, { n: r.quiet_nights }) }, code(`cause_${r.cause}`))] : null, ' ', h('a', { href: `#/turn/${r.station}`, class: 'small' }, tr('turn_link'))))),
     !state.lonelyAll && running.length > LONELY_FIRST ? h('button', { type: 'button', class: 'small', onclick: () => { state.lonelyAll = true; render(); } }, tr('show_all', { n: num(running.length) })) : null,
     outside.length ? [h('h3', {}, `${tr('not_in_pipeline_title')} (${num(outside.length)})`), h('p', { class: 'note' }, tr('not_in_pipeline_note')),
       h('ol', { class: 'lonely' }, outside.map((r) => h('li', {}, stationLink(r.station), ' ', h('span', { class: 'muted' }, tr('lonely_row', { nights: num(r.nights), detections: num(r.detections) })))))] : null,
@@ -245,7 +245,7 @@ function station(v) {
       s.status === 'pending' ? h('p', { class: 'note' }, tr('pending_note')) : null,
       monthLine(v),
       s.status === 'running_no_partner' && (!s.cause || s.cause === 'unknown') ? h('p', { class: 'note' }, tr('lonely_note')) : null,
-      s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night }),
+      s.cause ? h('p', { class: 'note' }, h('strong', {}, `${tr('cause_title')}: `), tr(`cause_${s.cause}`, { night: s.cause_night, n: s.quiet_nights }),
         s.cause_night ? ` (${tr('cause_night', { night: s.cause_night })})` : '', ' · ', h('a', { href: s.cause_url, rel: 'noopener', target: '_blank' }, tr('cause_source'))) : null),
     h('div', { class: 'grid' }, down, partners), alike);
 }

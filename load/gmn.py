@@ -29,12 +29,13 @@ MAX_SKIPPED = 0.05
 SHOWERS = ("QUA", "LYR", "ETA", "SDA", "CAP", "PER", "KCG", "DRA", "ORI", "STA", "NTA", "LEO", "GEM", "URS")
 SPEEDS = (20, 40, 60)
 SIG_MIN = 20
+NEAR_DETECTIONS = 10
 NAMES = json.loads((Path(__file__).resolve().parent / "columns.json").read_text())
 USED = {0: "Unique trajectory identifier", 2: "Beginning UTC Time", 4: "IAU code", 15: "Vgeo km/s", COL_VGEO_SIGMA: "+/- sigma", COL_STATIONS: "Participating stations"}
 
 
 DAILY_URL = f"{BASE}/data/traj_summary_data/daily/traj_summary_yesterday.txt"
-CAUSES = ("decommissioned", "server", "upload_failure", "clock", "partial_night", "cloudy", "old_calibration", "unknown", "no_data")
+CAUSES = ("decommissioned", "server", "upload_failure", "clock", "partial_night", "no_detection", "cloudy", "old_calibration", "unknown", "no_data")
 CLOUDY = ("Cloudy weather", "Cloudy night")
 BLOCK = re.compile(r"</svg>\s*([A-Z0-9]+)</h2>(.*?)(?=</svg>\s*[A-Z0-9]+</h2>|\Z)", re.S)
 STATUS = re.compile(r"Status:\s*([^<]+?)\s*</h3>")
@@ -128,7 +129,7 @@ def summary_url(prefix):
     return f"{BASE}/weblog/{code[:2]}/{code}/{prefix}_detected/{prefix}_observation_summary.json"
 
 
-def cause(entry, summ, url, code, near, down):
+def cause(entry, summ, url, code, near, down, quiet=0, min_quiet=3):
     latest = f"{BASE}/weblog/{code[:2]}/{code}/latest/"
     if entry is None:
         return {"cause": "no_data", "night": None, "url": latest}
@@ -145,6 +146,8 @@ def cause(entry, summ, url, code, near, down):
         c = "clock"
     elif fits is not None and expected and fits < expected / 2:
         c = "partial_night"
+    elif near and not detected and max(quiet, parse_float(summ.get("days_since_last_detection") or "") or 0) >= min_quiet:
+        c = "no_detection"
     elif st in CLOUDY and not detected and not near:
         c = "cloudy"
     elif st == "Check calibration":
@@ -301,6 +304,10 @@ def signatures(path):
     return {s: [round(x - m, 3) for x, m in zip(v, mean)] for s, v in raw.items()}
 
 
+def detected_nights(per_night):
+    return {(cam, night) for (cam, night), n in per_night.items() if n >= NEAR_DETECTIONS}
+
+
 def parse_float(s):
     try:
         v = float(s)
@@ -373,8 +380,9 @@ def station_rows(trajs, per_night, last, coords, month, sigs=None):
             two[s] += len(stations) == 2
             three[s] += len(stations) == 3
             partners[s].update(x for x in stations if x != s)
-    nights, detections, first = Counter(), Counter(), {}
-    for (cam, night), n in per_night.items():
+    nights, detections, first, quiet = Counter(), Counter(), {}, defaultdict(list)
+    for (cam, night), n in sorted(per_night.items()):
+        quiet[cam] = [] if n else quiet[cam] + [night]
         nights[cam] += 1
         detections[cam] += n
         if n:
@@ -393,6 +401,8 @@ def station_rows(trajs, per_night, last, coords, month, sigs=None):
             "detections": detections[code],
             "orbits": orbits[code],
             "sig": (sigs or {}).get(code),
+            "quiet_nights": len(quiet[code]) if detections[code] else 0,
+            "quiet_run": quiet[code] if detections[code] else [],
             "two_station_orbits": two[code],
             "three_station_orbits": three[code],
             "partners": len(partners[code]),
@@ -427,6 +437,7 @@ def month_data(month, cache):
         "countries": country_rows(stations, cache / "gmncountries2.json"),
         "pairs": pairs(trajs),
         "positions": positions,
+        "detected": detected_nights(per_night),
         "known": [{"code": c, "country": c[:2]} for c in sorted(coords)],
         "country_stats": country_rows_stats(trajs),
         "meta": {"sigma2_median": median_sigma(trajs, 2), "sigma3_median": median_sigma(trajs, 3), "generated": generated(traj_file)},
